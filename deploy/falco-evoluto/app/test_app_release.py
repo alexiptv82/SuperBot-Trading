@@ -406,3 +406,54 @@ class _nullcontext:
 
     def __exit__(self, *a):
         return False
+
+
+def _probe_mod():
+    return _load("app_probe")
+
+
+def _cmp(closes, net="0", opened=0):
+    return {"closes": closes, "closed": closes, "net_pnl": net, "fees": "0", "open_positions": [{}] * opened}
+
+
+def test_probe_rereads_when_the_run_writes_between_the_two_reads():
+    """La run puo' chiudere una posizione fra la lettura di compare e quella di trades: non e' una discrepanza."""
+    mod = _probe_mod()
+    # compare letto prima = 2 chiusure; tentativo 1: trades vede 2, ma compare dopo = 3 (si e' mosso); tentativo 2 stabile
+    seq = {"compare": [{"runs": [dict(_cmp(3), name="b")]}, {"runs": [dict(_cmp(3), name="b")]}],
+           "trades": [{"total_closed": 2}, {"total_closed": 3}]}
+
+    def get(path, auth=True):
+        if path.endswith("/compare"):
+            return 200, json.dumps(seq["compare"].pop(0)).encode()
+        return 200, json.dumps(seq["trades"].pop(0)).encode()
+    t, c = mod.read_trades_stable(get, "b", _cmp(2))
+    assert t["total_closed"] == 3 and c["closes"] == 3
+
+
+def test_probe_fails_when_the_run_never_stays_still(capsys):
+    mod = _probe_mod()
+    n = {"i": 0}
+
+    def get(path, auth=True):
+        if path.endswith("/compare"):
+            n["i"] += 1
+            return 200, json.dumps({"runs": [dict(_cmp(n["i"]), name="b")]}).encode()
+        return 200, b"{}"
+    with pytest.raises(SystemExit):
+        mod.read_trades_stable(get, "b", _cmp(0))
+    assert "FAILED_run_changing_during_probe_b" in capsys.readouterr().out
+
+
+def test_a_stable_discrepancy_is_still_a_failure_with_the_counts_and_the_skip_code(tmp_path):
+    """Chiusura senza apertura: l'estrattore la scarta. La web lo dichiara (non 'zero chiusure') e la sonda lo riporta."""
+    runs, _arch, penv = _world(tmp_path)
+    cfg = json.loads(penv["V3_COMPARE_RUNS"])
+    from backend.v3.events import Event
+    j = EventJournal(Path(cfg[0]["dir"]) / "journal.db")
+    j.append(Event("paper_close.orfano", "brain", cfg[0]["run_id"], "paper_close", int(time.time() * 1000), "t",
+                   {"position_id": "inesistente", "symbol": "BTCUSDT", "side": 1, "realized_pnl": "5", "fees": "0.1"}))
+    code, out = _probe(tmp_path, penv)
+    assert code == 2 and "FAILED_trades_outcomes_unverified_falco_evoluto" in out
+    assert "esiti non verificati: errore=None scartati=['close_without_open']" in out
+    assert "$" not in out and "inesistente" not in out                      # nessun identificativo ne' importo

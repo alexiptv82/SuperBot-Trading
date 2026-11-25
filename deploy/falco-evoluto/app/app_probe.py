@@ -39,6 +39,27 @@ def D(v):
 UNICO = {"brain_scalp": ("brain-scalp-paper-p1", "2000")}      # Brain unico PAPER 2000 (24/11), slot di Brain Scalp
 
 
+def _moved(a: dict, b: dict) -> bool:
+    """La run ha scritto fra le due letture di compare (chiusure, P&L, commissioni, posizioni aperte)."""
+    key = lambda c: (c.get("closes"), c.get("closed"), c.get("net_pnl"), c.get("fees"), len(c.get("open_positions") or []))
+    return key(a) != key(b)
+
+
+def read_trades_stable(get, name: str, c: dict, tries: int = 3):
+    """``(trades, compare)`` letti in una finestra in cui compare non e' cambiato; ``fail`` se la run si muove sempre."""
+    for _ in range(tries):
+        status, body = get(f"/api/v3/compare/{name}/trades?limit=500")
+        if status != 200:
+            fail(f"trades_status_{name}_{status}")
+        t = json.loads(body)
+        s2, b2 = get("/api/v3/compare")
+        after = {r.get("name"): r for r in json.loads(b2).get("runs") or []}.get(name) if s2 == 200 else None
+        if after is None or not _moved(c, after):
+            return t, c
+        c = after                                           # la run ha scritto: si rilegge con i numeri nuovi
+    fail("run_changing_during_probe_" + name)
+
+
 def checks(get, post, archived: int):
     first = next(iter(EXPECT))
     for path in (f"/api/v3/compare/{first}/trades", "/api/v3/compare/brain_scalp/performance", "/api/v3/paper-archive"):
@@ -54,15 +75,21 @@ def checks(get, post, archived: int):
         c = cmp[name]
         if c.get("run_id") != run_id or c.get("initial_equity") != equity or c.get("available") is not True:
             fail("compare_run_unexpected_" + name)
-        status, body = get(f"/api/v3/compare/{name}/trades?limit=500")
-        if status != 200:
-            fail(f"trades_status_{name}_{status}")
-        t = json.loads(body)
+        # La run PUO' scrivere fra due letture (uscite, aperture): compare, trades e di nuovo compare; se compare e'
+        # cambiato nel frattempo si rilegge (al massimo 3 volte). Se compare e' stabile e trades non torna, e' una
+        # discrepanza VERA: si stampano i conteggi e i codici degli esiti scartati (mai importi ne' identificativi).
+        t, c = read_trades_stable(get, name, c)
         closed, opened = t.get("closed_trades") or [], t.get("open_positions") or []
         if t.get("run_id") != run_id or t.get("name") != name:
             fail("trades_run_mismatch_" + name)
         closes = c.get("closes", c.get("closed"))          # chiusure (le quote di un trade si chiudono a parte)
+        if t.get("outcomes_error") or t.get("outcomes_skipped"):
+            say("diag_" + name, f"esiti non verificati: errore={t.get('outcomes_error')} scartati="
+                                f"{sorted(x.get('code') for x in t.get('outcomes_skipped') or [])}")
+            fail("trades_outcomes_unverified_" + name)
         if t.get("total_closed") != closes or len(closed) != closes:
+            say("diag_" + name, f"compare chiusure={closes} trade_distinti={c.get('closed')} | trades total_closed="
+                                f"{t.get('total_closed')} righe={len(closed)}")
             fail("trades_closed_count_mismatch_" + name)
         if sum((D(x["realized_pnl"]) for x in closed), Decimal(0)) != D(c.get("net_pnl")):
             fail("trades_net_mismatch_" + name)

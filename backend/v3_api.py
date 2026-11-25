@@ -190,6 +190,20 @@ def _outcomes(paths: V3Paths):
         return ()
 
 
+def _outcome_report(paths: V3Paths):
+    """``(esiti, scartati, errore)``: come ``_outcomes`` ma SENZA nascondere nulla. ``scartati`` = ``(posizione, codice)``
+    dei record che l'estrattore non ha potuto verificare; ``errore`` = codice breve se la lettura e' fallita (gli esiti
+    sono allora vuoti per una ragione dichiarata, non perche' non ci siano chiusure)."""
+    journal = _journal(paths)
+    if journal is None:
+        return (), (), 'journal_non_disponibile'
+    try:
+        rep = extract_outcomes(journal, 'brain', paths.run_id)
+    except (ValueError, sqlite3.Error, OSError, RuntimeError) as exc:
+        return (), (), (str(exc) if isinstance(exc, RuntimeError) and _CODE_RE.match(str(exc)) else type(exc).__name__)
+    return rep.outcomes, tuple((s.position_id, s.code) for s in rep.skipped), None
+
+
 def _spend(paths: V3Paths) -> dict | None:
     """Uses BudgetLedger's public read methods against a query-only connection.
 
@@ -631,7 +645,8 @@ async def _ticker_pnl(get_ticker, pos):
 
 
 async def _trades(paths: V3Paths, limit: int, get_ticker, offset: int = 0) -> dict:
-    all_outcomes = sorted(_outcomes(paths), key=lambda o: o.closed_at_ms, reverse=True)
+    raw_outcomes, skipped, outcomes_error = _outcome_report(paths)
+    all_outcomes = sorted(raw_outcomes, key=lambda o: o.closed_at_ms, reverse=True)
     if type(offset) is not int or offset < 0:
         raise ValueError('invalid_trade_history_offset')
     total_closed = len(all_outcomes)
@@ -672,6 +687,9 @@ async def _trades(paths: V3Paths, limit: int, get_ticker, offset: int = 0) -> di
             'total_closed': total_closed, 'win_count': win_count,
             'loss_count': loss_count, 'break_even_count': total_closed - win_count - loss_count,
             'offset': offset, 'has_more': offset + len(closed) < total_closed,
+            # esiti NON verificati: un record scartato o un errore di lettura non diventano mai "nessuna chiusura"
+            'outcomes_skipped': [{'position_id': p, 'code': c} for p, c in skipped],
+            'outcomes_error': outcomes_error,
             'close_pending': _close_inflight(paths)}
 
 
