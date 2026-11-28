@@ -1,3 +1,12 @@
+## 28/11/2026 21:47 Europe/Rome — pausa Brain riconfermata read-only; backup periodico osservato
+
+- Checkpoint append-only: [diario/2026-11-28_2147_checkpoint-verificabile-pausa-readonly-backup-periodico.md](diario/2026-11-28_2147_checkpoint-verificabile-pausa-readonly-backup-periodico.md).
+- Lettura VPS recente: pausa Brain originale ATTIVA, runner senza cicli dal 27/11 07:36, servizi originali e uscite storiche osservati attivi; nessuna modifica effettuata.
+- `superbot-extbackup` con ultimo esito positivo riportato alle 03:23: non certifica contenuto, copia off-host, restore indipendente o installazione del ramo storico.
+- RC84 PR #80 resta open/draft; `work/extbackup-bot-stopped-20261109` resta preparato e non installato.
+- Verifica PC age `ESITO: VERIFICA OK` e chiave pubblica coincidente restano prova locale, non certificazione del backup VPS.
+- Solo documentazione; nessun codice operativo, merge, deploy, Actions, VPS, servizio, ordine o API a pagamento modificato.
+
 ## 27/11/2026 12:47 Europe/Rome — backup finale cifrato 4/4 run eseguito e verificato localmente
 
 - Checkpoint append-only: [diario/2026-11-27_1247_checkpoint-verificabile-backup-finale-4-run-eseguito.md](diario/2026-11-27_1247_checkpoint-verificabile-backup-finale-4-run-eseguito.md).
