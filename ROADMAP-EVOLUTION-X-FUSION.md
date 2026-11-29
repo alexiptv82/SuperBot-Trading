@@ -20,7 +20,7 @@ Questa roadmap sostituisce le precedenti per la parte operativa. `claude/stato-r
 | Correzioni EVX: falso CRITICO delle uscite, chiave di chiusura della dashboard | **annullate dal rollback** (29/11 11:01): stage nato 0700, uscite fallite con 200/CHDIR. Causa e correzione in `GUASTO-20261129-1101.md`; ripresa con `riprendi`, in attesa dell'esecuzione |
 | Copia esterna cifrata del backup storico | **non eseguita**; proposta: streaming cifrato `age` verso un supporto del proprietario via SSH, senza seconda copia sulla VPS e senza GitHub. Serve la scelta del supporto |
 | Conteggio dei test e 23 fallimenti ambientali | **chiarito** |
-| Protezione dei servizi dai test di laboratorio (dopo l'incidente RAM del 29/11) | **pronta e provata in laboratorio**: tetto di root, guardia della memoria, priorità EVX; installata dal comando definitivo |
+| Protezione dei servizi dai test di laboratorio (dopo l'incidente RAM del 29/11) | **in parte attiva** (29/11 13:47): tetto del laboratorio e priorità EVX applicati dal kernel. Guardia non avviata: cartella dello script 0700. Corretta, con lettura come `superbot-agent` prima dell'avvio; si completa con lo stesso comando (nuova impronta di `transizione.py`) |
 | Installer EVX: permessi dello stage espliciti, senza dipendere dall'umask del chiamante | da includere nel prossimo rilascio EVX (Budget Pacing) |
 | Connettore Android V2.1 e avvio automatico | in collaudo dal proprietario |
 | Voce Evolution X nell'app | ramo `claude/evx-connettore-app-20261129` pubblicato; interfaccia da pubblicare previa autorizzazione |

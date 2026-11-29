@@ -1,3 +1,11 @@
+## 29/11/2026 15:00 Europe/Rome — `protezioni` fermato: guardia non avviata (cartella 0700), corretta; ripresa pronta
+
+- Voce: [diario/2026-11-29_1500_protezioni-fermate-guardia-0700-causa-e-ripresa.md](diario/2026-11-29_1500_protezioni-fermate-guardia-0700-causa-e-ripresa.md).
+- Causa: `/usr/local/lib/superbot-lab` nata 0700 per l'umask 077, quindi la guardia (`superbot-agent`) non leggeva il suo script (rc 2, Permission denied).
+- Tetto del laboratorio e priorità EVX già attivi nel kernel. EVX non toccato, sano, in pausa, PAPER, budget zero. Vecchi motori fermi.
+- Correzione: cartelle solo nostre portate a 0755, file letti come `superbot-agent` prima dell'avvio. Prove dal vivo ripetute con l'identità reale. Test 98/98, mutazioni 53/53.
+- Ripresa: stesso comando della riga 7, cambia solo l'impronta di `transizione.py`.
+
 ## 29/11/2026 13:00 Europe/Rome — INCIDENTE infrastrutturale: il laboratorio ha saturato la RAM; protezioni permanenti
 
 - Voce: [diario/2026-11-29_1300_incidente-ram-laboratorio-e-protezioni-permanenti.md](diario/2026-11-29_1300_incidente-ram-laboratorio-e-protezioni-permanenti.md).
