@@ -1,3 +1,12 @@
+## 29/11/2026 20:30 Europe/Rome (19:30 UTC) — Procedura A autorizzata; procedura C pronta; ramo dell'app pubblicato
+
+- Voce: [diario/2026-11-29_2030_procedura-a-autorizzata-procedura-c-ramo-app.md](diario/2026-11-29_2030_procedura-a-autorizzata-procedura-c-ramo-app.md).
+- **Correzione:** la voce «19:30» precedente fu scritta alle 17:07 UTC (18:07 Europe/Rome); etichetta oraria errata dell'autore, contenuto invariato.
+- Stato dal vivo 18:55 UTC: EVX `a968`, pausa, PAPER, 2.000, 0 posizioni, spesa 0; procedura A non ancora eseguita.
+- Autorizzati dal proprietario: procedura A (pacing + interfaccia) e push del ramo app senza merge. **Spesa AI non autorizzata.**
+- Ramo app pubblicato `9bccad68..b73bb1d8`. Chiavi AI EVX assenti (solo Telegram): la procedura B le riprende dal Brain precedente senza mostrarle.
+- Nuova procedura C (chiave di chiusura + copia esterna da Termux con chiave SSH limitata). Test 133/133, mutazioni 90/90 + 13/13.
+
 ## 29/11/2026 18:47 Europe/Rome — Completamento preparato; timestamp della fonte incongruente
 
 - [Checkpoint 18:47](./diario/2026-11-29_1847_pacchetto-completamento-preparato-timestamp-incongruente.md)

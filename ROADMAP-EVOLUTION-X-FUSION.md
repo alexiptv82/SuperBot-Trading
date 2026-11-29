@@ -18,19 +18,21 @@ Questa roadmap sostituisce le precedenti per la parte operativa. `claude/stato-r
 | Backup storico verificato dei vecchi motori | **fatto** (29/11 11:00): 31.840 voci, riverificate con 0 errori; run storico Toro incluso |
 | Dismissione reversibile dei vecchi motori | **fatta** (29/11 11:01): 21 servizi fermi e bloccati, anteprime ferme; RAM disponibile da 1.293 a 1.963 MiB |
 | Correzioni EVX: falso CRITICO delle uscite, chiave di chiusura della dashboard | **fatte** (29/11 14:14 UTC, `riprendi`): stage `a968ff4d4d4bafaf`, commit `d1778c0`. 35 campioni in 35 minuti: 0 CRITICO, uscite sempre sane, 0 riavvii. Chiusure manuali bloccate fino alla chiave del connettore |
-| Copia esterna cifrata del backup storico | **APERTA, pronta**: `esporta-storico` in streaming cifrato verso la chiave dei backup EVX, scaricato dal PC del proprietario via SSH, con decifratura di prova durante il flusso; nessuna copia sulla VPS, niente GitHub. Da eseguire dal PC; prova finale con la chiave del proprietario |
+| Copia esterna cifrata del backup storico | **APERTA, pronta** (29/11 sera): `esporta-storico` in streaming cifrato verso la chiave dei backup EVX, scaricato **da Termux sul telefono** (il proprietario non ha un PC) con una chiave SSH limitata al solo invio dell'archivio (procedura C); decifratura di prova durante il flusso; nessuna copia sulla VPS, niente GitHub, nessuno spazio acquistato |
 | Conteggio dei test e 23 fallimenti ambientali | **chiarito** |
 | Protezione dei servizi dai test di laboratorio (dopo l'incidente RAM del 29/11) | **attiva e provata** (29/11 14:11 UTC): tetto del laboratorio di 1 GiB, priorità e memoria garantita per EVX (uscite −900), guardia attiva, prove dal vivo superate; test solo con `superbot-lab` |
 | Installer EVX: permessi dello stage espliciti | **coperto dalla procedura**: umask 022 e lettura come ogni utente dei servizi prima dei riavvii. La modifica dell'installer non è indispensabile e resta rinviata |
-| Connettore Android V2.1 e avvio automatico | ZIP pronto; installazione, prova dopo il riavvio e impronta della chiave **a cura del proprietario sul telefono** |
-| App SuperBot: Evolution X sezione principale, bot precedenti come storico | **pronta e provata** (ramo `claude/evx-connettore-app-20261129`, 4 commit locali; Jest 216/216, mobile 30/30, script di pubblicazione 7/7). Pubblicazione da autorizzare (procedura A) |
+| Connettore Android V2.1 e avvio automatico | ZIP verificato e consegnato (29/11 sera); una riga Termux installa connettore, avvio automatico e chiave per la copia esterna. Prova dopo il riavvio **a cura del proprietario sul telefono** |
+| Chiave delle chiusure manuali PAPER | **procedura C** pronta (133/133 test, 13/13 mutazioni): impronta del connettore + prova dal vivo che una chiusura senza chiave è rifiutata. Attende l'impronta dal telefono |
+| Allineamento del repository privato SuperBot-Evolution-X | **pronto**: bundle `d1778c0..5aba2ed` e chiave di deploy dedicata della VPS; attende che il proprietario aggiunga la chiave (scrittura) |
+| App SuperBot: Evolution X sezione principale, bot precedenti come storico | **pronta e provata**; ramo `claude/evx-connettore-app-20261129` **pubblicato** (b73bb1d8, senza merge); pubblicazione del sito **autorizzata** il 29/11 (procedura A), in attesa di esecuzione |
 
 ## Fase 2. Collaudo operativo PAPER
 
 1. **C0.** 24 ore in pausa dopo la procedura: nessun CRITICO, dead-man, backup, regressione con più RAM. **Avviato** il 29/11 alle 14:14 UTC; primi 35 minuti senza anomalie nuove.
 2. **C1.** Telefono e app: riavvio, voce del menu, eventuale chiave di chiusura.
 3. **C2.** PAPER con il motore intelligente. **Serve l'autorizzazione del budget AI.**
-   - **Preparato il 29/11** (`COLLAUDO-48H.md`): 48 ore = due giorni UTC esatti; DeepSeek 1,00 e Claude 0,50 USD al giorno; tetto totale 3,00 USD garantito dal Credit Guardian; chiavi API dal terminale; timer persistenti; fine senza chiusure forzate. Procedura B, da autorizzare.
+   - **Preparato il 29/11** (`COLLAUDO-48H.md`): 48 ore = due giorni UTC esatti; DeepSeek 1,00 e Claude 0,50 USD al giorno; tetto totale 3,00 USD garantito dal Credit Guardian; chiavi API riprese dal Brain precedente se valide, altrimenti dal terminale; timer persistenti; fine senza chiusure forzate. Procedura B: **spesa AI non ancora autorizzata**.
    - Ipotesi del proprietario: 1 USD al giorno DeepSeek e 0,50 Claude per 48 ore. Bastano per la prova funzionale e per misurare il costo reale, non per il comportamento.
    - Poi il budget va scelto sul costo misurato.
 4. **C3.** Valutazione fuori campione, con soglie del proprietario.
@@ -39,7 +41,7 @@ Questa roadmap sostituisce le precedenti per la parte operativa. `claude/stato-r
 
 **Priorità del proprietario (29/11):** il comportamento reale del motore, niente perfezionamenti marginali dell'interfaccia.
 
-**Primo lavoro: Budget Pacing**, **installazione pronta** il 29/11: commit `5aba2ed6`, stage `19e4c4470e00b070`, ricostruiti sul codice reale. Test 106/106, mutazioni 64/64, test EVX 583/583. Comando: `COMANDO-PACING.txt`, **da eseguire previa autorizzazione**.
+**Primo lavoro: Budget Pacing**, **installazione autorizzata** il 29/11 (procedura A): commit `5aba2ed6`, stage `19e4c4470e00b070`, ricostruiti sul codice reale. Test 106/106, mutazioni 64/64, test EVX 583/583. In attesa di esecuzione root.
 - Il tetto di DeepSeek è distribuito su tutti i giri del giorno UTC.
 - Le posizioni aperte hanno la precedenza; poi l'ordine del radar.
 - Con 1 USD la copertura passa da 3,5 a 24 ore.
