@@ -1,3 +1,11 @@
+## 29/11/2026 16:53 Europe/Rome — Ripresa corroborata; protezioni attive; Budget Pacing non autorizzato
+
+- [Checkpoint 16:53](./diario/2026-11-29_1653_checkpoint-ripresa-corroborata-protezioni-attive-pacing-non-autorizzato.md)
+- Il checkpoint GitHub delle 16:00 corrobora con prove dirette la ripresa: stage `a968` / commit `d1778c0`, 9/9 servizi, 35 campioni, 0 CRITICO, 0 riavvii, PAPER in pausa, capitale 2.000, budget AI zero.
+- Protezioni kernel e guardia attive; 21/21 motori storici fermi e bloccati. Falco/Toro/Brain restano storici preservati; EVX è l'unico motore operativo PAPER.
+- Budget Pacing pronto (stage `19e4c447`; 106/106 test, 64/64 mutazioni, 583/583 EVX), ma non installato e non autorizzato.
+- PR #80 e backup esterno restano preparati/non fusi/non installati; verifica age sul PC resta locale e non certifica un backup VPS/off-host.
+
 ## 29/11/2026 16:00 Europe/Rome — Correzioni EVX installate e stabili; protezioni attive; Budget Pacing pronto
 
 - Voce: [diario/2026-11-29_1600_correzioni-installate-protezioni-attive-pacing-pronto.md](diario/2026-11-29_1600_correzioni-installate-protezioni-attive-pacing-pronto.md).
