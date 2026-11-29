@@ -1,3 +1,11 @@
+## 29/11/2026 21:49 Europe/Rome — Rilettura 20:38 UTC; EVX invariato; procedura A non provata eseguita
+
+- [Checkpoint doppio 21:49](./diario/2026-11-29_2149_rilettura-2038utc-procedura-a-non-provata.md)
+- Nuova rilettura riferita: impronte dei pacchetti corrispondenti; EVX ancora `a968`, servizi attivi, 2.089 MiB RAM disponibile, pausa, PAPER, budget/spesa AI zero.
+- La conversazione fornisce un comando Termius per la procedura A ma nessun esito di esecuzione: Pacing/interfaccia restano autorizzati e preparati, non installati secondo prova disponibile.
+- Nessuna prova nuova di posizioni; ultimo stato resta 0. Spesa AI/procedura B non autorizzate.
+- RC84 #80 e backup esterno `3dc2116...` invariati; age `ESITO: VERIFICA OK` resta prova locale, non VPS/off-host.
+
 ## 29/11/2026 20:47 Europe/Rome — Procedura A autorizzata; ramo app pubblicato; procedure operative ancora da eseguire
 
 - [Checkpoint doppio 20:47](./diario/2026-11-29_2047_checkpoint-doppio-procedura-a-autorizzata.md)
