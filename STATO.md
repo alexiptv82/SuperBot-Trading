@@ -1,3 +1,11 @@
+## 29/11/2026 12:00 Europe/Rome — Permessi verificati, transizione in un solo comando, Budget Pacing sviluppato
+
+- Voce: [diario/2026-11-29_1200_permessi-comando-unico-e-budget-pacing.md](diario/2026-11-29_1200_permessi-comando-unico-e-budget-pacing.md).
+- Claude Code non può fermare servizi né leggere i dati di root, e `sudo` resta invariato. Ha fatto in autonomia tutti i controlli possibili, superati.
+- La transizione è ridotta a un comando, `completa`, con l'esito pubblicato senza segreti e leggibile da Claude Code. Test 51/51.
+- Budget Pacing: il tetto giornaliero di DeepSeek viene distribuito su tutti i giri. Con 1 USD si passa da 3,5 ore di copertura a 24, con lo stesso numero di analisi. Test 18/18 e mutazioni 8/8. Non installato.
+- In attesa: conferma Bitget dal proprietario e il comando unico.
+
 ## 29/11/2026 10:43 Europe/Rome — HOLD su `tutto`; verifica Bitget e Budget Pacing prima dell'esecuzione
 
 - Voce: [diario/2026-11-29_1043_checkpoint-verificabile-hold-tutto-budget-pacing.md](diario/2026-11-29_1043_checkpoint-verificabile-hold-tutto-budget-pacing.md).
@@ -7,6 +15,7 @@
 - RC84 PR #80 resta open/draft/non mergiata; `work/extbackup-bot-stopped-20261109` resta preparato e non installato.
 - Verifica PC age `ESITO: VERIFICA OK` resta prova locale e non certifica backup VPS/off-host.
 - Solo documentazione: nessuna modifica a VPS, servizi, merge/deploy, ordini o API a pagamento.
+
 
 ## 29/11/2026 10:10 Europe/Rome — Transizione approvata: condizioni integrate, comandi pronti, analisi del budget AI
 

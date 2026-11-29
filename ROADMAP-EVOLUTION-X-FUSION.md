@@ -16,7 +16,7 @@ Questa roadmap sostituisce le precedenti per la parte operativa. `claude/stato-r
 |---|---|
 | Audit risorse VPS | **fatto** (29/11): con la dismissione si liberano circa 700 MiB e la RAM prevista arriva a circa 2.000 MiB (servono 1.500) |
 | Backup storico verificato dei vecchi motori | **pronto**, eseguito dalla procedura |
-| Dismissione reversibile dei vecchi motori | **approvata** (29/11), in esecuzione dopo l'esito di `verifica` |
+| Dismissione reversibile dei vecchi motori | **approvata** (29/11); ridotta a un solo comando root (`completa`), in attesa dell'esecuzione |
 | Correzioni EVX: falso CRITICO delle uscite, chiave di chiusura della dashboard | **approvate**; chiusure manuali bloccate fino alla chiave del connettore |
 | Copia esterna cifrata del backup storico | **approvata**, comando `copia-esterna` dopo `tutto` |
 | Conteggio dei test e 23 fallimenti ambientali | **chiarito** |
@@ -36,7 +36,10 @@ Questa roadmap sostituisce le precedenti per la parte operativa. `claude/stato-r
 
 **Priorità del proprietario (29/11):** il comportamento reale del motore, niente perfezionamenti marginali dell'interfaccia.
 
-**Primo lavoro:** il **ritmo del budget AI**. Il tetto giornaliero va distribuito sui 48 giri, con priorità alle posizioni aperte e al radar: oggi il tetto si esaurisce nelle prime ore del giorno UTC.
+**Primo lavoro: Budget Pacing**, **sviluppato e collaudato** il 29/11 (patch `budget-pacing-20261129`, da installare previa autorizzazione).
+- Il tetto di DeepSeek è distribuito su tutti i giri del giorno UTC.
+- Le posizioni aperte hanno la precedenza; poi l'ordine del radar.
+- Con 1 USD la copertura passa da 3,5 a 24 ore.
 
 Il codice c'è tutto: si verifica e si collauda, **non** si ricostruisce.
 
