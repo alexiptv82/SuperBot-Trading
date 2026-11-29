@@ -1,3 +1,11 @@
+## 29/11/2026 17:45 Europe/Rome — Decisione: completare bot e app; nessuna spesa implicita
+
+- [Checkpoint 17:45](./diario/2026-11-29_1745_decisione-completamento-bot-e-app-senza-autorizzazione-spesa.md)
+- Nuova decisione utente accessibile: completare il bot al 100% e rendere pronta anche l'app sul telefono.
+- È un obiettivo/mandato tecnico, non prova di esecuzione e non autorizza implicitamente spesa AI, rimozione pausa, collaudo PAPER 48 ore, LIVE, ordini, merge o backup esterno.
+- Stato verificato invariato: EVX PAPER stabile su `a968`, 9/9 servizi, pausa, capitale 2.000, 0 posizioni, budget/spesa zero; Pacing preparato ma non installato.
+- App Android pronta resta un obiettivo aperto finché non esistono prove versionate end-to-end.
+
 ## 29/11/2026 16:53 Europe/Rome — Ripresa corroborata; protezioni attive; Budget Pacing non autorizzato
 
 - [Checkpoint 16:53](./diario/2026-11-29_1653_checkpoint-ripresa-corroborata-protezioni-attive-pacing-non-autorizzato.md)
