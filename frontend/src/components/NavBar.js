@@ -6,7 +6,7 @@ import { useAppMode } from '../AppContext';
 // (Brain, Trade, Performance, Archivio: sola consultazione). Impostazioni, strumenti tecnici, modalita' LIVE ed Esci
 // stanno nel menu separato in alto (TopBar). Nessuna pagina o dato storico e' stato eliminato.
 export const PAPER_TABS = [
-  { path: '/evolution-x', icon: '🧪', label: 'Evolution X' },
+  { path: '/evolution-x', icon: '🧪', label: 'Evo X' },          // nome intero nella pagina; 5 schede a 360 px
   { path: '/brain-unico', icon: '🧠', label: 'Brain' },
   { path: '/trades', icon: '💹', label: 'Trade' },
   { path: '/performance', icon: '📈', label: 'Performance' },
