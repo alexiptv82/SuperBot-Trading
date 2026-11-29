@@ -1,3 +1,11 @@
+## 29/11/2026 18:47 Europe/Rome — Completamento preparato; timestamp della fonte incongruente
+
+- [Checkpoint 18:47](./diario/2026-11-29_1847_pacchetto-completamento-preparato-timestamp-incongruente.md)
+- Il documento sorgente “19:30” è stato committato alle 18:07 Europe/Rome e dichiara una lettura alle 18:30 UTC, successiva anche all'ora di questo riscontro: GitHub ne prova il contenuto, non la cronologia live dichiarata.
+- Nuovo pacchetto documentato: correzioni del collaudo, tetto 3 USD su due giorni UTC, test 127/127 e mutazioni 80/80; Budget Pacing autorizzato ma non eseguito.
+- App SuperBot preparata su ramo locale non pubblicato, pacchetto `web-evx-principale-b73bb1d8`; telefono e connettore V2.1 non ancora collaudati.
+- Stato corroborato precedente invariato: EVX PAPER `a968`, pausa, 9/9 servizi, capitale 2.000, 0 posizioni, spesa zero. Nessuna installazione o spesa effettuata da questo checkpoint.
+
 ## 29/11/2026 19:30 Europe/Rome — Completamento bot e app preparato; due procedure root coordinate; nessuna spesa
 
 - Voce: [diario/2026-11-29_1930_completamento-bot-e-app-preparato.md](diario/2026-11-29_1930_completamento-bot-e-app-preparato.md).
