@@ -1,3 +1,18 @@
+## 29/11/2026 03:16 Europe/Rome — Evolution X: falso CRITICO corretto alla radice, chiusure protette da client non browser
+
+- Voce: [diario/2026-11-29_0316_evolution-x-falso-critico-e-chiusure-non-browser.md](diario/2026-11-29_0316_evolution-x-falso-critico-e-chiusure-non-browser.md).
+- Push del ramo `claude/evx-connettore-app-20261129` @ `9bccad68`, autorizzato. Nessun merge e nessun deploy.
+- Falso CRITICO: la salute delle uscite era giudicata con un'ora presa prima di leggere l'heartbeat. Con `clock_ms` si giudica all'istante di lettura, senza tolleranze allargate.
+  - Il servizio fermo dà ancora CRITICO e il dead-man scatta ancora.
+  - Patch EVX pronta, **non installata**.
+- Client non browser:
+  - connettore V2.1 con cookie di abbinamento: le app locali sono bloccate;
+  - patch della dashboard con chiave di chiusura per le app che passano dalla VPN: da installare.
+- Test:
+  - connettore 27/27, mutazioni 10/10, supervisore 10/10;
+  - regressione EVX 5422 passati; i 23 falliti sono identici sull'originale (ambiente).
+- Prossimo passo: il proprietario prova l'avvio automatico del connettore dopo il riavvio del telefono.
+
 ## 29/11/2026 02:03 Europe/Rome — Evolution X: dashboard Android tramite connettore, collaudo positivo; voce di menu pronta
 
 - Voce: [diario/2026-11-29_0203_evolution-x-dashboard-android-connettore-collaudo.md](diario/2026-11-29_0203_evolution-x-dashboard-android-connettore-collaudo.md).
