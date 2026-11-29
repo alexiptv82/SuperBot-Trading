@@ -15,11 +15,12 @@ Questa roadmap sostituisce le precedenti per la parte operativa. `claude/stato-r
 | Passo | Stato |
 |---|---|
 | Audit risorse VPS | **fatto** (29/11): con la dismissione si liberano circa 700 MiB e la RAM prevista arriva a circa 2.000 MiB (servono 1.500) |
-| Backup storico verificato dei vecchi motori | **pronto**, eseguito dalla procedura |
-| Dismissione reversibile dei vecchi motori | **approvata** (29/11); ridotta a un solo comando root (`completa`), in attesa dell'esecuzione |
-| Correzioni EVX: falso CRITICO delle uscite, chiave di chiusura della dashboard | **approvate**; chiusure manuali bloccate fino alla chiave del connettore |
-| Copia esterna cifrata del backup storico | **approvata**, comando `copia-esterna` dopo `tutto` |
+| Backup storico verificato dei vecchi motori | **fatto** (29/11 11:00): 31.840 voci, riverificate con 0 errori; run storico Toro incluso |
+| Dismissione reversibile dei vecchi motori | **fatta** (29/11 11:01): 21 servizi fermi e bloccati, anteprime ferme; RAM disponibile da 1.293 a 1.963 MiB |
+| Correzioni EVX: falso CRITICO delle uscite, chiave di chiusura della dashboard | **annullate dal rollback** (29/11 11:01): stage nato 0700, uscite fallite con 200/CHDIR. Causa e correzione in `GUASTO-20261129-1101.md`; ripresa con `riprendi`, in attesa dell'esecuzione |
+| Copia esterna cifrata del backup storico | **non eseguita**: con circa 3,6 GB compressi non sta né nel disco (servirebbe il doppio) né in un push GitHub (1,9 GB). Serve una decisione |
 | Conteggio dei test e 23 fallimenti ambientali | **chiarito** |
+| Installer EVX: permessi dello stage espliciti, senza dipendere dall'umask del chiamante | da includere nel prossimo rilascio EVX (Budget Pacing) |
 | Connettore Android V2.1 e avvio automatico | in collaudo dal proprietario |
 | Voce Evolution X nell'app | ramo `claude/evx-connettore-app-20261129` pubblicato; interfaccia da pubblicare previa autorizzazione |
 

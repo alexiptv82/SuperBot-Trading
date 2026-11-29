@@ -1,3 +1,11 @@
+## 29/11/2026 12:35 Europe/Rome — Transizione fermata nella fase EVX: causa esatta, rollback verificato, ripresa pronta
+
+- Voce: [diario/2026-11-29_1235_transizione-fermata-stage-0700-causa-e-ripresa.md](diario/2026-11-29_1235_transizione-fermata-stage-0700-causa-e-ripresa.md).
+- Fatti: backup storico verificato (31.840 voci) e dismissione dei 21 servizi vecchi, con la RAM da 1.293 a 1.963 MiB. Correzioni EVX annullate dal rollback automatico: lo stage nuovo è nato 0700 (umask 077 ereditato dall'installer), quindi 200/CHDIR per i servizi.
+- Dopo il rollback EVX è sano, in pausa, PAPER e con budget zero: equity 2.000, 0 posizioni. I servizi vecchi restano fermi; il run storico Toro è conservato.
+- Incidente di laboratorio alle 12:21-12:25: un test ha saturato la memoria e i servizi EVX si sono riavviati da soli, senza impatto. Corretto.
+- Correzione: test 66/66 e mutazioni 34/34. Comando `riprendi` pronto, non eseguito. La copia esterna richiede una decisione sulle dimensioni.
+
 ## 29/11/2026 12:00 Europe/Rome — Permessi verificati, transizione in un solo comando, Budget Pacing sviluppato
 
 - Voce: [diario/2026-11-29_1200_permessi-comando-unico-e-budget-pacing.md](diario/2026-11-29_1200_permessi-comando-unico-e-budget-pacing.md).
