@@ -1,3 +1,10 @@
+## 29/11/2026 15:50 Europe/Rome — Checkpoint prudente: protezioni fermate; ripresa riferita in chat, da corroborare
+
+- [Checkpoint 15:50](./diario/2026-11-29_1550_checkpoint-protezioni-fermate-ripresa-riferita-da-corrobborare.md)
+- Fonte GitHub verificata: `diario@e598a0b727a5285ae995beaa826adc1317c18ef1`; `protezioni` fermato per guardia non leggibile e `riprendi` non avviato; correzione pronta, test 98/98 e mutazioni 53/53.
+- Una conversazione successiva riferisce completamento su nuovo stadio, ma senza output diretto completo né nuovo checkpoint GitHub: resta **non corroborato**.
+- Ripresa sicura: trattare come autorevole lo stato delle 15:00 finché non arriva prova diretta; PAPER, pausa, budget AI zero; nessuna azione operativa autorizzata.
+
 ## 29/11/2026 15:00 Europe/Rome — `protezioni` fermato: guardia non avviata (cartella 0700), corretta; ripresa pronta
 
 - Voce: [diario/2026-11-29_1500_protezioni-fermate-guardia-0700-causa-e-ripresa.md](diario/2026-11-29_1500_protezioni-fermate-guardia-0700-causa-e-ripresa.md).
