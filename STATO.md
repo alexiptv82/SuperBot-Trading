@@ -1,3 +1,12 @@
+## 29/11/2026 20:47 Europe/Rome — Procedura A autorizzata; ramo app pubblicato; procedure operative ancora da eseguire
+
+- [Checkpoint doppio 20:47](./diario/2026-11-29_2047_checkpoint-doppio-procedura-a-autorizzata.md)
+- Novità verificata: il ramo app è stato pubblicato senza merge fino a `b73bb1d8f388c9744f3904afa7b4c93c295cc24a`; `diario` era a `a05c432deaa1f8343af385c3d0988e2d462a022a`.
+- Procedura A (Budget Pacing + interfaccia) è autorizzata ma, nelle ultime letture riferite delle 18:55/19:24 UTC, non ancora eseguita; spesa AI e procedura B restano non autorizzate.
+- EVX riferito invariato: `a968`/`d1778c0`, pausa, PAPER, 2.000, 0 posizioni, spesa 0; nessun nuovo controllo live indipendente in questo checkpoint.
+- Procedura C, V2.1, copia esterna Termux e bundle del repository privato sono preparati/consegnati ma non collaudati end-to-end.
+- RC84 #80 resta open/draft/non merged; backup esterno `3dc2116...` resta preparato e non installato. La verifica age su PC `ESITO: VERIFICA OK` non certifica VPS/off-host.
+
 ## 29/11/2026 20:30 Europe/Rome (19:30 UTC) — Procedura A autorizzata; procedura C pronta; ramo dell'app pubblicato
 
 - Voce: [diario/2026-11-29_2030_procedura-a-autorizzata-procedura-c-ramo-app.md](diario/2026-11-29_2030_procedura-a-autorizzata-procedura-c-ramo-app.md).
