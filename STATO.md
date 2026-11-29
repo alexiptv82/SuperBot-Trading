@@ -1,3 +1,12 @@
+## 29/11/2026 19:30 Europe/Rome — Completamento bot e app preparato; due procedure root coordinate; nessuna spesa
+
+- Voce: [diario/2026-11-29_1930_completamento-bot-e-app-preparato.md](diario/2026-11-29_1930_completamento-bot-e-app-preparato.md).
+- Stato invariato: EVX `a968`, 9/9 servizi, PAPER, pausa, 2.000, 0 posizioni, spesa 0. Budget Pacing autorizzato ma non ancora eseguito.
+- Difetti bloccanti corretti per il collaudo: chiavi API mai installate, autorizzazione scaduta non ritirata, scadenza non esatta, chiave di chiusura sullo stage pacing.
+- Collaudo 48 ore pronto: due giorni UTC esatti, tetto 3,00 USD garantito dal Credit Guardian, fine senza chiusure forzate.
+- App: Evolution X sezione principale, storico dei bot dismessi; pacchetto `web-evx-principale-b73bb1d8` (Jest 216/216, mobile 30/30), non pubblicato.
+- Prove: 127/127, mutazioni 80/80. In attesa: autorizzazioni di pubblicazione, telefono (connettore V2.1, impronta), PC (copia esterna), budget AI.
+
 ## 29/11/2026 17:45 Europe/Rome — Decisione: completare bot e app; nessuna spesa implicita
 
 - [Checkpoint 17:45](./diario/2026-11-29_1745_decisione-completamento-bot-e-app-senza-autorizzazione-spesa.md)

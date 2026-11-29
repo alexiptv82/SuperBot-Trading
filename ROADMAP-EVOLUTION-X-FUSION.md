@@ -18,18 +18,19 @@ Questa roadmap sostituisce le precedenti per la parte operativa. `claude/stato-r
 | Backup storico verificato dei vecchi motori | **fatto** (29/11 11:00): 31.840 voci, riverificate con 0 errori; run storico Toro incluso |
 | Dismissione reversibile dei vecchi motori | **fatta** (29/11 11:01): 21 servizi fermi e bloccati, anteprime ferme; RAM disponibile da 1.293 a 1.963 MiB |
 | Correzioni EVX: falso CRITICO delle uscite, chiave di chiusura della dashboard | **fatte** (29/11 14:14 UTC, `riprendi`): stage `a968ff4d4d4bafaf`, commit `d1778c0`. 35 campioni in 35 minuti: 0 CRITICO, uscite sempre sane, 0 riavvii. Chiusure manuali bloccate fino alla chiave del connettore |
-| Copia esterna cifrata del backup storico | **non eseguita**. Dimensione reale: `storico.tar.gz` 3.608 MiB (31.840 voci, riverificate con 0 errori), credenziali < 1 MiB; 7,1 GB liberi. Proposta: streaming cifrato `age` verso un supporto del proprietario via SSH, senza seconda copia sulla VPS e senza GitHub. Serve la scelta del supporto e la chiave pubblica |
+| Copia esterna cifrata del backup storico | **APERTA, pronta**: `esporta-storico` in streaming cifrato verso la chiave dei backup EVX, scaricato dal PC del proprietario via SSH, con decifratura di prova durante il flusso; nessuna copia sulla VPS, niente GitHub. Da eseguire dal PC; prova finale con la chiave del proprietario |
 | Conteggio dei test e 23 fallimenti ambientali | **chiarito** |
 | Protezione dei servizi dai test di laboratorio (dopo l'incidente RAM del 29/11) | **attiva e provata** (29/11 14:11 UTC): tetto del laboratorio di 1 GiB, priorità e memoria garantita per EVX (uscite −900), guardia attiva, prove dal vivo superate; test solo con `superbot-lab` |
 | Installer EVX: permessi dello stage espliciti | **coperto dalla procedura**: umask 022 e lettura come ogni utente dei servizi prima dei riavvii. La modifica dell'installer non è indispensabile e resta rinviata |
-| Connettore Android V2.1 e avvio automatico | in collaudo dal proprietario |
-| Voce Evolution X nell'app | ramo `claude/evx-connettore-app-20261129` pubblicato; interfaccia da pubblicare previa autorizzazione |
+| Connettore Android V2.1 e avvio automatico | ZIP pronto; installazione, prova dopo il riavvio e impronta della chiave **a cura del proprietario sul telefono** |
+| App SuperBot: Evolution X sezione principale, bot precedenti come storico | **pronta e provata** (ramo `claude/evx-connettore-app-20261129`, 4 commit locali; Jest 216/216, mobile 30/30, script di pubblicazione 7/7). Pubblicazione da autorizzare (procedura A) |
 
 ## Fase 2. Collaudo operativo PAPER
 
 1. **C0.** 24 ore in pausa dopo la procedura: nessun CRITICO, dead-man, backup, regressione con più RAM. **Avviato** il 29/11 alle 14:14 UTC; primi 35 minuti senza anomalie nuove.
 2. **C1.** Telefono e app: riavvio, voce del menu, eventuale chiave di chiusura.
 3. **C2.** PAPER con il motore intelligente. **Serve l'autorizzazione del budget AI.**
+   - **Preparato il 29/11** (`COLLAUDO-48H.md`): 48 ore = due giorni UTC esatti; DeepSeek 1,00 e Claude 0,50 USD al giorno; tetto totale 3,00 USD garantito dal Credit Guardian; chiavi API dal terminale; timer persistenti; fine senza chiusure forzate. Procedura B, da autorizzare.
    - Ipotesi del proprietario: 1 USD al giorno DeepSeek e 0,50 Claude per 48 ore. Bastano per la prova funzionale e per misurare il costo reale, non per il comportamento.
    - Poi il budget va scelto sul costo misurato.
 4. **C3.** Valutazione fuori campione, con soglie del proprietario.
