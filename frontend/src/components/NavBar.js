@@ -2,10 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAppMode } from '../AppContext';
 
-// Barra principale: SOLO Brain, Trade, Performance, Archivio (i due bot PAPER attuali). Tutto il resto (portafogli
-// storici, Arena, RC1, classici) vive nell'Archivio; Impostazioni, strumenti tecnici, modalita' LIVE ed Esci stanno
-// nel menu separato in alto (TopBar). Nessuna pagina o dato storico e' stato eliminato: cambia solo come ci si arriva.
+// Barra principale: Evolution X (il bot operativo, sezione principale) e lo STORICO dei bot dismessi il 29/11/2026
+// (Brain, Trade, Performance, Archivio: sola consultazione). Impostazioni, strumenti tecnici, modalita' LIVE ed Esci
+// stanno nel menu separato in alto (TopBar). Nessuna pagina o dato storico e' stato eliminato.
 export const PAPER_TABS = [
+  { path: '/evolution-x', icon: '🧪', label: 'Evolution X' },
   { path: '/brain-unico', icon: '🧠', label: 'Brain' },
   { path: '/trades', icon: '💹', label: 'Trade' },
   { path: '/performance', icon: '📈', label: 'Performance' },
@@ -28,6 +29,7 @@ const ARCHIVE_PREFIXES = ['/archivio', '/overview', '/classic', '/brain-unico/rc
 export const isActive = (tabPath, pathname) => {
   if (tabPath === '/archivio') return ARCHIVE_PREFIXES.some(p => pathname === p || pathname.startsWith(`${p}/`));
   if (tabPath === '/brain-unico') return pathname === '/brain-unico';
+  if (tabPath === '/evolution-x') return pathname === '/evolution-x';
   return pathname === tabPath;
 };
 
@@ -70,7 +72,7 @@ export function TopBar({ onLogout }) {
     return () => window.removeEventListener('keydown', esc);
   }, [open]);
   const go = path => { setOpen(false); nav(path); };
-  const switchMode = () => { setOpen(false); toggleMode(); nav(isLive ? '/brain-unico' : '/live'); };
+  const switchMode = () => { setOpen(false); toggleMode(); nav(isLive ? '/evolution-x' : '/live'); };
   const item = { display: 'flex', alignItems: 'center', gap: 12, width: '100%', minHeight: 52, padding: '12px 16px',
     background: 'none', border: 'none', borderBottom: '1px solid #263244', color: '#f1f5f9', fontSize: 16, cursor: 'pointer',
     textAlign: 'left', font: 'inherit' };

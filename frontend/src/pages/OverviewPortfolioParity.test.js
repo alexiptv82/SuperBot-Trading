@@ -2,6 +2,8 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { OverviewContent } from './Overview';
+// i controlli di chiusura restano provati come componente; i bot di questo sito sono dismessi (vedi motori.js)
+jest.mock('../components/motori', () => ({ MOTORI_DISMESSI: false }));
 
 const now = 1794050000000;
 const position = {

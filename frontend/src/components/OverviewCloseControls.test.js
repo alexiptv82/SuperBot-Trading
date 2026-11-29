@@ -5,6 +5,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import API, { deskAPI, bullAPI } from '../api';
 import { closePositionRequest } from './LiveParts';
 import { BrainCloseControls, ClassicCloseControls, closeResultMessages } from './OverviewCloseControls';
+// i controlli di chiusura restano provati come componente; i bot di questo sito sono dismessi (vedi motori.js)
+jest.mock('./motori', () => ({ MOTORI_DISMESSI: false }));
 
 jest.mock('../api', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() },
   deskAPI: { closeAll: jest.fn() }, bullAPI: { closeAll: jest.fn() } }));

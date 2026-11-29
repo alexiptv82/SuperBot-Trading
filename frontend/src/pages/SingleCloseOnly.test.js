@@ -2,6 +2,8 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { PortfolioSection } from './Dashboard';
 import { ClassicCloseControls } from '../components/OverviewCloseControls';
+// i controlli di chiusura restano provati come componente; i bot di questo sito sono dismessi (vedi motori.js)
+jest.mock('../components/motori', () => ({ MOTORI_DISMESSI: false }));
 
 const now=Date.now();
 const one={

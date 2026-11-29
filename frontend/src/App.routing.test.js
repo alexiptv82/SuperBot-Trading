@@ -34,11 +34,27 @@ async function open(path) {
   return { el, close: async () => { await act(async () => { root.unmount(); }); el.remove(); sessionStorage.clear(); API.get.mockReset(); } };
 }
 
-test('the main Brain screen (/brain-unico and /) shows Falco Evoluto and Brain Scalp, not RC1', async () => {
-  for (const path of ['/brain-unico', '/']) {
+test('the app opens on Evolution X (main section): link to the local connector, old bots only as history', async () => {
+  const s = await open('/');
+  try {
+    expect(window.location.pathname).toBe('/evolution-x');
+    expect(s.el.textContent).toContain('Evolution X Fusion');
+    const a = s.el.querySelector('[data-testid="apri-evx"]');
+    expect(a.getAttribute('href')).toBe('http://127.0.0.1:8765/');
+    expect(a.getAttribute('target')).toBe('_blank');
+    expect(a.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(s.el.querySelector('[data-testid="avviso-storico"]')).toBeNull();
+    expect(s.el.textContent).toContain('dismessi dal 29/11/2026');
+    expect(API.get).not.toHaveBeenCalled();                     // nessun dato EVX passa da questo sito
+  } finally { await s.close(); }
+});
+
+test('the old Brain screen (/brain-unico) is marked as history and shows Falco Evoluto and Brain Scalp, not RC1', async () => {
+  for (const path of ['/brain-unico']) {
     const s = await open(path);
     try {
       expect(window.location.pathname).toBe('/brain-unico');
+      expect(s.el.querySelector('[data-testid="avviso-storico"]').textContent).toContain('bot dismessi il 29/11/2026');
       expect(s.el.textContent).toContain('Falco Evoluto');
       expect(s.el.textContent).toContain('Brain Scalp');
       expect(s.el.textContent).toContain('RUNNING');
@@ -64,10 +80,10 @@ test('Brain RC1 stays available at /brain-unico/rc1 with its own data, and the c
 
 const tabs = el => Array.from(el.querySelectorAll('nav[aria-label="Navigazione principale"] button')).map(b => b.textContent);
 
-test('the main bar has ONLY Brain, Trade, Performance, Archivio; settings and tools live in the separate menu', async () => {
+test('the main bar has Evolution X first, then the history (Brain, Trade, Performance, Archivio); tools in the menu', async () => {
   const s = await open('/brain-unico');
   try {
-    expect(tabs(s.el)).toEqual(['🧠Brain', '💹Trade', '📈Performance', '🗄️Archivio']);
+    expect(tabs(s.el)).toEqual(['🧪Evolution X', '🧠Brain', '💹Trade', '📈Performance', '🗄️Archivio']);
     const bar = s.el.querySelector('nav[aria-label="Navigazione principale"]').textContent;
     for (const t of ['Impostazioni', 'Storico', 'Classici', 'Agenti', 'Arena', 'Esci', 'LIVE']) expect(bar).not.toContain(t);
     const menu = s.el.querySelector('button[aria-label="Menu"]');

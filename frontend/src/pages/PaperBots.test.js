@@ -5,6 +5,8 @@ import { act } from 'react-dom/test-utils';
 import { MemoryRouter } from 'react-router-dom';
 import API from '../api';
 import PaperBots, { PaperBotsContent } from './PaperBots';
+// i controlli di chiusura restano provati come componente; i bot di questo sito sono dismessi (vedi motori.js)
+jest.mock('../components/motori', () => ({ MOTORI_DISMESSI: false }));
 
 jest.mock('../api', () => ({ get: jest.fn(), post: jest.fn() }));
 

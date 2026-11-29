@@ -21,6 +21,8 @@ import Supervisor from './pages/Supervisor';
 import PaperTrades from './pages/PaperTrades';
 import PaperPerformance from './pages/PaperPerformance';
 import Archive, { ArchivedRunPage } from './pages/Archive';
+import EvolutionX from './pages/EvolutionX';
+import AvvisoStorico from './components/AvvisoStorico';
 
 // Error boundary globale: cattura qualsiasi crash di render nell'albero React
 // e mostra un messaggio utile invece della schermata nera.
@@ -115,9 +117,12 @@ export default function App() {
             setAuth(false);
           }} />
           <div style={{ paddingBottom: 'calc(84px + env(safe-area-inset-bottom))' }}>
+            <AvvisoStorico />
             <Routes>
-              {/* ── App PAPER: i due bot attuali (Falco Evoluto, Brain Scalp) ── */}
-              <Route path="/" element={<Navigate to="/brain-unico" replace />} />
+              {/* ── Evolution X Fusion: il bot operativo, sezione principale ── */}
+              <Route path="/" element={<Navigate to="/evolution-x" replace />} />
+              <Route path="/evolution-x" element={<EvolutionX />} />
+              {/* ── Storico: bot dismessi il 29/11/2026 (Falco Evoluto, Brain Scalp, Falco, Toro, RC1, Arena) ── */}
               <Route path="/brain-unico" element={<PaperBots />} />
               <Route path="/trades" element={<PaperTrades />} />
               <Route path="/performance" element={<PaperPerformance />} />

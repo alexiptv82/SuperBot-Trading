@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import API, { deskAPI, bullAPI } from '../api';
 import { closePositionRequest } from './LiveParts';
+import { MOTORI_DISMESSI } from './motori';
 
 const BTN = { border: '1px solid #fda4af', color: '#fecdd3', borderRadius: 8, padding: '7px 10px', background: '#462230', cursor: 'pointer', fontSize: 12 };
 const MUTED = { color: '#a8bacd', fontSize: 12 };
@@ -58,8 +59,10 @@ export function PortfolioTradeFields({ p, brain = false }) {
   </div>;
 }
 
-export function BrainCloseControls({ positions = [], serverPending = false, readOnly = false, allowCloseAll = true, onRefresh = () => {}, renderPosition = null, itemStyle = null, closeLabel = null,
+
+export function BrainCloseControls({ positions = [], serverPending = false, readOnly: readOnlyIn = false, allowCloseAll = true, onRefresh = () => {}, renderPosition = null, itemStyle = null, closeLabel = null,
   closeUrl = '/api/v3/brain/close', resultUrl = '/api/v3/brain/close-result' }) {
+  const readOnly = readOnlyIn || MOTORI_DISMESSI;
   const [confirm, setConfirm] = useState(null);
   const [pending, setPending] = useState(null);
   const [sending, setSending] = useState(false);
@@ -131,7 +134,7 @@ export function BrainCloseControls({ positions = [], serverPending = false, read
   };
   const disabled = readOnly || active.current || sending || serverPending;
   return <div>
-    {readOnly && positions.length > 0 && <p style={MUTED}>Collaudo PAPER in sola lettura: chiusure manuali non ancora attivate.</p>}
+    {readOnly && positions.length > 0 && <p style={MUTED}>{MOTORI_DISMESSI ? 'Bot dismesso: storico in sola consultazione, nessuna chiusura inviabile.' : 'Collaudo PAPER in sola lettura: chiusure manuali non ancora attivate.'}</p>}
     {positions.length > 0 && allowCloseAll && <div style={{ marginBottom: 10, display: 'flex', justifyContent: 'flex-end' }}>
       <button type="button" style={BTN} disabled={disabled} onClick={() => ask({ all: true })}>Chiudi tutte ({positions.length})</button>
     </div>}
@@ -154,8 +157,9 @@ export function BrainCloseControls({ positions = [], serverPending = false, read
   </div>;
 }
 
-export function ClassicCloseControls({ portfolio, positions = [], canClose = false, allowCloseAll = true, pending = [],
+export function ClassicCloseControls({ portfolio, positions = [], canClose: canCloseIn = false, allowCloseAll = true, pending = [],
   allPending = false, lastAction = null, onRefresh = () => {} }) {
+  const canClose = canCloseIn && !MOTORI_DISMESSI;
   const [confirm, setConfirm] = useState(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
