@@ -18,8 +18,9 @@ Questa roadmap sostituisce le precedenti per la parte operativa. `claude/stato-r
 | Backup storico verificato dei vecchi motori | **fatto** (29/11 11:00): 31.840 voci, riverificate con 0 errori; run storico Toro incluso |
 | Dismissione reversibile dei vecchi motori | **fatta** (29/11 11:01): 21 servizi fermi e bloccati, anteprime ferme; RAM disponibile da 1.293 a 1.963 MiB |
 | Correzioni EVX: falso CRITICO delle uscite, chiave di chiusura della dashboard | **annullate dal rollback** (29/11 11:01): stage nato 0700, uscite fallite con 200/CHDIR. Causa e correzione in `GUASTO-20261129-1101.md`; ripresa con `riprendi`, in attesa dell'esecuzione |
-| Copia esterna cifrata del backup storico | **non eseguita**: con circa 3,6 GB compressi non sta né nel disco (servirebbe il doppio) né in un push GitHub (1,9 GB). Serve una decisione |
+| Copia esterna cifrata del backup storico | **non eseguita**; proposta: streaming cifrato `age` verso un supporto del proprietario via SSH, senza seconda copia sulla VPS e senza GitHub. Serve la scelta del supporto |
 | Conteggio dei test e 23 fallimenti ambientali | **chiarito** |
+| Protezione dei servizi dai test di laboratorio (dopo l'incidente RAM del 29/11) | **pronta e provata in laboratorio**: tetto di root, guardia della memoria, priorità EVX; installata dal comando definitivo |
 | Installer EVX: permessi dello stage espliciti, senza dipendere dall'umask del chiamante | da includere nel prossimo rilascio EVX (Budget Pacing) |
 | Connettore Android V2.1 e avvio automatico | in collaudo dal proprietario |
 | Voce Evolution X nell'app | ramo `claude/evx-connettore-app-20261129` pubblicato; interfaccia da pubblicare previa autorizzazione |

@@ -1,3 +1,15 @@
+## 29/11/2026 13:00 Europe/Rome — INCIDENTE infrastrutturale: il laboratorio ha saturato la RAM; protezioni permanenti
+
+- Voce: [diario/2026-11-29_1300_incidente-ram-laboratorio-e-protezioni-permanenti.md](diario/2026-11-29_1300_incidente-ram-laboratorio-e-protezioni-permanenti.md).
+- Alle 12:21-12:25 un test di Claude Code ha portato la memoria a 3,0 GB su 3,8 GB. Le uscite di EVX sono state ferme circa 1,5 minuti; observer e forecast sono ripartiti e il dead-man è fallito. Nessun impatto sul conto: pausa, 0 posizioni.
+- Regola permanente (`protezioni`):
+  - tetto di root sul laboratorio: 1 GiB, 1 CPU, nessuno swap;
+  - lanciatore `superbot-lab` con controllo preventivo e priorità minima;
+  - guardia che interrompe i test sotto pressione;
+  - priorità e memoria garantita per le uscite e gli altri servizi EVX;
+  - suite pesanti solo con EVX a riposo.
+- Test 92/92, mutazioni 47/47. Comando definitivo pronto: `protezioni`, poi `riprendi`. Copia esterna: proposto lo streaming cifrato verso un supporto del proprietario, non GitHub.
+
 ## 29/11/2026 12:35 Europe/Rome — Transizione fermata nella fase EVX: causa esatta, rollback verificato, ripresa pronta
 
 - Voce: [diario/2026-11-29_1235_transizione-fermata-stage-0700-causa-e-ripresa.md](diario/2026-11-29_1235_transizione-fermata-stage-0700-causa-e-ripresa.md).
