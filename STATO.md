@@ -1,3 +1,13 @@
+## 29/11/2026 16:00 Europe/Rome — Correzioni EVX installate e stabili; protezioni attive; Budget Pacing pronto
+
+- Voce: [diario/2026-11-29_1600_correzioni-installate-protezioni-attive-pacing-pronto.md](diario/2026-11-29_1600_correzioni-installate-protezioni-attive-pacing-pronto.md).
+- Stage `a968` / commit `d1778c0` installati alle 14:14 UTC. 35 campioni in 35 minuti: 0 CRITICO, uscite sempre sane, 9/9 servizi, 0 riavvii.
+- Limiti del kernel e guardia attivi; uscite a −900 di priorità OOM. Vecchi motori 21/21 fermi e bloccati.
+- Capitale 2000, 0 posizioni, `verified_internal_chain`. Pausa, PAPER, budget AI zero, spesa 0.
+- Backup storico: 3.608 MiB, 31.840 voci riverificate.
+- Budget Pacing pronto (stage `19e4c447`), da installare previa autorizzazione.
+- Corrobora il checkpoint delle 15:50 con prove dirette lette sulla VPS: `esito.json` di `riprendi` = OK alle 14:14:14 UTC, 35 campioni `superbot-evx-ops stato`, valori in `/sys/fs/cgroup`.
+
 ## 29/11/2026 15:50 Europe/Rome — Checkpoint prudente: protezioni fermate; ripresa riferita in chat, da corroborare
 
 - [Checkpoint 15:50](./diario/2026-11-29_1550_checkpoint-protezioni-fermate-ripresa-riferita-da-corrobborare.md)
