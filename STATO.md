@@ -1,3 +1,18 @@
+## 29/11/2026 08:50 Europe/Rome — Decisione strategica: Evolution X Fusion unico bot operativo; procedura unica pronta
+
+- Voce: [diario/2026-11-29_0850_decisione-strategica-evolution-x-fusion-unico-bot.md](diario/2026-11-29_0850_decisione-strategica-evolution-x-fusion-unico-bot.md). Nuova roadmap: [ROADMAP-EVOLUTION-X-FUSION.md](ROADMAP-EVOLUTION-X-FUSION.md).
+- Decisione del proprietario: EVX Fusion è l'unico bot operativo. Vecchio Brain, Falco e Toro si possono dismettere conservando tutti i dati.
+- Audit (sola lettura): RAM disponibile 1.327-1.357 MiB. I vecchi motori e le anteprime occupano circa 700 MiB: dopo la dismissione la RAM prevista è di circa 2.000 MiB, contro i 1.500 del preflight EVX, che non viene aggirato.
+- Procedura unica preparata, **non eseguita**:
+  - verifica;
+  - backup storico verificato, con le credenziali separate;
+  - dismissione reversibile di 21 unità e 2 anteprime;
+  - correzioni EVX con l'installer ufficiale, impronte fissate e rollback automatico.
+- Test della procedura 38/38, mutazioni 12/12.
+- Conteggio dei test corretto: la regressione finale conta 5473, non 5462. I 23 fallimenti sono tutti d'ambiente: 12 dipendono dalla RAM vera della VPS.
+- Motore intelligente: 13 componenti su 13 presenti e collegati. DeepSeek, Claude, Ghost e Risk Manager non hanno mai lavorato su dati reali: con budget zero il runner è fermo. Il collaudo PAPER richiede una decisione sul budget AI.
+- Nessuna modifica a VPS, servizi, Brain originale, pausa o budget.
+
 ## 29/11/2026 03:16 Europe/Rome — Evolution X: falso CRITICO corretto alla radice, chiusure protette da client non browser
 
 - Voce: [diario/2026-11-29_0316_evolution-x-falso-critico-e-chiusure-non-browser.md](diario/2026-11-29_0316_evolution-x-falso-critico-e-chiusure-non-browser.md).

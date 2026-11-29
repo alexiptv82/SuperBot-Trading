@@ -1,3 +1,5 @@
+> **Superata il 29/11/2026:** la roadmap operativa è ora [ROADMAP-EVOLUTION-X-FUSION.md](../ROADMAP-EVOLUTION-X-FUSION.md). Questo file resta come storico.
+
 # Stato e roadmap completa — SuperBot-Trading
 
 Ultimo aggiornamento: 26 ottobre 2026
