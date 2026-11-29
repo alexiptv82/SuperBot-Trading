@@ -1,3 +1,13 @@
+## 29/11/2026 10:43 Europe/Rome — HOLD su `tutto`; verifica Bitget e Budget Pacing prima dell'esecuzione
+
+- Voce: [diario/2026-11-29_1043_checkpoint-verificabile-hold-tutto-budget-pacing.md](diario/2026-11-29_1043_checkpoint-verificabile-hold-tutto-budget-pacing.md).
+- Decisione successiva e più restrittiva: non eseguire ancora `tutto`; prima servono controllo Bitget in sola lettura, output di `verifica` e nuova autorizzazione esplicita.
+- Direzione invariata: Evolution X Fusion futuro unico motore, solo PAPER; dati, strategie, memoria, wallet, contabilità, database ed EventJournal di Falco/Toro/Brain/Arena da conservare integralmente.
+- Budget AI 1 + 0,50 USD/giorno resta non attivato; prima va implementato e testato Budget Pacing, con distribuzione dinamica sui cicli.
+- RC84 PR #80 resta open/draft/non mergiata; `work/extbackup-bot-stopped-20261109` resta preparato e non installato.
+- Verifica PC age `ESITO: VERIFICA OK` resta prova locale e non certifica backup VPS/off-host.
+- Solo documentazione: nessuna modifica a VPS, servizi, merge/deploy, ordini o API a pagamento.
+
 ## 29/11/2026 10:10 Europe/Rome — Transizione approvata: condizioni integrate, comandi pronti, analisi del budget AI
 
 - Voce: [diario/2026-11-29_1010_transizione-approvata-condizioni-e-budget-ai.md](diario/2026-11-29_1010_transizione-approvata-condizioni-e-budget-ai.md).
