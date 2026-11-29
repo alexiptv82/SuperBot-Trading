@@ -1,3 +1,20 @@
+## 29/11/2026 02:03 Europe/Rome — Evolution X: dashboard Android tramite connettore, collaudo positivo; voce di menu pronta
+
+- Voce: [diario/2026-11-29_0203_evolution-x-dashboard-android-connettore-collaudo.md](diario/2026-11-29_0203_evolution-x-dashboard-android-connettore-collaudo.md).
+- Collaudo del proprietario: dashboard EVX aperta in Chrome tramite il connettore Termux sul telefono. EVX in pausa, PAPER, spesa AI 0, 0 posizioni.
+- Connettore v2:
+  - controlli locali su POST /close: Host, Origin, Sec-Fetch-Site, formato;
+  - supervisore e avvio automatico con Termux:Boot;
+  - test 22/22, mutazioni 5/5, supervisore 8/8.
+- App SuperBot:
+  - ramo locale `claude/evx-connettore-app-20261129`, commit `9bccad68`;
+  - gate in DRY_RUN: V3 5588 passed, Builder 158, frontend 213/213;
+  - prova mobile reale 18/18;
+  - aggiornamento della sola interfaccia con `70-interfaccia.sh`, provato su una copia 7/7.
+- Scoperta: dietro `tailscale serve` la dashboard vede `Host = localhost`. La chiusura dal browser diretto era sempre rifiutata; ora passa dal connettore.
+- Aperto: CRITICO intermittente di `superbot-evx-ops stato` per un heartbeat «dal futuro» di 1 s. È un falso allarme, non corretto.
+- In attesa di autorizzazione: push del ramo, installazione dell'interfaccia, merge e deploy.
+
 ## 28/11/2026 21:47 Europe/Rome — pausa Brain riconfermata read-only; backup periodico osservato
 
 - Checkpoint append-only: [diario/2026-11-28_2147_checkpoint-verificabile-pausa-readonly-backup-periodico.md](diario/2026-11-28_2147_checkpoint-verificabile-pausa-readonly-backup-periodico.md).
