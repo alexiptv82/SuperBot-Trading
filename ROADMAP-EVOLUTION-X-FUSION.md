@@ -16,8 +16,9 @@ Questa roadmap sostituisce le precedenti per la parte operativa. `claude/stato-r
 |---|---|
 | Audit risorse VPS | **fatto** (29/11): con la dismissione si liberano circa 700 MiB e la RAM prevista arriva a circa 2.000 MiB (servono 1.500) |
 | Backup storico verificato dei vecchi motori | **pronto**, eseguito dalla procedura |
-| Dismissione reversibile dei vecchi motori | **pronta**, da autorizzare |
-| Correzioni EVX: falso CRITICO delle uscite, chiave di chiusura della dashboard | **pronte**, da autorizzare, nella stessa procedura |
+| Dismissione reversibile dei vecchi motori | **approvata** (29/11), in esecuzione dopo l'esito di `verifica` |
+| Correzioni EVX: falso CRITICO delle uscite, chiave di chiusura della dashboard | **approvate**; chiusure manuali bloccate fino alla chiave del connettore |
+| Copia esterna cifrata del backup storico | **approvata**, comando `copia-esterna` dopo `tutto` |
 | Conteggio dei test e 23 fallimenti ambientali | **chiarito** |
 | Connettore Android V2.1 e avvio automatico | in collaudo dal proprietario |
 | Voce Evolution X nell'app | ramo `claude/evx-connettore-app-20261129` pubblicato; interfaccia da pubblicare previa autorizzazione |
@@ -26,10 +27,16 @@ Questa roadmap sostituisce le precedenti per la parte operativa. `claude/stato-r
 
 1. **C0.** 24 ore in pausa dopo la procedura: nessun CRITICO, dead-man, backup, regressione con più RAM.
 2. **C1.** Telefono e app: riavvio, voce del menu, eventuale chiave di chiusura.
-3. **C2.** PAPER con il motore intelligente. **Serve l'autorizzazione del budget AI:** tetto previsto DeepSeek 4 e Claude 3 USD al giorno, per un periodo breve. Controlli giornalieri e una chiusura manuale di prova.
+3. **C2.** PAPER con il motore intelligente. **Serve l'autorizzazione del budget AI.**
+   - Ipotesi del proprietario: 1 USD al giorno DeepSeek e 0,50 Claude per 48 ore. Bastano per la prova funzionale e per misurare il costo reale, non per il comportamento.
+   - Poi il budget va scelto sul costo misurato.
 4. **C3.** Valutazione fuori campione, con soglie del proprietario.
 
 ## Fase 3. Motore intelligente
+
+**Priorità del proprietario (29/11):** il comportamento reale del motore, niente perfezionamenti marginali dell'interfaccia.
+
+**Primo lavoro:** il **ritmo del budget AI**. Il tetto giornaliero va distribuito sui 48 giri, con priorità alle posizioni aperte e al radar: oggi il tetto si esaurisce nelle prime ore del giorno UTC.
 
 Il codice c'è tutto: si verifica e si collauda, **non** si ricostruisce.
 

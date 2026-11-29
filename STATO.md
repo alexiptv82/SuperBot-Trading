@@ -1,3 +1,17 @@
+## 29/11/2026 10:10 Europe/Rome — Transizione approvata: condizioni integrate, comandi pronti, analisi del budget AI
+
+- Voce: [diario/2026-11-29_1010_transizione-approvata-condizioni-e-budget-ai.md](diario/2026-11-29_1010_transizione-approvata-condizioni-e-budget-ai.md).
+- Il proprietario ha approvato EVX Fusion come unico motore e la transizione coordinata. Ordine: prima `verifica`, poi `tutto`, poi `copia-esterna`.
+- Aggiunti al pacchetto:
+  - controllo che l'app sia solo PAPER;
+  - doppia verifica del backup EVX;
+  - chiusure manuali bloccate senza la chiave del connettore, con prova dal vivo; le uscite automatiche non vengono toccate;
+  - copia esterna cifrata con `age`, credenziali escluse da GitHub;
+  - comando `chiave-chiusura`.
+- Test 49/49, mutazioni 20/20.
+- Bitget reale: verifica in sola lettura dall'app, a cura del proprietario (le chiavi non si leggono). Il software risulta tutto PAPER.
+- Budget 1 + 0,50 USD al giorno: basta per il collaudo funzionale e per misurare il costo, non per il comportamento (DeepSeek attivo 2-6 ore al giorno). Proposti 48 ore di misura e poi lo sviluppo del ritmo del budget. **Non attivato.**
+
 ## 29/11/2026 08:50 Europe/Rome — Decisione strategica: Evolution X Fusion unico bot operativo; procedura unica pronta
 
 - Voce: [diario/2026-11-29_0850_decisione-strategica-evolution-x-fusion-unico-bot.md](diario/2026-11-29_0850_decisione-strategica-evolution-x-fusion-unico-bot.md). Nuova roadmap: [ROADMAP-EVOLUTION-X-FUSION.md](ROADMAP-EVOLUTION-X-FUSION.md).
