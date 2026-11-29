@@ -9,7 +9,7 @@ export const PAPER_TABS = [
   { path: '/evolution-x', icon: '🧪', label: 'Evo X' },          // nome intero nella pagina; 5 schede a 360 px
   { path: '/brain-unico', icon: '🧠', label: 'Brain' },
   { path: '/trades', icon: '💹', label: 'Trade' },
-  { path: '/performance', icon: '📈', label: 'Performance' },
+  { path: '/performance', icon: '📈', label: 'Risultati' },
   { path: '/archivio', icon: '🗄️', label: 'Archivio' },
 ];
 
