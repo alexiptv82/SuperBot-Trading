@@ -18,6 +18,10 @@ const LIVE_TABS = [
   { path: '/live/performance', icon: '🏆', label: 'Performance' },
 ];
 
+// Evolution X (solo PAPER, separato dal Brain): la dashboard resta nella rete privata Tailscale. L'app apre soltanto
+// il connettore locale del telefono, che verifica TLS sul nome originale: nessun dato EVX passa da questo sito.
+export const EVX_URL = process.env.REACT_APP_EVX_URL || 'http://127.0.0.1:8765/';
+
 // Pagine storiche: tengono acceso il tab Archivio
 const ARCHIVE_PREFIXES = ['/archivio', '/overview', '/classic', '/brain-unico/rc1', '/compare', '/arena', '/brain/archive'];
 
@@ -92,6 +96,10 @@ export function TopBar({ onLogout }) {
           Impostazioni e strumenti tecnici</div>
         <button type="button" style={item} onClick={() => go('/settings')}><span aria-hidden="true">⚙️</span>Impostazioni</button>
         <button type="button" style={item} onClick={() => go('/supervisor')}><span aria-hidden="true">🛰️</span>Agenti e supervisione</button>
+        <a href={EVX_URL} target="_blank" rel="noopener noreferrer" style={{ ...item, textDecoration: 'none' }}
+          onClick={() => setOpen(false)}><span aria-hidden="true">🧪</span>
+          <span>Evolution X<span style={{ display: 'block', fontSize: 12, color: '#9aa8bc' }}>
+            Rete privata Tailscale · serve il connettore Termux attivo</span></span></a>
         <button type="button" style={item} onClick={switchMode}><span aria-hidden="true">{isLive ? '⚪' : '🔴'}</span>
           {isLive ? 'Torna alla modalità PAPER' : 'Modalità LIVE (sola consultazione)'}</button>
         <button type="button" style={item} onClick={() => { setOpen(false); onLogout(); }}><span aria-hidden="true">🚪</span>Esci</button>
