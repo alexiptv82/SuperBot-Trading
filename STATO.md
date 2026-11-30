@@ -1,3 +1,13 @@
+## 30/11/2026 16:15 Europe/Rome (15:15 UTC) — Audit finale pre-collaudo: GO condizionato alla verifica delle chiavi AI
+
+- Voce: [diario/2026-11-30_1615_audit-finale-pre-collaudo-48h.md](diario/2026-11-30_1615_audit-finale-pre-collaudo-48h.md). Checkpoint: [16:20](./diario/2026-11-30_1620_checkpoint-audit-finale-go-condizionato.md).
+- La configurazione installata (sha `91dadf12…`, V2) coincide con la V2 approvata: 2.000 USDT, 10 slot, 27 strumenti con oro e argento, 4,3 %/12 %, leva 15–50×, margine ≤ 400/55 %, parziale 35 % a 2R, TP 3,5R, BE 2R, trailing 2,5R/1R.
+- P0 nessuno. P1 uno: validità e credito delle chiavi AI, da verificare a costo zero con `verifica-chiavi-ai.py` (`c406b5bb…`) nello stesso comando di avvio.
+- Tetto: 3,00 USD sul registro. Il costo reale può superarlo solo per un'eccedenza su `max_tokens` o per la riserva `fallbacks` di Claude: al massimo una chiamata per fornitore, poi il fornitore viene bloccato.
+- Forecast (Kronos, Chronos, LightGBM) in ricerca: nessuna influenza sui valori, nessun vantaggio misurato sul riferimento.
+- Test leggeri sul codice installato: 282/283; il fallimento è un test di concorrenza intermittente, 5/5 alla ripetizione.
+- EVX: pausa, PAPER, budget AI zero.
+
 ## 30/11/2026 15:45 Europe/Rome (14:45 UTC) — Procedura C e copia esterna completate; EVX pronto per il collaudo di 48 ore
 
 - Voce: [diario/2026-11-30_1545_procedura-c-copia-esterna-prontezza-collaudo-48h.md](diario/2026-11-30_1545_procedura-c-copia-esterna-prontezza-collaudo-48h.md).
