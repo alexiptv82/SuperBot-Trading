@@ -20,7 +20,11 @@ test('il menu apre Evolution X tramite il connettore locale, senza toccare le al
   expect(link[0].getAttribute('target')).toBe('_blank');
   expect(link[0].getAttribute('rel')).toBe('noopener noreferrer');
   const labels = [...box.querySelectorAll('#app-menu button')].map(b => b.textContent);
-  expect(labels).toEqual(['⚙️Impostazioni', '🛰️Agenti e supervisione', '🔴Modalità LIVE (sola consultazione)', '🚪Esci', 'Chiudi il menu']);
+  expect(labels).toEqual(['Impostazioni', 'Agenti e supervisione', 'Modalità LIVE (sola consultazione)', 'Esci', 'Chiudi il menu']);
+  // restyling SuperBot EVX: marchio con il logo e icone vettoriali decorative, stesse voci e stesso ordine
+  expect(box.textContent).toContain('SuperBot');
+  expect(box.textContent).toContain('EVX');
+  expect(box.querySelectorAll('#app-menu button svg[aria-hidden="true"]')).toHaveLength(5);
   act(() => { root.unmount(); });
   box.remove();
 });

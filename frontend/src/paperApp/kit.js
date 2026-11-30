@@ -18,10 +18,17 @@ export const price = v => {
 };
 export const own = (t, k) => (typeof k === 'string' && Object.prototype.hasOwnProperty.call(t, k) ? t[k] : undefined);
 
+// SuperBot EVX (restyling 30/11/2026): blu notte, verde smeraldo e oro come colori del marchio. Profitti, perdite e
+// avvisi mantengono colori propri e distinti dal marchio (verde chiaro / rosso / ambra, sempre con il segno + o −).
 export const C = {
-  bg: '#0b1018', card: '#141b26', card2: '#0f1520', line: '#263244', text: '#f1f5f9', soft: '#cbd5e1',
-  muted: '#9aa8bc', up: '#4ade80', down: '#f87171', warn: '#fbbf24', info: '#38bdf8', accent: '#a78bfa',
+  bg: '#050a14', card: '#0e1828', card2: '#0a1220', line: '#1e2e44', text: '#f3f6fb', soft: '#cdd6e3',
+  muted: '#9db0c6', up: '#4ade80', down: '#f87171', warn: '#fbbf24', info: '#38bdf8', accent: '#2dd4bf',
+  gold: '#f5c451', emerald: '#10b981',
 };
+// superficie delle schede: leggera sfumatura dall'alto, bordo sottile e luce smeraldo appena accennata
+export const SURFACE = 'linear-gradient(160deg, #132238 0%, #0e1828 55%, #0b1422 100%)';
+export const GLOW = '0 8px 24px -12px rgba(16,185,129,0.28), 0 1px 0 rgba(255,255,255,0.04) inset';
+export const BRAND_GRADIENT = 'linear-gradient(135deg, #10b981 0%, #34d3a0 45%, #f5c451 100%)';
 export const tone = v => (num(v) === null ? C.muted : num(v) > 0 ? C.up : num(v) < 0 ? C.down : C.soft);
 
 // Colore fisso per bot: lo stesso in tutte le pagine e nei grafici di confronto
@@ -115,14 +122,15 @@ export const riskText = code => (!code ? null : own(RISK, code) || (CODE.test(co
 
 // ---------------------------------------------------------------- componenti
 export function Card({ children, style, accent, ...rest }) {
-  return <div {...rest} style={{ background: C.card, borderRadius: 18, padding: 16, border: `1px solid ${accent ? `${accent}66` : C.line}`,
-    marginBottom: 12, boxShadow: '0 1px 0 rgba(255,255,255,0.03) inset', ...style }}>{children}</div>;
+  return <div {...rest} style={{ background: SURFACE, borderRadius: 18, padding: 16, border: `1px solid ${accent ? `${accent}66` : C.line}`,
+    marginBottom: 12, boxShadow: GLOW, ...style }}>{children}</div>;
 }
 
 export function Section({ title, hint, children, right }) {
   return <section style={{ marginTop: 18 }} aria-label={title}>
     <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, margin: '0 2px 8px' }}>
-      <h2 style={{ fontSize: 16, fontWeight: 700, color: C.text, margin: 0 }}>{title}</h2>
+      <h2 style={{ fontSize: 16, fontWeight: 750, color: C.text, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <span aria-hidden="true" style={{ width: 4, height: 16, borderRadius: 2, background: BRAND_GRADIENT, flex: 'none' }} />{title}</h2>
       {right}
     </div>
     {hint && <p style={{ fontSize: 13, color: C.muted, margin: '-4px 2px 10px', lineHeight: 1.4 }}>{hint}</p>}
@@ -163,8 +171,8 @@ export function SideTag({ side }) {
 }
 
 export function Fold({ title, children, label, open = false }) {
-  return <details open={open} aria-label={label || title} style={{ background: C.card, borderRadius: 18, padding: '14px 16px',
-    border: `1px solid ${C.line}`, marginBottom: 12 }}>
+  return <details open={open} aria-label={label || title} style={{ background: SURFACE, borderRadius: 18, padding: '14px 16px',
+    border: `1px solid ${C.line}`, marginBottom: 12, boxShadow: GLOW }}>
     <summary style={{ fontSize: 15, fontWeight: 700, cursor: 'pointer', color: C.soft, minHeight: 24 }}>{title}</summary>
     <div style={{ marginTop: 12 }}>{children}</div>
   </details>;
@@ -187,7 +195,7 @@ export function BotSwitch({ runs, selected, onSelect, both = false, render, cont
         aria-controls={controls ? controls(r) : undefined} aria-label={label ? label(r, on) : undefined}
         style={{ flex: 1, minWidth: 0, minHeight: 48, padding: '9px 10px', borderRadius: 14, cursor: 'pointer', textAlign: 'left',
           font: 'inherit', color: C.text, WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
-          background: on ? `${m.color}26` : C.card, border: on ? `2px solid ${m.color}` : `1px solid ${C.line}`,
+          background: on ? `${m.color}26` : SURFACE, border: on ? `2px solid ${m.color}` : `1px solid ${C.line}`,
           boxShadow: on ? `0 0 0 3px ${m.color}22` : 'none' }}>
         {render ? render(r, on) : <span style={{ fontSize: 14, fontWeight: 700 }}>{m.icon} {r.label}</span>}
       </button>;
@@ -197,7 +205,8 @@ export function BotSwitch({ runs, selected, onSelect, both = false, render, cont
 
 export function PageHeader({ title, subtitle, children }) {
   return <header style={{ margin: '4px 2px 12px' }}>
-    <h1 style={{ fontSize: 24, fontWeight: 800, margin: 0, color: C.text, letterSpacing: '-0.01em' }}>{title}</h1>
+    <h1 style={{ fontSize: 25, fontWeight: 800, margin: 0, color: C.text, letterSpacing: '-0.015em' }}>{title}</h1>
+    <div aria-hidden="true" style={{ width: 44, height: 3, borderRadius: 2, background: BRAND_GRADIENT, marginTop: 6 }} />
     {subtitle && <div style={{ fontSize: 13, color: C.muted, marginTop: 4 }}>{subtitle}</div>}
     {children}
   </header>;

@@ -3,25 +3,50 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="description" content="Dashboard di controllo per il bot di trading autonomo SuperBot" />
+  <meta name="theme-color" content="#050a14" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="SuperBot EVX: dashboard di Evolution X Fusion (solo PAPER) e storico dei bot precedenti" />
 
-  <!-- PWA: installabilità -->
+  <!-- PWA: installabilità (stessa identità di sempre: start_url e scope invariati) -->
   <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
   <link rel="icon" href="%PUBLIC_URL%/favicon.png" />
   <link rel="apple-touch-icon" href="%PUBLIC_URL%/icons/apple-touch-icon.png" />
+  <link rel="preload" as="image" href="%PUBLIC_URL%/brand/superbot-evx-logo.webp" type="image/webp" />
 
   <!-- iOS: comportamento da app a schermo intero -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="SuperBot" />
+  <meta name="apple-mobile-web-app-title" content="SuperBot EVX" />
 
   <!-- Android/Chrome -->
   <meta name="mobile-web-app-capable" content="yes" />
 
-  <title>SuperBot</title>
+  <title>SuperBot EVX</title>
+  <style>
+    html, body { margin: 0; background: #050a14; }
+    /* Schermata iniziale: dura solo finché React non disegna l'app (React sostituisce il contenuto di #root). */
+    #evx-splash { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 18px; background: radial-gradient(70% 45% at 50% 42%, rgba(16,185,129,0.22) 0%, rgba(16,185,129,0) 70%),
+      radial-gradient(40% 25% at 50% 62%, rgba(245,196,81,0.10) 0%, rgba(245,196,81,0) 70%), #050a14;
+      font-family: system-ui, -apple-system, Roboto, 'Segoe UI', sans-serif; }
+    #evx-splash .halo { position: absolute; width: min(78vw, 360px); aspect-ratio: 1; border-radius: 50%;
+      background: radial-gradient(circle, rgba(52,211,160,0.30) 0%, rgba(245,196,81,0.10) 45%, rgba(5,10,20,0) 70%);
+      animation: evx-glow 2.4s ease-in-out infinite; }
+    #evx-splash img { position: relative; width: min(64vw, 300px); height: auto; border-radius: 28px;
+      animation: evx-rise 0.35s ease-out both; }
+    #evx-splash .sub { position: relative; color: #9db0c6; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
+    @keyframes evx-glow { 0%, 100% { opacity: 0.55; transform: scale(0.96); } 50% { opacity: 1; transform: scale(1.04); } }
+    @keyframes evx-rise { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { #evx-splash .halo, #evx-splash img { animation: none; } }
+  </style>
 </head>
 <body>
-  <div id="root"></div>
+  <div id="root">
+    <div id="evx-splash" role="status" aria-label="SuperBot EVX si sta aprendo">
+      <div class="halo" aria-hidden="true"></div>
+      <img src="%PUBLIC_URL%/brand/superbot-evx-logo.webp" width="300" height="300" alt="SuperBot EVX" />
+      <div class="sub">Evolution X Fusion · PAPER</div>
+    </div>
+  </div>
 </body>
 </html>

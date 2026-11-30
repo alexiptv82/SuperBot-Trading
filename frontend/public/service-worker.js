@@ -11,8 +11,8 @@
  * take several launches to reach the phone. The cached copy is only a
  * fallback for when the network is unreachable.
  */
-const CACHE_NAME = 'superbot-shell-v3';
-const APP_SHELL = ['/', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png'];
+const CACHE_NAME = 'superbot-shell-v4';   // v4: nuove icone e logo SuperBot EVX (30/11/2026)
+const APP_SHELL = ['/', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png', '/brand/superbot-evx-logo.webp'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

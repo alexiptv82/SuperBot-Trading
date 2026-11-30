@@ -9,9 +9,11 @@ import PasswordInput from '../components/PasswordInput';
 import ForgotPasswordForm from '../components/ForgotPasswordForm';
 
 const panel = {
-  background: '#1e293b', border: '1px solid #334155', borderRadius: '12px',
-  padding: '16px', marginBottom: '16px', color: '#f1f5f9',
+  background: 'linear-gradient(160deg, #132238 0%, #0e1828 60%, #0b1422 100%)', border: '1px solid #1e2e44', borderRadius: '16px',
+  padding: '16px', marginBottom: '16px', color: '#f3f6fb', boxShadow: '0 8px 24px -12px rgba(16,185,129,0.28)',
 };
+// SuperBot EVX (restyling 30/11/2026): solo grafica, flussi di accesso invariati
+const PRIMARY = 'linear-gradient(135deg, #10b981 0%, #2dd4bf 60%, #f5c451 140%)';
 
 // "Password errata" solo se il server risponde davvero 401: prima qualunque
 // errore (server irraggiungibile, richiesta bloccata dal browser, 5xx) veniva
@@ -134,15 +136,17 @@ export default function Login({ onLogin }) {
     <div style={{
       minHeight: '100vh', display: 'flex', flexDirection: 'column',
       alignItems: 'center', justifyContent: 'center', padding: '24px',
-      background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)'
+      background: 'radial-gradient(80% 45% at 50% 22%, rgba(16,185,129,0.18) 0%, rgba(16,185,129,0) 70%), #050a14'
     }}>
-      <div style={{ fontSize: '60px', marginBottom: '16px' }}>🤖</div>
+      <img src={`${process.env.PUBLIC_URL || ''}/brand/superbot-evx-logo.webp`} alt="" width="168" height="168"
+        style={{ width: 168, height: 168, borderRadius: 32, marginBottom: 14,
+          boxShadow: '0 0 48px -8px rgba(52,211,160,0.45), 0 0 0 1px rgba(245,196,81,0.18)' }} />
       <h1 style={{
-        fontSize: '28px', fontWeight: 'bold', marginBottom: '8px',
-        background: 'linear-gradient(90deg, #f1f5f9, #38bdf8)',
+        fontSize: '28px', fontWeight: 800, marginBottom: '6px', letterSpacing: '-0.01em',
+        background: 'linear-gradient(90deg, #f3f6fb 0%, #34d3a0 55%, #f5c451 100%)',
         WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent'
-      }}>SuperBot</h1>
-      <p style={{ color: '#94a3b8', marginBottom: '32px' }}>Trading Bot Dashboard</p>
+      }}>SuperBot EVX</h1>
+      <p style={{ color: '#9db0c6', marginBottom: '28px', fontSize: '14px' }}>Evolution X Fusion · solo PAPER</p>
       <div style={{ width: '100%', maxWidth: '360px' }}>
 
         {stage === 'change' && change && (
@@ -175,12 +179,12 @@ export default function Login({ onLogin }) {
             {error && <p style={{ color: '#f87171', fontSize: '13px', marginBottom: '10px' }}>{error}</p>}
             <div style={{ display: 'flex', gap: '8px' }}>
               <button onClick={handleRegisterBio} disabled={loading} style={{
-                flex: 1, padding: '10px', borderRadius: '10px', background: '#0ea5e9',
-                color: 'white', border: 'none', fontWeight: 'bold', cursor: 'pointer'
+                flex: 1, padding: '10px', borderRadius: '12px', background: PRIMARY,
+                color: '#04130e', border: 'none', fontWeight: 'bold', cursor: 'pointer'
               }}>{loading ? '...' : 'Attiva impronta'}</button>
               <button onClick={onLogin} disabled={loading} style={{
                 flex: 1, padding: '10px', borderRadius: '10px', background: 'none',
-                color: '#94a3b8', border: '1px solid #334155', cursor: 'pointer'
+                color: '#9db0c6', border: '1px solid #1e2e44', cursor: 'pointer'
               }}>Più tardi</button>
             </div>
           </div>
@@ -191,7 +195,7 @@ export default function Login({ onLogin }) {
             {bioAvailable && (
               <button onClick={handleBioLogin} disabled={loading} style={{
                 width: '100%', padding: '14px', borderRadius: '12px', marginBottom: '16px',
-                background: '#1e293b', border: '1px solid #38bdf8', color: '#38bdf8',
+                background: '#0e1828', border: '1px solid #2dd4bf', color: '#5eead4',
                 fontSize: '15px', fontWeight: 'bold', cursor: loading ? 'not-allowed' : 'pointer',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px'
               }}>
@@ -207,16 +211,16 @@ export default function Login({ onLogin }) {
               onKeyDown={e => e.key === 'Enter' && handleLogin()}
               style={{
                 width: '100%', padding: '14px 16px', borderRadius: '12px', boxSizing: 'border-box',
-                border: '1px solid #334155', background: '#1e293b',
-                color: '#f1f5f9', fontSize: '16px', marginBottom: '12px', outline: 'none'
+                border: '1px solid #1e2e44', background: '#0a1220',
+                color: '#f3f6fb', fontSize: '16px', marginBottom: '12px', outline: 'none'
               }}
             />
             {error && <p style={{ color: '#f87171', marginBottom: '12px', textAlign: 'center' }}>{error}</p>}
             {info && <p style={{ color: '#4ade80', marginBottom: '12px', textAlign: 'center' }}>{info}</p>}
             <button onClick={handleLogin} disabled={loading} style={{
               width: '100%', padding: '14px', borderRadius: '12px',
-              background: loading ? '#334155' : '#0ea5e9',
-              color: 'white', fontSize: '16px', fontWeight: 'bold',
+              background: loading ? '#1e2e44' : PRIMARY, boxShadow: loading ? 'none' : '0 8px 22px -10px rgba(16,185,129,0.6)',
+              color: loading ? '#cdd6e3' : '#04130e', fontSize: '16px', fontWeight: 800, minHeight: 50,
               border: 'none', cursor: loading ? 'not-allowed' : 'pointer'
             }}>
               {loading ? 'Accesso...' : 'Accedi'}
@@ -224,7 +228,7 @@ export default function Login({ onLogin }) {
             <button type="button" onClick={() => { setError(''); setInfo(''); setStage('forgot'); }}
               disabled={loading} style={{
                 width: '100%', marginTop: '14px', background: 'none', border: 'none',
-                color: '#38bdf8', fontSize: '14px', cursor: 'pointer', padding: '8px'
+                color: '#5eead4', fontSize: '14px', cursor: 'pointer', padding: '8px'
               }}>
               Password dimenticata?
             </button>

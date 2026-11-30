@@ -1,14 +1,39 @@
+/* SuperBot EVX — stile globale (restyling 30/11/2026): blu notte, verde smeraldo e oro.
+   Solo grafica: nessuna logica, nessun dato. Le pagine usano stili in linea; qui stanno fondo, caratteri e dettagli. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { overscroll-behavior-y: none; }
+html { background: #050a14; }
 body {
-  background: radial-gradient(ellipse at top, #141a24 0%, #0d1117 55%, #0a0d12 100%) fixed;
-  color: #f1f5f9;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0) 60%),
+    radial-gradient(80% 40% at 100% 0%, rgba(245, 196, 81, 0.07) 0%, rgba(245, 196, 81, 0) 60%),
+    linear-gradient(180deg, #071022 0%, #050a14 45%, #04080f 100%) fixed;
+  background-color: #050a14;
+  color: #f3f6fb;
+  font-family: system-ui, -apple-system, 'Roboto', 'Segoe UI', 'SamsungOne', 'Helvetica Neue', Arial, sans-serif;
+  font-feature-settings: 'tnum' 0;
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
   min-height: 100vh;
 }
 button { font-family: inherit; }
-::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: #1e293b; }
-::-webkit-scrollbar-thumb { background: #475569; border-radius: 2px; }
+button, a { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #2dd4bf; outline-offset: 2px; border-radius: 6px; }
+::selection { background: rgba(45, 212, 191, 0.35); }
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: #0a1220; }
+::-webkit-scrollbar-thumb { background: #24415a; border-radius: 2px; }
 button:disabled { opacity: 0.45; cursor: not-allowed; }
+summary { list-style-position: inside; }
+summary::marker { color: #2dd4bf; }
+
+/* barra superiore: sugli schermi stretti (telefoni e Galaxy Fold chiuso, fino a 460 px) resta solo PAPER / LIVE */
+@media (max-width: 460px) { .evx-wide { display: none; } }
+
+/* schermata iniziale (index.html): visibile solo finché React non disegna l'app, nessuna attesa aggiunta */
+@keyframes evx-glow { 0%, 100% { opacity: 0.55; transform: scale(0.96); } 50% { opacity: 1; transform: scale(1.04); } }
+@keyframes evx-rise { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

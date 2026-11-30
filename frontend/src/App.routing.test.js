@@ -83,7 +83,11 @@ const tabs = el => Array.from(el.querySelectorAll('nav[aria-label="Navigazione p
 test('the main bar has Evolution X first, then the history (Brain, Trade, Performance, Archivio); tools in the menu', async () => {
   const s = await open('/brain-unico');
   try {
-    expect(tabs(s.el)).toEqual(['🧪Evo X', '🧠Brain', '💹Trade', '📈Risultati', '🗄️Archivio']);
+    expect(tabs(s.el)).toEqual(['Evo X', 'Brain', 'Trade', 'Risultati', 'Archivio']);
+    // restyling SuperBot EVX: ogni scheda ha la sua icona vettoriale (decorativa, nascosta ai lettori di schermo)
+    for (const b of s.el.querySelectorAll('nav[aria-label="Navigazione principale"] button')) {
+      expect(b.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+    }
     const bar = s.el.querySelector('nav[aria-label="Navigazione principale"]').textContent;
     for (const t of ['Impostazioni', 'Storico', 'Classici', 'Agenti', 'Arena', 'Esci', 'LIVE']) expect(bar).not.toContain(t);
     const menu = s.el.querySelector('button[aria-label="Menu"]');
