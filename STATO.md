@@ -1,3 +1,15 @@
+## 30/11/2026 17:00 Europe/Rome (16:00 UTC) — Restyling grafico SuperBot EVX pronto (non pubblicato)
+
+- Voce: [diario/2026-11-30_1700_restyling-grafico-superbot-evx.md](diario/2026-11-30_1700_restyling-grafico-superbot-evx.md).
+- App: ramo locale `claude/evx-restyling-20261130` @ `7e886647`.
+  - Logo ufficiale; icone 192, 512 e maskable con area di sicurezza; nome «SuperBot EVX» con identità della PWA invariata; schermata iniziale; blu notte, smeraldo e oro.
+  - Prove: Jest 219/219, mobile 108/108.
+- Pubblicazione preparata: `rilascio/web-evx-restyling-7e886647` con `70-interfaccia.sh` r3 `--pwa-brand`.
+  - Test 121/121, mutazioni 8/8.
+  - Comando pronto, **in attesa di autorizzazione**.
+- Dashboard EVX: ramo `evx/restyling-dashboard-20261130` @ `a292d79`, solo CSS, CSP invariata, test 80 superati. Da installare dopo il collaudo.
+- EVX invariato: pausa, PAPER, budget AI zero.
+
 ## 30/11/2026 16:15 Europe/Rome (15:15 UTC) — Audit finale pre-collaudo: GO condizionato alla verifica delle chiavi AI
 
 - Voce: [diario/2026-11-30_1615_audit-finale-pre-collaudo-48h.md](diario/2026-11-30_1615_audit-finale-pre-collaudo-48h.md). Checkpoint: [16:20](./diario/2026-11-30_1620_checkpoint-audit-finale-go-condizionato.md).

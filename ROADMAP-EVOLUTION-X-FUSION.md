@@ -97,3 +97,4 @@ Obiettivo del proprietario: chiedere modifiche in linguaggio naturale. ChatGPT e
 | Nuovi indicatori, modelli, moduli quantitativi | struttura modulare; rilascio con stage e rollback | **E4:** riavvio dei soli servizi toccati; eventuale rilascio differenziale |
 | Richieste in linguaggio naturale | italiano deterministico per i parametri ammessi; il resto con ramo, test e pacchetto | **E5:** voce «richiedi modifica» nell'app (sola proposta, approvazione sempre del proprietario) |
 | Dati del collaudo (P2 dell'audit) | — | **E6:** coerenza fra guida degli stop e filtro costi; anti-reingresso da osservazione a regola; «timeout» nei documenti; Kronos-mini |
+| Aspetto grafico SuperBot EVX | **pronto** (30/11): app `7e886647` (pubblicazione con `--pwa-brand` in attesa di autorizzazione); dashboard EVX `a292d79` (solo CSS) | **E7:** pubblicare l'app; installare la dashboard con il primo rilascio EVX dopo il collaudo |
