@@ -25,7 +25,7 @@ Questa roadmap sostituisce le precedenti per la parte operativa. `claude/stato-r
 | Connettore Android V2.1 e avvio automatico | ZIP verificato e consegnato (29/11 sera); una riga Termux installa connettore, avvio automatico e chiave per la copia esterna. Prova dopo il riavvio **a cura del proprietario sul telefono** |
 | Chiave delle chiusure manuali PAPER | **procedura C** pronta (133/133 test, 13/13 mutazioni): impronta del connettore + prova dal vivo che una chiusura senza chiave è rifiutata. Attende l'impronta dal telefono |
 | Allineamento del repository privato SuperBot-Evolution-X | **pronto**: bundle `d1778c0..5aba2ed` e chiave di deploy dedicata della VPS; attende che il proprietario aggiunga la chiave (scrittura) |
-| App SuperBot: Evolution X sezione principale, bot precedenti come storico | **pronta e provata**; ramo `claude/evx-connettore-app-20261129` **pubblicato** (b73bb1d8, senza merge); pubblicazione del sito **autorizzata** il 29/11 (procedura A), in attesa di esecuzione |
+| App SuperBot: Evolution X sezione principale, bot precedenti come storico | **pronta e provata**; ramo `claude/evx-connettore-app-20261129` **pubblicato** (b73bb1d8, senza merge); pubblicazione del sito **autorizzata** il 29/11 (procedura A); primo tentativo (30/11 04:55 UTC) **rifiutato senza modifiche** da un controllo obsoleto sul vecchio Brain; script corretto (`web-evx-principale-b73bb1d8-r2`: servizi EVX attivi + vecchi motori fermi; test 111/111, mutazioni 39/39), in attesa del comando root della sola interfaccia |
 
 ## Fase 2. Collaudo operativo PAPER
 
@@ -41,7 +41,7 @@ Questa roadmap sostituisce le precedenti per la parte operativa. `claude/stato-r
 
 **Priorità del proprietario (29/11):** il comportamento reale del motore, niente perfezionamenti marginali dell'interfaccia.
 
-**Primo lavoro: Budget Pacing**, **installazione autorizzata** il 29/11 (procedura A): commit `5aba2ed6`, stage `19e4c4470e00b070`, ricostruiti sul codice reale. Test 106/106, mutazioni 64/64, test EVX 583/583. In attesa di esecuzione root.
+**Primo lavoro: Budget Pacing**, **installazione autorizzata** il 29/11 (procedura A): commit `5aba2ed6`, stage `19e4c4470e00b070`, ricostruiti sul codice reale. Test 106/106, mutazioni 64/64, test EVX 583/583. **INSTALLATO** il 30/11 alle 04:55 UTC: 10 campioni, backup verificato, EVX in pausa, budget AI zero.
 - Il tetto di DeepSeek è distribuito su tutti i giri del giorno UTC.
 - Le posizioni aperte hanno la precedenza; poi l'ordine del radar.
 - Con 1 USD la copertura passa da 3,5 a 24 ore.

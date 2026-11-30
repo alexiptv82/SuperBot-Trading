@@ -1,3 +1,10 @@
+## 30/11/2026 06:08 Europe/Rome (05:08 UTC) — Budget Pacing installato; interfaccia fermata da un controllo obsoleto, script corretto
+
+- Voce: [diario/2026-11-30_0608_pacing-installato-interfaccia-fermata-script-corretto.md](diario/2026-11-30_0608_pacing-installato-interfaccia-fermata-script-corretto.md).
+- **Eseguito (proprietario) e verificato:** Budget Pacing, esito OK 04:55 UTC: stage `19e4c4470e00b070`, commit `5aba2ed6`, backup verificato due volte, 10 campioni, chiusura senza chiave rifiutata. EVX pausa, PAPER, 2.000, 0 posizioni, budget AI False, servizi 8/8.
+- **Non eseguito:** pubblicazione dell'interfaccia, rifiutata prima di cambiare qualcosa (`BRAIN_UNICO_UNITS_NOT_ACTIVE`): lo script pretendeva attivo il vecchio Brain dismesso. Il sito è invariato.
+- Correzione: pacchetto `web-evx-principale-b73bb1d8-r2`, che controlla i servizi EVX attivi e i 21 vecchi motori fermi. Test realistico 111/111, mutazioni 39/39, prova sui servizi reali superata. In attesa del comando root della sola interfaccia.
+
 ## 29/11/2026 21:49 Europe/Rome — Rilettura 20:38 UTC; EVX invariato; procedura A non provata eseguita
 
 - [Checkpoint doppio 21:49](./diario/2026-11-29_2149_rilettura-2038utc-procedura-a-non-provata.md)
