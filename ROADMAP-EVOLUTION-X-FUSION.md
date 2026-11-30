@@ -72,11 +72,12 @@ Audit in sola lettura del 30/11/2026, alle 09:26 UTC: [diario](diario/2026-11-30
 
 | Area | Oggi | Prossimo passo |
 |---|---|---|
-| Connettore Bitget | maturo nei rami del desk (`a0fa0526`), provato con importo minimo a ottobre su entrambi i sub-account; in EVX c'è solo la versione iniziale, da non riusare | L0: interfaccia unica di esecuzione PAPER/DEMO/LIVE con il connettore maturo, test con exchange finto |
+| Connettore Bitget ed esecuzione separata | **L0 FATTO in laboratorio** (30/11): ramo `evx/l0-esecuzione-bitget-20261130` `20817dc`, solo file nuovi; connettore `a0fa0526` portato; idempotenza, riconciliazione, ripresa, SL/TP sull'exchange, parziali, fee/funding, emergenza a due funzioni; test 57/57, mutazioni 42/42 | L1: chiave Demo sul sub-account dedicato, collaudo Demo completo |
 | Credenziali | EVX non ne ha (solo Telegram); vecchie chiavi Toro/Falco nei segreti GitHub per sub-account | nuova chiave dedicata, sub-account nuovo, senza prelievi, limitata all'IP; revoca delle vecchie su decisione del proprietario |
 | Demo Trading | supportato da Bitget (chiave Demo + `paptrading: 1`); ccxt 4.2.95 da verificare | L1: collaudo completo in demo, run e journal propri |
 | SL/TP sull'exchange, uscite reali, riconciliazione, ripresa | solo PAPER | L0/L1 |
-| Separazione PAPER/LIVE | journal limitato a `hawk`/`bull`/`brain` | portafoglio, run, database e contabilità LIVE propri |
-| Limiti LIVE e arresto d'emergenza | solo pausa | limiti LIVE propri; comando unico: blocco, annullo ordini, chiusura reduce-only, verifica piatto |
+| Separazione PAPER/DEMO/LIVE | **predisposta in L0**: portafogli `evx-demo`/`evx-live`, run, journal, credenziali, unità e utenti propri, verificati dal codice | installazione delle unità solo con L1 |
+| App SuperBot | **predisposta** (ramo `claude/evx-modalita-esecuzione-20261130` `2ed51658`, non pubblicato): PAPER attiva, DEMO in preparazione, LIVE non attivabile; Jest 219/219, mobile 20/20 | pubblicazione insieme al prossimo rilascio dell'app |
+| Limiti e arresto d'emergenza | **predisposti in L0**: limiti dedicati per modalità; blocco delle aperture con protezioni attive; liquidazione completa solo con codice monouso e frase esatta | valori dei limiti DEMO da decidere per L1; LIVE dal proprietario |
 | LIVE minimo (L2) | non autorizzato | solo con autorizzazione scritta, dopo L1 e la valutazione fuori campione del PAPER |
 

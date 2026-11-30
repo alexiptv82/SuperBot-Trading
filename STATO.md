@@ -1,3 +1,10 @@
+## 30/11/2026 10:54 Europe/Rome (09:54 UTC) — L0 completata in laboratorio: esecuzione PAPER / DEMO / LIVE separata
+
+- Voce: [diario/2026-11-30_1054_l0-esecuzione-paper-demo-live-laboratorio.md](diario/2026-11-30_1054_l0-esecuzione-paper-demo-live-laboratorio.md).
+- EVX: ramo `evx/l0-esecuzione-bitget-20261130` (`20817dc`, solo file nuovi), con il connettore maturo portato. Test 57/57, mutazioni 42/42. LIVE disattivato nel codice.
+- App: ramo `claude/evx-modalita-esecuzione-20261130` (`2ed51658`), con le modalità visibili e LIVE non attivabile. Jest 219/219, mobile 20/20. Non pubblicato.
+- Nessun deploy, nessun ordine, nessuna chiave. EVX installato invariato: 19e4, pausa, PAPER, budget AI zero.
+
 ## 30/11/2026 10:45 Europe/Rome — Checkpoint doppio: audit Bitget, EVX confermato PAPER-only
 
 - [Checkpoint doppio 10:45](./diario/2026-11-30_1045_checkpoint-doppio-audit-bitget-paper-only.md)
