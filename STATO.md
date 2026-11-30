@@ -1,3 +1,11 @@
+## 30/11/2026 09:45 Europe/Rome — Checkpoint doppio: interfaccia EVX online; V2.1 funziona nel test utente
+
+- [Checkpoint doppio 09:45](./diario/2026-11-30_0945_checkpoint-doppio-interfaccia-online-v21-test-utente.md)
+- Procedura A documentata completa: Pacing installato e nuova interfaccia Evolution X pubblicata/verificata online; rollback UI pronto.
+- Connettore V2.1: ZIP da 21.111 byte scaricato; l'utente ha confermato «funziona ✅». È prova di base, non certificazione di autostart, riavvio, pairing o Procedura C.
+- EVX resta documentato PAPER e in pausa, budget AI zero; ultima prova esplicita di posizioni: 0 alle 05:02 UTC.
+- RC84 #80 invariata open/draft/non merged; extbackup `3dc2116...` preparato non installato; age `ESITO: VERIFICA OK` resta prova locale PC, non VPS/off-host.
+
 ## 30/11/2026 09:32 Europe/Rome (08:32 UTC) — Interfaccia Evolution X pubblicata
 
 - Voce: [diario/2026-11-30_0932_interfaccia-evx-pubblicata.md](diario/2026-11-30_0932_interfaccia-evx-pubblicata.md).
