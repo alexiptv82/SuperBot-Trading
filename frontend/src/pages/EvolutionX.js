@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { EVX_URL } from '../components/NavBar';
+import ModalitaEsecuzione from '../components/ModalitaEsecuzione';
 import { C, Card, Note, Page, PageHeader, Pill, Section } from '../paperApp/kit';
 
 // Evolution X Fusion: il bot operativo (solo PAPER) e la sezione principale dell'app. I suoi dati NON passano da
@@ -30,6 +31,9 @@ export default function EvolutionX() {
         <Pill color="#5eead4">PAPER</Pill><Pill>nessun denaro reale</Pill><Pill>rete privata Tailscale</Pill>
       </div>
     </PageHeader>
+    <Section title="Modalità di esecuzione">
+      <ModalitaEsecuzione />
+    </Section>
     <Card accent="#5eead4">
       <a href={EVX_URL} target="_blank" rel="noopener noreferrer" style={BTN} data-testid="apri-evx">Apri Evolution X</a>
       <Note style={{ marginTop: 10 }}>La dashboard si apre nel browser del telefono tramite il connettore locale, che parte da solo
