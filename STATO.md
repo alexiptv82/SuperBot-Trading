@@ -1,3 +1,11 @@
+## 30/11/2026 17:45 Europe/Rome (16:45 UTC) — Restyling dell'app autorizzato: verifiche preliminari superate
+
+- Voce: [diario/2026-11-30_1745_restyling-app-autorizzato-verifiche.md](diario/2026-11-30_1745_restyling-app-autorizzato-verifiche.md).
+- Ramo su GitHub senza merge: `claude/evx-restyling-20261130` @ `7fcdd256`. Impronte del pacchetto OK (`35b748b4…`, ui `3fcd8bea…`).
+- Modalità di esecuzione: sola consultazione, verificata.
+- Bot PRIMA: invariato (pausa, PAPER, budget AI False fino all'avvio). Collaudo programmato dal proprietario: 01/12 00:00 → 03/12 00:00 UTC.
+- Comando root unico consegnato. Dashboard EVX non installata (dopo il collaudo).
+
 ## 30/11/2026 17:00 Europe/Rome (16:00 UTC) — Restyling grafico SuperBot EVX pronto (non pubblicato)
 
 - Voce: [diario/2026-11-30_1700_restyling-grafico-superbot-evx.md](diario/2026-11-30_1700_restyling-grafico-superbot-evx.md).
