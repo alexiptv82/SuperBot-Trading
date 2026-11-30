@@ -1,3 +1,11 @@
+## 30/11/2026 10:26 Europe/Rome (09:26 UTC) — Audit della predisposizione Bitget (sola lettura)
+
+- Voce: [diario/2026-11-30_1026_audit-predisposizione-bitget-live.md](diario/2026-11-30_1026_audit-predisposizione-bitget-live.md).
+- EVX è PAPER per costruzione: non ha esecutore exchange né credenziali Bitget.
+- Connettore maturo nei rami del desk (`a0fa0526`), provato a ottobre con importo minimo su entrambi i sub-account; in EVX c'è solo la versione iniziale, da non riusare.
+- Il Demo Trading Bitget è possibile (chiave Demo + `paptrading: 1`). Percorso proposto L0 → L1 Demo → L2 LIVE minimo, solo con autorizzazione.
+- Nessun ordine, nessuna chiamata autenticata, nessuna chiave toccata. Toro e Falco fermi; EVX in pausa, PAPER, budget AI zero.
+
 ## 30/11/2026 09:45 Europe/Rome — Checkpoint doppio: interfaccia EVX online; V2.1 funziona nel test utente
 
 - [Checkpoint doppio 09:45](./diario/2026-11-30_0945_checkpoint-doppio-interfaccia-online-v21-test-utente.md)

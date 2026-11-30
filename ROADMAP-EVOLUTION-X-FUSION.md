@@ -65,3 +65,18 @@ Il codice c'è tutto: si verifica e si collauda, **non** si ricostruisce.
 | Live Evolution | versione base V2 | cambi di versione solo su decisione del proprietario |
 
 Il dettaglio è nel diario del 29/11/2026, alle 08:50.
+
+## Fase 4. Predisposizione Bitget: Demo e poi LIVE (solo con autorizzazione esplicita)
+
+Audit in sola lettura del 30/11/2026, alle 09:26 UTC: [diario](diario/2026-11-30_1026_audit-predisposizione-bitget-live.md). **Nessun passo è autorizzato.** Toro e Falco restano fermi.
+
+| Area | Oggi | Prossimo passo |
+|---|---|---|
+| Connettore Bitget | maturo nei rami del desk (`a0fa0526`), provato con importo minimo a ottobre su entrambi i sub-account; in EVX c'è solo la versione iniziale, da non riusare | L0: interfaccia unica di esecuzione PAPER/DEMO/LIVE con il connettore maturo, test con exchange finto |
+| Credenziali | EVX non ne ha (solo Telegram); vecchie chiavi Toro/Falco nei segreti GitHub per sub-account | nuova chiave dedicata, sub-account nuovo, senza prelievi, limitata all'IP; revoca delle vecchie su decisione del proprietario |
+| Demo Trading | supportato da Bitget (chiave Demo + `paptrading: 1`); ccxt 4.2.95 da verificare | L1: collaudo completo in demo, run e journal propri |
+| SL/TP sull'exchange, uscite reali, riconciliazione, ripresa | solo PAPER | L0/L1 |
+| Separazione PAPER/LIVE | journal limitato a `hawk`/`bull`/`brain` | portafoglio, run, database e contabilità LIVE propri |
+| Limiti LIVE e arresto d'emergenza | solo pausa | limiti LIVE propri; comando unico: blocco, annullo ordini, chiusura reduce-only, verifica piatto |
+| LIVE minimo (L2) | non autorizzato | solo con autorizzazione scritta, dopo L1 e la valutazione fuori campione del PAPER |
+
