@@ -1,3 +1,12 @@
+## 30/11/2026 20:25 Europe/Rome (19:25 UTC) — Avvisi «salute uscite»: falsi allarmi dell'Observer; GO per il collaudo
+- Voce: [diario/2026-11-30_2025_diagnostica-allarmi-salute-uscite.md](diario/2026-11-30_2025_diagnostica-allarmi-salute-uscite.md).
+- Causa: l'Observer legge durante il tick delle uscite e trova «blocco occupato» o «heartbeat in sostituzione». Bastano
+  due campioni consecutivi per l'avviso, che si chiude dopo 50 s. Riprodotto in laboratorio: servizio sempre sano e 14,7 %
+  di campioni «non pronto». Nessun guasto reale: 0 riavvii, dead-man silenzioso, CPU e RAM ampie.
+- Contabilità e protezioni intatte; timer del collaudo invariato (01/12 00:00 UTC). Correzione in roadmap come E8, dopo
+  il collaudo.
+- Restyling pubblicato alle 18:30:05 UTC: il sito coincide con il pacchetto. Stato DOPO invariato.
+
 ## 30/11/2026 17:45 Europe/Rome (16:45 UTC) — Restyling dell'app autorizzato: verifiche preliminari superate
 
 - Voce: [diario/2026-11-30_1745_restyling-app-autorizzato-verifiche.md](diario/2026-11-30_1745_restyling-app-autorizzato-verifiche.md).
