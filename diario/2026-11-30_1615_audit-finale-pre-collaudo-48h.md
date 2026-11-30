@@ -218,3 +218,37 @@ Claude Code legge lo stato ogni ora e scrive il resoconto.
 la esegue per prima e non procede se fallisce.
 
 Nessuna modifica alla configurazione operativa, nessun LIVE, nessun reset, merge o deploy.
+
+## H. Live Evolution ed espandibilità (aggiunta delle 16:45, su richiesta del proprietario)
+Verifica sul codice installato e prove leggere con `superbot-lab`:
+- `test_v3_live_evolution.py` 17/17;
+- `test_live_evolution_new_version_keeps_open_positions_rules_without_reset` di EVX: superato. Un cambio di versione su
+  una run con una posizione aperta avviene senza reset: la posizione conserva le sue regole, journal e capitale
+  continuano.
+
+| Capacità | Già disponibile | Manca |
+|---|---|---|
+| Modificare strategie e parametri autorizzati | **Sì**, Live Evolution (`strategy_versions.py`). Parametri ammessi: frequenza dei giri, TP, BE, trailing, protezione, parziale, consulti di Claude, revisione delle posizioni, filtri d'ingresso (trend, costi, confidenza, guardie sullo stop, secondo ingresso), note per DeepSeek. Rischio, leva, margini, capitale, perdite, Guardian, salvadanaio, budget, mercati e modello sono esclusi di proposito | **Comando operatore per EVX.** `strategia.py` è bloccato in EVX (`EVX_RUNTIME_LOCKED`) e `superbot-strategia` punta ancora alla run del vecchio Brain dismesso. Il runner EVX legge già le richieste: manca solo il comando root che le crea (rilascio piccolo) |
+| Richieste in linguaggio naturale | **Sì, per i parametri ammessi.** `proponi "…"` interpreta l'italiano in modo deterministico, senza AI; `approva` consegna. Le richieste fuori elenco vengono rifiutate | Lo stesso comando EVX. Per tutto il resto: richiesta → ramo → test in laboratorio → pacchetto con impronte → comando root del proprietario, la pratica attuale |
+| Versionare e tornare indietro | **Sì:** versioni cumulative V2, V3, … nel journal; «torna a Vn» o «rollback» | — |
+| Nuove strategie solo per le nuove aperture | **Sì:** ogni apertura registra versione e regole d'uscita; le uscite usano quelle della posizione (`monitor.py`, `exit_snapshot`) | — |
+| Capitale, contabilità, memoria, journal, salvadanaio | **Sì:** nessun reset nei cambi di versione; journal solo in aggiunta | — |
+| Senza riavvii | **Sì per Live Evolution:** applicata fra un giro e l'altro, il runner si ricostruisce nel processo e le uscite non si fermano. **Sì per gli interruttori ad autorizzazione**, riletti a ogni giro o chiamata: budget AI (`ai-budget.json`), Router operativo (`router-operational.json`), promozione di un modello di previsione da ricerca a validato (autorizzazione del Forecast Lab), pausa | — |
+| Nuovi strumenti | **No** senza rilascio. La lista è nella configurazione fissata con sha (`CONFIG_SHA` nel codice) e la run verifica la propria configurazione | Procedura EVX di **emendamento della configurazione senza reset** (esisteva per le vecchie run: marcatore con impronta). Serve anche per rischio, leva e budget massimo |
+| Nuovi indicatori, modelli AI, moduli quantitativi | **Sì, con un rilascio.** Struttura modulare: radar (Signal Lab), Forecast Lab con stato ricerca/validato per modello, contesto Fusion di dimensione limitata, Ghost, Shadow. Il rilascio passa dall'installer (stage nuovo, uscite riavviate per prime, rollback allo stage precedente) | Riavvio dei soli servizi toccati, oggi tutti in blocco. Un nuovo modello AI come trader o consulente richiede codice (trasporto, prezzi, Credit Guardian) |
+| Attivare o disattivare componenti singolarmente | **In parte.** Router, forecast validati, budget e pausa per autorizzazione; Claude (consulti per giro 0–8) e revisione delle posizioni con Live Evolution | Un interruttore operativo per Opportunity Discovery e Adaptive Selectivity: oggi esistono solo in Shadow |
+| Sperimentare in Shadow | **Sì:** Router, Discovery, Selectivity, Ghost, forecast in ricerca, replay del Router, con misure separate dal capitale | Nuovi esperimenti richiedono un rilascio, ma solo dei servizi intel e forecast |
+| Evitare reinstallazioni complete | **In parte.** L'installer copia sempre uno stage completo (circa 1.255 file). I dati non si toccano e il rollback è immediato | Rilascio differenziale: miglioramento, non necessario |
+
+**Conclusione:** l'architettura è già pensata per evolvere senza riprogettazione:
+- versioni senza reset;
+- interruttori ad autorizzazione;
+- Shadow prima dell'operatività;
+- rilasci con rollback.
+
+**Non blocca il collaudo:** durante le 48 ore la strategia resta V2.
+
+**Mancano tre pezzi, registrati in roadmap (Fase 5):**
+1. il comando operatore Live Evolution per EVX;
+2. la procedura di emendamento della configurazione senza reset (strumenti, rischio, leva);
+3. gli interruttori operativi di Discovery e Selectivity.

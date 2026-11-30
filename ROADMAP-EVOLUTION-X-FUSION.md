@@ -85,3 +85,15 @@ Audit in sola lettura del 30/11/2026, alle 09:26 UTC: [diario](diario/2026-11-30
 | Limiti e arresto d'emergenza | **predisposti in L0**: limiti dedicati per modalità; blocco delle aperture con protezioni attive; liquidazione completa solo con codice monouso e frase esatta | valori dei limiti DEMO da decidere per L1; LIVE dal proprietario |
 | LIVE minimo (L2) | non autorizzato | solo con autorizzazione scritta, dopo L1 e la valutazione fuori campione del PAPER |
 
+## Fase 5. Evolvibilità dopo il collaudo (verifica del 30/11/2026; nulla da sviluppare prima delle 48 ore)
+
+Obiettivo del proprietario: chiedere modifiche in linguaggio naturale. ChatGPT e Claude si occupano di preparazione, collaudo e pacchetto. Nessuna riprogettazione e nessun reset.
+
+| Capacità | Oggi | Da fare (priorità) |
+|---|---|---|
+| Parametri strategici autorizzati, versioni, rollback, solo per le nuove aperture | **pronto nel motore** (Live Evolution, provato: 17/17 + test EVX con posizione aperta) | **E1 (prima):** comando operatore `superbot-evx-strategia` (proponi / approva / stato / rollback); oggi `strategia.py` è bloccato in EVX e `superbot-strategia` punta al vecchio Brain |
+| Strumenti, rischio, leva, margini, budget massimo | solo con un rilascio: configurazione fissata con sha | **E2:** emendamento della configurazione EVX senza reset (marcatore con impronta, approvazione, journal e capitale conservati) |
+| Interruttori dei componenti | budget, pausa, Router, forecast validati: sì, senza riavvio | **E3:** modo operativo autorizzabile per Opportunity Discovery e Adaptive Selectivity, dopo le misure in Shadow |
+| Nuovi indicatori, modelli, moduli quantitativi | struttura modulare; rilascio con stage e rollback | **E4:** riavvio dei soli servizi toccati; eventuale rilascio differenziale |
+| Richieste in linguaggio naturale | italiano deterministico per i parametri ammessi; il resto con ramo, test e pacchetto | **E5:** voce «richiedi modifica» nell'app (sola proposta, approvazione sempre del proprietario) |
+| Dati del collaudo (P2 dell'audit) | — | **E6:** coerenza fra guida degli stop e filtro costi; anti-reingresso da osservazione a regola; «timeout» nei documenti; Kronos-mini |

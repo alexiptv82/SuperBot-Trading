@@ -7,6 +7,9 @@
 - Forecast (Kronos, Chronos, LightGBM) in ricerca: nessuna influenza sui valori, nessun vantaggio misurato sul riferimento.
 - Test leggeri sul codice installato: 282/283; il fallimento è un test di concorrenza intermittente, 5/5 alla ripetizione.
 - EVX: pausa, PAPER, budget AI zero.
+- **16:45, aggiunta H (Live Evolution ed espandibilità):** nel motore ci sono versioni senza reset, regole conservate per le posizioni aperte, rollback e interruttori ad autorizzazione senza riavvio (test 17/17 + test EVX superato).
+  - Mancano: il comando operatore Live Evolution per EVX, l'emendamento della configurazione senza reset (strumenti, rischio, leva) e gli interruttori operativi di Discovery e Selectivity.
+  - Registrati come Fase 5 della roadmap. Non bloccano il collaudo.
 
 ## 30/11/2026 15:45 Europe/Rome (14:45 UTC) — Procedura C e copia esterna completate; EVX pronto per il collaudo di 48 ore
 

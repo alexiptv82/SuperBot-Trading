@@ -29,3 +29,19 @@ Questo checkpoint è documentale. Non autorizza né esegue spesa AI, merge, depl
 - RC84 #80 open/draft.
 - L0 Bitget solo in laboratorio; app delle modalità non pubblicata.
 - Accesso SSH con password per gli utenti non root, segnalato.
+
+## Aggiunta 16:45: Live Evolution ed espandibilità
+- **Già disponibile, provato in laboratorio sul codice installato:**
+  - versioni di strategia senza reset, con rollback;
+  - le regole delle posizioni aperte restano invariate;
+  - capitale, journal e salvadanaio conservati;
+  - applicazione fra un giro e l'altro senza riavvio;
+  - interruttori ad autorizzazione: budget, Router, forecast validati, pausa;
+  - Shadow per i nuovi moduli.
+- **Mancante, in roadmap come Fase 5 e non bloccante:**
+  - E1: comando operatore Live Evolution per EVX;
+  - E2: emendamento della configurazione senza reset (strumenti, rischio, leva);
+  - E3: interruttori operativi di Discovery e Selectivity;
+  - E4: riavvii mirati dei soli servizi toccati;
+  - E5: voce «richiedi modifica» nell'app.
+- Il verdetto resta **GO condizionato** alla verifica delle chiavi AI.
