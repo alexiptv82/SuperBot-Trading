@@ -1,3 +1,10 @@
+## 30/11/2026 06:50 Europe/Rome — Checkpoint doppio: Pacing installato; interfaccia corretta non pubblicata
+
+- [Checkpoint doppio 06:50](./diario/2026-11-30_0650_checkpoint-doppio-pacing-installato-interfaccia-non-pubblicata.md)
+- Novità consolidata: Budget Pacing installato e verificato alle 04:55–05:02 UTC su stage `19e4c4470e00b070` / commit `5aba2ed61cc9`; EVX documentato PAPER, pausa, 2.000 USDT, 0 posizioni, budget AI disattivo, servizi 8/8.
+- Interfaccia: primo tentativo fermato prima di modifiche; pacchetto corretto provato 111/111 e mutazioni 39/39, ma comando root della sola interfaccia non ancora eseguito.
+- RC84 #80 invariata open/draft/non merged; extbackup `3dc2116...` preparato non installato; age `ESITO: VERIFICA OK` resta prova locale PC, non VPS/off-host.
+
 ## 30/11/2026 06:08 Europe/Rome (05:08 UTC) — Budget Pacing installato; interfaccia fermata da un controllo obsoleto, script corretto
 
 - Voce: [diario/2026-11-30_0608_pacing-installato-interfaccia-fermata-script-corretto.md](diario/2026-11-30_0608_pacing-installato-interfaccia-fermata-script-corretto.md).
