@@ -1,3 +1,9 @@
+## 30/11/2026 09:32 Europe/Rome (08:32 UTC) — Interfaccia Evolution X pubblicata
+
+- Voce: [diario/2026-11-30_0932_interfaccia-evx-pubblicata.md](diario/2026-11-30_0932_interfaccia-evx-pubblicata.md).
+- **Eseguito e verificato:** nuova interfaccia online (`UI_EXIT_CODE=0`, index `ded810e4…` uguale alla candidata, PWA invariata, rollback pronto). Procedura A completa.
+- Connettore V2.1: ZIP originale reinviato (sha256 `ef77c375…`). In attesa dell'installazione sul telefono, poi procedura C.
+
 ## 30/11/2026 06:50 Europe/Rome — Checkpoint doppio: Pacing installato; interfaccia corretta non pubblicata
 
 - [Checkpoint doppio 06:50](./diario/2026-11-30_0650_checkpoint-doppio-pacing-installato-interfaccia-non-pubblicata.md)
