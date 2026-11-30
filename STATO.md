@@ -1,3 +1,13 @@
+## 30/11/2026 15:45 Europe/Rome (14:45 UTC) — Procedura C e copia esterna completate; EVX pronto per il collaudo di 48 ore
+
+- Voce: [diario/2026-11-30_1545_procedura-c-copia-esterna-prontezza-collaudo-48h.md](diario/2026-11-30_1545_procedura-c-copia-esterna-prontezza-collaudo-48h.md).
+- **Procedura C** eseguita alle 10:39 UTC: chiave del connettore installata, chiusure manuali solo con la chiave, chiave di esportazione limitata.
+- **Copia esterna**: archivio cifrato sul telefono, 3.793.771.082 byte, sha256 `040b9ff2…` uguale a quella della VPS.
+- **Controllo finale:** servizi 8/8, uscite sane, dead-man, backup e Telegram OK. Tetto di 3 USD verificato sul codice installato e sui listini di oggi.
+- **Unico punto aperto:** il proprietario conferma che le chiavi DeepSeek e Anthropic del Brain precedente sono attive e con credito.
+- EVX: pausa, PAPER, budget AI zero. Procedura B in attesa dell'autorizzazione finale.
+- [Checkpoint 15:50](./diario/2026-11-30_1550_checkpoint-procedura-c-copia-esterna-pronto-collaudo.md)
+
 ## 30/11/2026 10:54 Europe/Rome (09:54 UTC) — L0 completata in laboratorio: esecuzione PAPER / DEMO / LIVE separata
 
 - Voce: [diario/2026-11-30_1054_l0-esecuzione-paper-demo-live-laboratorio.md](diario/2026-11-30_1054_l0-esecuzione-paper-demo-live-laboratorio.md).
