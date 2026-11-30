@@ -1,3 +1,11 @@
+## 30/11/2026 10:45 Europe/Rome — Checkpoint doppio: audit Bitget, EVX confermato PAPER-only
+
+- [Checkpoint doppio 10:45](./diario/2026-11-30_1045_checkpoint-doppio-audit-bitget-paper-only.md)
+- Audit in sola lettura: Evolution X non dispone oggi di esecutore exchange o credenziali Bitget; resta PAPER per costruzione.
+- Il vecchio desk Falco/Toro possiede un connettore più maturo e una prova storica minima su entrambi i sub-account, ma i bot non sono mai stati avviati LIVE; la versione iniziale importata in EVX non va riusata.
+- Demo/LIVE restano soltanto una roadmap proposta L0→L1→L2, senza autorizzazione. Nessun ordine, chiamata autenticata o segreto letto.
+- UI EVX online; V2.1 funziona nel test utente di base. RC84 #80 invariata; extbackup `3dc2116...` non installato; age `ESITO: VERIFICA OK` resta prova locale PC.
+
 ## 30/11/2026 10:26 Europe/Rome (09:26 UTC) — Audit della predisposizione Bitget (sola lettura)
 
 - Voce: [diario/2026-11-30_1026_audit-predisposizione-bitget-live.md](diario/2026-11-30_1026_audit-predisposizione-bitget-live.md).
