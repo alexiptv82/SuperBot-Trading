@@ -1,3 +1,17 @@
+## 01/12/2026 sera — Collaudo PAPER confermato fino alla scadenza; statistiche e inventario dei residui pronti
+- Decisione del proprietario: collaudo attivo fino al 03/12 15:19:20 UTC, senza modifiche operative.
+- **Dopo il collaudo:**
+  - timeout DeepSeek configurabile;
+  - Pacing con priorità dinamica e copertura garantita dei mercati;
+  - E8;
+  - copertura parziale di Router e Discovery;
+  - valutazione dei Forecast;
+  - dashboard.
+- **Statistiche in sola lettura** (`COMANDO-STATISTICHE.txt`, ripetibile): proposte OPEN, astensioni native, filtri V2,
+  consulenze, Ghost concluse.
+- **Inventario dei residui** (`INVENTARIO-RESIDUI-20261201.md`): circa 2,8 GB eliminabili con sicurezza (90.000 cartelle
+  `tmp*` dei test), circa 2 GB a fine sessione; nessun processo li usa. Nulla cancellato.
+
 ## 01/12/2026 20:45 Europe/Rome — Audit del collaudo PAPER (sola lettura): attivo e sano, nessuna apertura per selettività
 - Voce: [diario/2026-12-01_2045_audit-collaudo-paper.md](diario/2026-12-01_2045_audit-collaudo-paper.md).
 - **Stato:** 10 giri, 67 decisioni (62 NO_TRADE DeepSeek, 5 `ai_unavailable`), 1 consulenza Claude, 0 posizioni,
