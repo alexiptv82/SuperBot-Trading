@@ -63,3 +63,24 @@ Riguarda solo `transizione.py`: stage EVX, uscite, strategia, capitale, rischio 
 - Comando in `COMANDO-RIPARTI.txt`: `transizione.py` sha256 `e4e1e6dd…214f`.
 - **Prossimo rilascio dello stage** (con E10): la sonda stessa dovrebbe attendere la finestra o segnalare «giro non
   dovuto».
+
+## Aggiunta 13:50 Europe/Rome: approccio approvato, comando definitivo preparato
+- **Codice salvato su GitHub, senza merge:**
+  - ramo `claude/evx-collaudo-riparti-20261201` (commit `7f97d78d`);
+  - contiene `transizione.py` (`e4e1e6dd…`), `test_transizione.py`, i diff esatti rispetto alla versione installata
+    (`6ac39b10…`), lo script delle mutazioni e `verifica_ciclo.py`.
+  - Impronte verificate contro il ramo remoto.
+- **Comando di ripartenza** (`COMANDO-RIPARTI.txt`):
+  - verifica sha256 del vecchio e del nuovo `transizione.py`;
+  - backup datato; copia temporanea ricontrollata; sostituzione atomica (`mv` nella stessa cartella); ricontrollo;
+  - stop e disabilitazione del timer di fine del vecchio collaudo (armato per il 03/12 00:00:30) e di quello di inizio;
+  - poi `collaudo-riparti`.
+  - Provato a secco: la seconda esecuzione si ferma al primo controllo, quindi niente doppie sostituzioni.
+  - Nessuna reinstallazione, uscite mai riavviate.
+- **Verifica del primo ciclo** (`COMANDO-VERIFICA.txt`, sola lettura):
+  - rapporto di `superbot-evx-ops` più le decisioni `brain_decision` lette dal journal come `superbot-evx-brain`
+    (SQLite in sola lettura) e scritte in `/tmp` per Claude Code;
+  - provato su un journal di laboratorio con un giro vero del runner.
+- **Budget Pacing (modalità approvata, non cambiata):** ogni giro elabora tutti i 27 mercati, ma chiama DeepSeek solo
+  per quelli che entrano nella quota del giro (gli altri `budget_paced`). Le 27 analisi complete per giro sono quelle
+  della sonda, che gira con il pacing spento.
