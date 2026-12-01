@@ -1,5 +1,6 @@
-# VERIFICA DEL PRIMO CICLO (SOLA LETTURA), da lanciare quando Claude Code lo chiede (dopo il primo giro del runner).
-# Scrive in /tmp un riepilogo leggibile da Claude Code: rapporto di superbot-evx-ops (spesa AI, autorizzazione, Credit Guardian,
-# capitale, analisi dei mercati, uscite) + decisioni AI effettive dal journal (lette come superbot-evx-brain, SQLite in
-# sola lettura). Nessuna modifica alla run, nessuna chiave, nessuna rete.
-sudo sh -c 'set -eu; P=/home/superbot-agent/brain-unico-lab/rilascio/evolution-x/transizione-fusion-20261129; echo "00543580b14234d2e44a53482add7fbb08aad8f7ab7cb671e8ed85fc241c7e62  $P/verifica_ciclo.py" | sha256sum -c - >/dev/null; cd /; O=/tmp/evx-verifica-$(date -u +%H%M%S).json; { /usr/local/sbin/superbot-evx-ops stato || true; echo "=====JOURNAL====="; runuser -u superbot-evx-brain -- /opt/superbot-evx-venv/bin/python -I - 3 < $P/verifica_ciclo.py; } > $O; chmod 644 $O; echo "scritto $O"'
+# VERIFICA IN SOLA LETTURA (01/12/2026): decisioni AI effettive, spesa nel registro AI e nel Credit Guardian,
+# prenotazioni pendenti, budget. Nessuna modifica alla run, nessuna chiave, nessuna rete, nessuna chiamata AI.
+# Il riepilogo nasce con mktemp sotto umask 077 (0600, root), viene scritto da root e SOLO ALLA FINE e' affidato a
+# superbot-agent (chown, permessi 0600): nessun altro utente puo' leggerlo, e prima della scrittura superbot-agent
+# non controlla il file (nessuna sostituzione con un collegamento). Finestra: ultime 6 ore.
+sudo sh -c 'set -eu; umask 077; P=/home/superbot-agent/brain-unico-lab/rilascio/evolution-x/transizione-fusion-20261129; echo "00543580b14234d2e44a53482add7fbb08aad8f7ab7cb671e8ed85fc241c7e62  $P/verifica_ciclo.py" | sha256sum -c - >/dev/null; O=$(mktemp /tmp/evx-verifica-XXXXXXXX.json); cd /; { /usr/local/sbin/superbot-evx-ops stato || true; echo "=====JOURNAL====="; runuser -u superbot-evx-brain -- /opt/superbot-evx-venv/bin/python -I - 6 < $P/verifica_ciclo.py; } > "$O"; chmod 600 "$O"; chown superbot-agent:superbot-agent "$O"; ls -l "$O"'
