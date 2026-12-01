@@ -16,10 +16,16 @@ import transizione as T
 BATTITO_VERO = T._battito_runner
 
 
+SYSTEMD_VERO = T._runner_systemd
+
+
 def _battito_simulato(monkeypatch):
-    """Host simulato: il runner conclude un tick a ogni lettura del suo stato (battito = ora, stato = StatusText)."""
+    """Host simulato: il runner conclude un tick a ogni lettura del suo stato (battito = ora, stato = StatusText);
+    processo attivo, stesso MainPID, ping al watchdog adesso."""
     monkeypatch.setattr(T, '_battito_runner', lambda h: {
         'ts_ms': T._ora_ms(h), 'state': (T.show(h, T.RUNNER, 'StatusText').get('StatusText') or '').removeprefix('runner_')})
+    monkeypatch.setattr(T, '_runner_systemd', lambda h: {'ActiveState': 'active', 'MainPID': '4242',
+                                                         'ping_ms': T._ora_ms(h)})
 
 ATTIVE = {'superbot-brain-scalp-p1-runner.service': '/opt/superbot-v3-paper-runs/brain-v3-brain-scalp-p1',
           'superbot-brain-scalp-p1-exit.service': '/opt/superbot-v3-paper-runs/brain-v3-brain-scalp-p1',
@@ -2276,14 +2282,16 @@ def test_collaudo_riparti_rifiutato_o_fermo_senza_toccare_nulla(pipeline_pronto,
         assert not any(c[0] == 'systemd-run' for c in host.calls)                      # rifiutato prima della sonda
 
 
-def _runner_con_giro_lungo(host, monkeypatch, durata_s, stato_fine='running'):
+def _runner_con_giro_lungo(host, monkeypatch, durata_s, stato_fine='running', silenzio_da_s=None, nuovo_pid_a_s=None,
+                           fermo_a_s=None):
     """Come il 01/12 alle 12:52-12:55: tolta la pausa, il primo tick e' un giro di ``durata_s`` secondi; fino alla sua
-    fine lo StatusText resta 'runner_paused' (valore precedente) e heartbeat.json ha l'ora del tick precedente. Una
-    pausa rimessa durante il giro conta solo dal tick successivo (il giro in corso finisce comunque)."""
+    fine lo StatusText resta 'runner_paused' (valore precedente) e heartbeat.json ha l'ora del tick precedente. Durante
+    il giro il runner fa ping al watchdog (impegnato) salvo ``silenzio_da_s`` (da li' nessun ping: bloccato);
+    ``nuovo_pid_a_s``: systemd lo ha riavviato. Una pausa rimessa conta dal tick successivo."""
     monkeypatch.setattr(T, '_battito_runner', BATTITO_VERO)
     run = host.p(T.RUN_EVX)
     hb = run / 'heartbeat.json'
-    st = {'giro_fine': None}
+    st = {'giro_inizio': None, 'giro_fine': None, 'ping': host.ora, 'pid': '4242', 'attivo': True}
     vecchio_sleep, vecchio_show = host.sleep, T.show
 
     def battito(ts, stato):
@@ -2293,98 +2301,188 @@ def _runner_con_giro_lungo(host, monkeypatch, durata_s, stato_fine='running'):
         host.ora += int(sec * 1000)
         vecchio_sleep(sec)
         if st['giro_fine'] is None and not (run / 'pause.flag').exists():
-            st['giro_fine'] = host.ora + durata_s * 1000                         # parte il giro
-        if st['giro_fine'] is not None and host.ora >= st['giro_fine']:
-            battito(st['giro_fine'], stato_fine)                                 # tick concluso
+            st['giro_inizio'], st['giro_fine'] = host.ora, host.ora + durata_s * 1000      # parte il giro
+        in_giro = st['giro_fine'] not in (None, -1)
+        trascorso = (host.ora - st['giro_inizio']) / 1000 if in_giro else 0
+        if not in_giro or silenzio_da_s is None or trascorso < silenzio_da_s:
+            st['ping'] = host.ora                                                   # ping dopo ogni passo
+        if in_giro and nuovo_pid_a_s is not None and trascorso >= nuovo_pid_a_s:
+            st['pid'] = '5151'
+        if in_giro and fermo_a_s is not None and trascorso >= fermo_a_s:
+            st['attivo'] = False                                                     # processo uscito, non riavviato
+        if in_giro and host.ora >= st['giro_fine'] and (silenzio_da_s is None or durata_s < silenzio_da_s):
+            battito(st['giro_fine'], stato_fine)                                     # tick concluso
             st['giro_fine'] = -1
         if st['giro_fine'] == -1 and (run / 'pause.flag').exists():
-            battito(host.ora, 'paused')                                          # tick successivi, in pausa
+            battito(host.ora, 'paused')                                              # tick successivi, in pausa
 
     def show(h, unit, *props):
         d = vecchio_show(h, unit, *props)
         if unit == T.RUNNER and 'StatusText' in props and st['giro_fine'] not in (None, -1):
-            d['StatusText'] = 'runner_paused'                                    # valore vecchio fino a fine tick
+            d['StatusText'] = 'runner_paused'                                        # valore vecchio fino a fine tick
         return d
     battito(host.ora - 60_000, 'paused')
     host.sleep = avanza
     monkeypatch.setattr(T, 'show', show)
+    monkeypatch.setattr(T, '_runner_systemd', lambda h: {'ActiveState': 'active' if st['attivo'] else 'inactive',
+                                                         'MainPID': st['pid'] if st['attivo'] else '0',
+                                                         'ping_ms': st['ping']})
     return st
 
 
-def test_ripartenza_attende_il_primo_giro_vero_anche_se_dura_minuti(pipeline_pronto, monkeypatch):
-    """01/12 12:55: la procedura giudicava il runner dallo StatusText dopo 120 s e fermava il collaudo durante il
-    primo giro. Ora aspetta il battito di un tick concluso dopo la pausa tolta (fino a FINE_GIRO_MAX_S)."""
-    host, att = pipeline_pronto
+def _da_sonda_fallita(host):
     _sonda_fallita(host)
     host.ora = (host.ora // CICLO) * CICLO + 600_000
-    _runner_con_giro_lungo(host, monkeypatch, 300)
+
+
+def test_systemd_vero_legge_processo_e_ultimo_ping(pipeline_pronto, monkeypatch):
+    host, att = pipeline_pronto
+    vecchio = host._dispatch
+    host._dispatch = lambda cmd: host._cp('ActiveState=active\nMainPID=3984227\nWatchdogTimestamp=@1796131883\n') \
+        if cmd[:4] == ['systemctl', 'show', T.RUNNER, '--timestamp=unix'] else vecchio(cmd)
+    assert SYSTEMD_VERO(host) == {'ActiveState': 'active', 'MainPID': '3984227', 'ping_ms': 1796131883000}
+    host._dispatch = lambda cmd: host._cp('ActiveState=active\nMainPID=7\nWatchdogTimestamp=\n') \
+        if cmd[:2] == ['systemctl', 'show'] else vecchio(cmd)
+    assert SYSTEMD_VERO(host)['ping_ms'] is None                                      # mai un ping: non inventato
+
+
+def test_ripartenza_attende_un_primo_giro_lungo_finche_il_runner_e_impegnato(pipeline_pronto, monkeypatch):
+    """01/12 12:55: la procedura giudicava il runner dallo StatusText dopo 120 s. Ora: giro di 25 minuti con ping
+    regolari -> impegnato -> si aspetta; conferma dal battito di fine tick (running)."""
+    host, att = pipeline_pronto
+    _da_sonda_fallita(host)
+    _runner_con_giro_lungo(host, monkeypatch, 25 * 60)
     assert T.main(['collaudo-riparti'], host=host) == 0
     s = reg(host).stato()
     assert s['collaudo'].get('terminato_utc') is None and s['collaudo']['avviato_utc']
     assert not host.p(T.RUN_EVX + '/pause.flag').exists() and host.p(T.AUTH_EVX).exists()
     righe = (host.p('/root/superbot-transizione') / 'registro.jsonl').read_text()
-    assert 'primo giro concluso dopo la ripartenza' in righe
+    assert 'primo giro concluso dopo la ripartenza' in righe and 'runner impegnato nel giro' in righe
 
 
-def test_ripartenza_con_runner_fermo_dopo_il_primo_giro_si_ferma(pipeline_pronto, monkeypatch):
+@pytest.mark.parametrize('caso,attesa', [('bloccato', 'bloccato'), ('riavviato', 'riavviato'), ('fermo_halted', 'halted'),
+                                         ('troppo_lungo', 'troppo_lungo'), ('processo_fermo', 'fermo')])
+def test_ripartenza_distingue_runner_impegnato_da_bloccato(pipeline_pronto, monkeypatch, caso, attesa):
     host, att = pipeline_pronto
-    _sonda_fallita(host)
-    host.ora = (host.ora // CICLO) * CICLO + 600_000
-    _runner_con_giro_lungo(host, monkeypatch, 90, stato_fine='halted')
+    _da_sonda_fallita(host)
+    if caso == 'bloccato':                       # dopo 60 s nessun ping: un passo fermo (oltre i 90 s di una chiamata)
+        _runner_con_giro_lungo(host, monkeypatch, 3600, silenzio_da_s=60)
+    elif caso == 'riavviato':
+        _runner_con_giro_lungo(host, monkeypatch, 600, nuovo_pid_a_s=120)
+    elif caso == 'fermo_halted':
+        _runner_con_giro_lungo(host, monkeypatch, 90, stato_fine='halted')
+    elif caso == 'processo_fermo':
+        _runner_con_giro_lungo(host, monkeypatch, 600, fermo_a_s=100)
+    else:
+        _runner_con_giro_lungo(host, monkeypatch, T.PRIMO_GIRO_MAX_S + 600)
+    inizio = host.ora
     assert T.main(['collaudo-riparti'], host=host) == 1
-    assert 'runner non operativo dopo la ripartenza' in json.loads(host.p(T.ESITO_PUBBLICO).read_text())['errore']
+    err = json.loads(host.p(T.ESITO_PUBBLICO).read_text())['errore']
+    assert 'runner non operativo dopo la ripartenza' in err and err.split('ripartenza: ')[1].startswith(attesa) \
+        or attesa == 'halted' and err.split('ripartenza: ')[1].startswith('concluso') and '"state": "halted"' in err
+    if caso == 'bloccato':                       # riconosciuto entro SILENZIO_BLOCCATO_S dall'ultimo ping, non prima
+        righe = (host.p('/root/superbot-transizione') / 'registro.jsonl').read_text()
+        assert 'runner BLOCCATO' in righe
     assert host.p(T.RUN_EVX + '/pause.flag').exists() and not host.p(T.AUTH_EVX).exists()
+    assert reg(host).stato()['collaudo']['terminato_utc']
 
 
 def test_fine_del_collaudo_non_riavvia_il_runner_a_meta_del_primo_giro(pipeline_pronto, monkeypatch):
     """Il difetto delle 12:54:52: StatusText 'runner_paused' (vecchio) preso per fine del giro -> riavvio a meta' giro.
-    Ora il riavvio aspetta il battito di un tick concluso DOPO la pausa."""
+    Ora il riavvio aspetta il battito di un tick concluso DOPO la pausa, finche' il runner e' impegnato."""
     host, att = pipeline_pronto
-    _sonda_fallita(host)
-    host.ora = (host.ora // CICLO) * CICLO + 600_000
+    _da_sonda_fallita(host)
     st = _runner_con_giro_lungo(host, monkeypatch, 400)
-    host.sleep(5)                                                                # nessun giro: pausa presente
-    (host.p(T.RUN_EVX) / 'pause.flag').unlink()                                  # ripartenza manuale simulata
+    host.sleep(5)
+    (host.p(T.RUN_EVX) / 'pause.flag').unlink()
     reg(host).salva(collaudo=dict(reg(host).stato()['collaudo'], terminato_utc=None, avviato_utc='x'))
     host.sleep(10)                                                               # parte il giro (400 s)
     fine_giro = st['giro_fine']
     host.calls.clear()
     T.termina_collaudo(host, reg(host), motivo='prova')
-    i = next(i for i, c in enumerate(host.calls) if c[:3] == ['systemctl', 'restart', T.RUNNER])
+    assert any(c[:3] == ['systemctl', 'restart', T.RUNNER] for c in host.calls)
     assert host.ora >= fine_giro                                                 # riavvio solo a giro concluso
     righe = (host.p('/root/superbot-transizione') / 'registro.jsonl').read_text()
     assert 'giro in corso concluso prima del riavvio' in righe and 'riavvio comunque' not in righe
 
 
-@pytest.mark.parametrize('caso,ammessa', [('oggi_entro_quota', True), ('ieri', False), ('oltre_quota', False),
-                                          ('vicino_mezzanotte', False), ('senza_dettaglio', False)])
-def test_spesa_gia_fatta_oggi_contata_nella_quota_di_oggi(pipeline_pronto, caso, ammessa):
-    """12:55: il primo giro ha speso 0,027161 USD. Ammessa solo se tutta di oggi ed entro la quota di oggi per ogni AI
-    (il Credit Guardian la conta nella quota di oggi: totale <= 3,00 USD); altrimenti decide il proprietario."""
+def test_fine_del_collaudo_con_runner_bloccato_riavvia_senza_attendere_20_minuti(pipeline_pronto, monkeypatch):
     host, att = pipeline_pronto
-    _sonda_fallita(host)
-    host.ora = (host.ora // CICLO) * CICLO + 600_000
-    host.spesa, host.spesa_oggi, host.spesa_per = '0.027161', '0.027161', {'deepseek': {'day': '0.027161',
-                                                                                         'total': '0.027161'}}
+    _da_sonda_fallita(host)
+    _runner_con_giro_lungo(host, monkeypatch, 3600, silenzio_da_s=30)
+    host.sleep(5)
+    (host.p(T.RUN_EVX) / 'pause.flag').unlink()
+    reg(host).salva(collaudo=dict(reg(host).stato()['collaudo'], terminato_utc=None, avviato_utc='x'))
+    host.sleep(10)
+    prima = host.ora
+    T.termina_collaudo(host, reg(host), motivo='prova')
+    attesa_s = (host.ora - prima) / 1000
+    assert T.SILENZIO_BLOCCATO_S - 30 <= attesa_s <= T.SILENZIO_BLOCCATO_S + 60      # non i 1200 s massimi
+    assert 'runner BLOCCATO' in (host.p('/root/superbot-transizione') / 'registro.jsonl').read_text()
+
+
+def test_quote_con_spesa_precedente_conservano_il_tetto_complessivo():
+    """Per ogni AI: spesa precedente + spesa massima nuova <= 2 giorni pieni (3,00 USD in tutto), in ogni caso."""
+    from decimal import Decimal as D
+    for inizio in (1796132400000, 1796169600000 + 1000, 1796255000000):
+        q = T.quote_giornaliere(inizio, inizio + 48 * 3600 * 1000)
+        oggi = str(inizio // T.GIORNO_MS * T.GIORNO_MS)
+        for prec in ({'deepseek': {'totale': '0.027161', 'oggi': '0.027161'}},
+                     {'deepseek': {'totale': '0.027161', 'oggi': '0'}},
+                     {'deepseek': {'totale': '0.9', 'oggi': '0.9'}, 'claude': {'totale': '0.3', 'oggi': '0.1'}}):
+            n, conto = T.quote_con_spesa_precedente(q, inizio, prec)
+            for prov, piena in (('deepseek', D('2.00')), ('claude', D('1.00'))):
+                p = prec.get(prov) or {}
+                tot, di_oggi = D(p.get('totale', '0')), D(p.get('oggi', '0'))
+                massimo = (tot - di_oggi) + max(di_oggi, D(n[oggi][prov])) + sum(D(n[g][prov]) for g in n if g != oggi)
+                assert massimo <= piena, (inizio, prec, prov, massimo)
+                assert n[oggi][prov] == q[oggi][prov]                                # oggi: la protegge il Guardian
+    with pytest.raises(T.Errore, match='oltre il tetto'):
+        T.quote_con_spesa_precedente(q, inizio, {'deepseek': {'totale': '2.5', 'oggi': '0'}})
+
+
+@pytest.mark.parametrize('caso,ammessa', [('oggi', True), ('ieri', True), ('oggi_oltre_la_quota', True),
+                                          ('oltre_il_tetto', False), ('vicino_mezzanotte', False),
+                                          ('senza_dettaglio', False), ('oggi_incoerente', False)])
+def test_ripartenza_conserva_la_spesa_gia_registrata(pipeline_pronto, caso, ammessa):
+    """12:55: il primo giro ha speso 0,027161 USD. Nulla si azzera: tetto 3,00 - speso = residuo; la spesa di oggi la
+    conta il Credit Guardian, quella di altri giorni (o l'eccedenza) si toglie dalle quote dei giorni successivi."""
+    from decimal import Decimal as D
+    host, att = pipeline_pronto
+    _da_sonda_fallita(host)
+    per = {'deepseek': {'day': '0.027161', 'total': '0.027161'}}
+    host.spesa, host.spesa_oggi, host.spesa_per = '0.027161', '0.027161', per
     if caso == 'ieri':
         host.spesa_oggi, host.spesa_per = '0', {'deepseek': {'day': '0', 'total': '0.027161'}}
-    elif caso == 'oltre_quota':
+    elif caso == 'oggi_oltre_la_quota':
         host.spesa = host.spesa_oggi = '0.9'
         host.spesa_per = {'deepseek': {'day': '0.9', 'total': '0.9'}}
-    elif caso == 'vicino_mezzanotte':          # spesa entro la quota residua di oggi (0,0139): rifiuta la sola mezzanotte
+    elif caso == 'oltre_il_tetto':
+        host.spesa = host.spesa_oggi = '2.5'
+        host.spesa_per = {'deepseek': {'day': '2.5', 'total': '2.5'}}
+    elif caso == 'vicino_mezzanotte':
         host.ora = (host.ora // T.GIORNO_MS + 1) * T.GIORNO_MS - 20 * 60_000
-        host.spesa = host.spesa_oggi = '0.005'
-        host.spesa_per = {'deepseek': {'day': '0.005', 'total': '0.005'}}
     elif caso == 'senza_dettaglio':
         host.spesa_per = {}
+    elif caso == 'oggi_incoerente':            # il totale di oggi non e' la somma delle AI: registro non affidabile
+        host.spesa_oggi = '0.03'
     assert (T.main(['collaudo-riparti'], host=host) == 0) is ammessa
     if ammessa:
+        col = reg(host).stato()['collaudo']
+        sp = D(host.spesa)
+        q = col['quote_per_giorno_utc']
+        oggi = str(col['inizio_ms'] // T.GIORNO_MS * T.GIORNO_MS)
+        di_oggi = D(host.spesa_oggi)
+        nuova_max = max(di_oggi, D(q[oggi]['deepseek'])) - di_oggi + sum(D(q[g]['deepseek']) for g in q if g != oggi)
+        assert sp + nuova_max <= D('2.00')                                         # DeepSeek: 2 giorni pieni
+        assert col['spesa_precedente']['deepseek']['gia_speso_usd'] == host.spesa
         righe = (host.p('/root/superbot-transizione') / 'registro.jsonl').read_text()
-        assert 'contata dal Credit Guardian nella quota di oggi' in righe
+        assert 'CONSERVATA nel tetto complessivo' in righe and f'"residuo_usd": "{D("3.00") - sp}"' in righe
     else:
-        assert 'il tetto complessivo va ricalcolato dal proprietario' in json.loads(
-            host.p(T.ESITO_PUBBLICO).read_text())['errore']
         assert not any(c[0] == 'systemd-run' for c in host.calls)               # nessuna sonda, nulla toccato
+        assert host.p(T.RUN_EVX + '/pause.flag').exists() and not host.p(T.AUTH_EVX).exists()
+        if caso in ('senza_dettaglio', 'oggi_incoerente'):
+            assert 'spesa AI non coerente' in json.loads(host.p(T.ESITO_PUBBLICO).read_text())['errore']
 
 
 def test_collaudo_riparti_rifiutato_dopo_un_rollback_allo_stage_cieco(pipeline_pronto):

@@ -25,7 +25,7 @@ PRICES = {'deepseek': (cfg.input_usd_per_million, cfg.output_usd_per_million),
 MAXTOK = {'deepseek': cfg.max_tokens, 'claude': cfg.unico.claude.max_tokens}
 
 
-def run(start, *, restart_at=None, skip_midnight=(), prior_calls=0):
+def run(start, *, restart_at=None, skip_midnight=(), prior_calls=0, prior_giorni_prima=0):
     d = Path(tempfile.mkdtemp(prefix='b48-')); os.chmod(d, 0o700)
     g = d / 'g'; os.mkdir(g, 0o700)
     guard = CreditGuard(g, caps={'deepseek': cfg.daily_cap_units, 'claude': cfg.unico.claude.daily_cap_units},
@@ -64,13 +64,21 @@ def run(start, *, restart_at=None, skip_midnight=(), prior_calls=0):
         write(piene, start)
         sp0 = EvxSpend(caps_units=parse_authorization(auth_f.read_bytes(), cfg, now_ms=start - 1_800_000), credentials='x',
                        guard=guard, prices=PRICES, config=cfg, auth_path=str(auth_f), lab=True, clock=lambda: now[0])
-        now[0] = start - 1_800_000
+        now[0] = start - 1_800_000 - prior_giorni_prima * DAY
         for _ in range(prior_calls):
             CreditGuardedTransport(guard, 'deepseek', inner_for('deepseek'), input_usd_per_million=PRICES['deepseek'][0],
                                    output_usd_per_million=PRICES['deepseek'][1], clock_ms=lambda: now[0],
                                    cap_of=sp0.allowed_cap)({'model': 'x', 'max_tokens': MAXTOK['deepseek'],
                                                             'messages': [{'role': 'user', 'content': 'x' * 10_000}]})
         now[0] = start
+        # quote della ripartenza con la spesa CONSERVATA (stessa funzione della procedura)
+        prec = {}
+        for (dd, prov), u in spesi.items():
+            v = prec.setdefault(prov, {'totale': Decimal(0), 'oggi': Decimal(0)})
+            v['totale'] += Decimal(u) / 1_000_000
+            if dd == TR._utc(start)[:10]:
+                v['oggi'] += Decimal(u) / 1_000_000
+        quote, _ = TR.quote_con_spesa_precedente(quote, start, {p: {k: str(x) for k, x in v.items()} for p, v in prec.items()})
     write(piene)                                          # 1) tetti pieni, runner riavviato in pausa
     spend = load()
     write(quote[str(start // DAY * DAY)], scad[str(start // DAY * DAY)])   # 2) quota del giorno, scade a mezzanotte
@@ -116,6 +124,10 @@ def run(start, *, restart_at=None, skip_midnight=(), prior_calls=0):
 
 START = 1796110000000            # 01/12 07:26:40 UTC (esempio del rapporto)
 casi = {
+    'spesa di IERI prima della ripartenza (3 chiamate, ripartenza 13:30)': run(1796132400000, prior_calls=3, prior_giorni_prima=1),
+    'spesa di IERI + entrambi i timer mancati': run(1796132400000, prior_calls=3, prior_giorni_prima=1,
+        skip_midnight={str(1796132400000 // DAY * DAY + DAY), str(1796132400000 // DAY * DAY + 2 * DAY)}),
+    'spesa di oggi OLTRE la quota di oggi (60 chiamate)': run(1796132400000, prior_calls=60),
     'spesa di oggi prima della ripartenza (3 chiamate, ripartenza 13:30)': run(1796132400000, prior_calls=3),
     'spesa di oggi prima della ripartenza + entrambi i timer mancati': run(1796132400000, prior_calls=3,
         skip_midnight={str(1796132400000 // DAY * DAY + DAY), str(1796132400000 // DAY * DAY + 2 * DAY)}),

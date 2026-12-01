@@ -25,11 +25,25 @@ Ramo di sola consultazione, **non unito**. Contiene il codice esatto della corre
 - Una spesa già fatta oggi è ammessa solo se entra nella quota di oggi (il Credit Guardian la conta).
 - Test 184/184, mutazioni 18/18, simulazione del budget con 10 scenari tutti ≤ 3,00 USD.
 
+## Soluzione definitiva dell'avvio (dopo le 13:30 UTC)
+- **Causa:** lo StatusText del runner cambia solo a fine tick; il primo tick dopo la pausa tolta è un giro di minuti.
+- **Soluzione:** si distingue un runner IMPEGNATO (stesso processo, ping al watchdog recente) da uno BLOCCATO (nessun
+  ping da 240 s) o FERMO/RIAVVIATO; la conferma arriva dal battito di fine tick.
+- La spesa già registrata è conservata: tetto 3,00 USD meno quanto già speso.
+- `transizione.py` `610b5979`; differenze esatte rispetto alla versione installata in `correzione-avvio-definitiva.diff`.
+- **Test integrato** (`test_avvio_integrato.py` + `banco/`), con processi veri di uscite e runner, `sd_notify` e AI lente:
+  - riproduce l'arresto delle 12:55 con la procedura `e4e1e6dd`;
+  - con la soluzione: primo giro di 813 s, 7 decisioni DeepSeek, 48 ore;
+  - runner bloccato riconosciuto.
+  - Risultati in `banco/risultato-*.json`.
+- **Altre prove:** test 193/193, mutazioni 13/13, budget in 13 scenari tutti ≤ 3,00 USD.
+
 ## File
 | File | sha256 | Contenuto |
 |---|---|---|
-| `transizione.py` | `aeb56d5b217d6d074a1769860733b82110fbcb7f6afd2cbae958f0ed4f09f47d` | procedura corretta (sostituisce `e4e1e6dd5890ec33876aef50f48bc9e30e39cb135d7d68c5f7a95bdddf54214f`, che a sua volta sostituiva `6ac39b10…`) |
-| `test_transizione.py` | `162d736120d9f95a24342196563a1f3e8f11ffc5f4c24f4cff06c774f126cb9c` | 184 test |
+| `transizione.py` | `610b5979efe3ed2d8934aff8db8f381b6d105e842f09bbcb1e15db54c4c0edb0` | procedura (sostituisce `e4e1e6dd…` installata alle 12:50) |
+| `test_transizione.py` | `a9431b1ca81f7b8b4e1f279b799221cd69a2ad8f5953bdd97924ca48086e4e06` | 193 test |
+| `test_avvio_integrato.py` | `d279460c09dc3ba6e9f44180e5a627e8128d8df1b3b7ca1f3982634d6976ff2a` | test integrato dell'avvio (2 test) |
 | `verifica_ciclo.py` | `00543580b14234d2e44a53482add7fbb08aad8f7ab7cb671e8ed85fc241c7e62` | lettura delle decisioni AI dal journal (sola lettura) |
 | `correzione-sonda-transizione.diff` / `correzione-sonda-test.diff` | | differenze esatte rispetto alla versione installata |
 | `correzione-battito-transizione.diff` / `correzione-battito-test.diff` | | seconda correzione rispetto a e4e1e6dd |

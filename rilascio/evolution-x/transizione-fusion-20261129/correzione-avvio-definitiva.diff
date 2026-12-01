@@ -1,0 +1,238 @@
+--- transizione.py@e4e1e6dd-installata
++++ transizione.py@610b5979
+@@ -2008,6 +2008,71 @@
+     return col
+ 
+ 
++def _battito_runner(host):
++    """heartbeat.json della run (riscritto in modo atomico a FINE di ogni tick): {'ts_ms', 'state', ...} oppure {}."""
++    try:
++        b = json.loads(host.p(RUN_EVX + '/heartbeat.json').read_text())
++        return b if isinstance(b, dict) and type(b.get('ts_ms')) is int else {}
++    except (OSError, ValueError):
++        return {}
++
++
++# 01/12 12:55 (arresto della ripartenza): lo StatusText del runner cambia SOLO a fine tick (sd_notify dopo il tick), e
++# il primo tick dopo la pausa tolta e' un giro completo di minuti: per systemd il runner restava 'runner_paused'.
++# Il runner pero' invia WATCHDOG=1 dopo OGNI passo concluso (richiesta pubblica o chiamata AI, al piu' ogni 5 s) e
++# systemd ne registra l'ora (WatchdogTimestamp). Quindi:
++#   concluso  = battito heartbeat.json scritto DOPO l'istante di riferimento (fine di un tick, con il suo stato);
++#   impegnato = nessun tick concluso ancora, ma stesso processo e ultimo ping al watchdog recente;
++#   bloccato  = stesso processo, nessun ping da SILENZIO_BLOCCATO_S (una chiamata AI dura al massimo 90 s; systemd
++#               ucciderebbe il runner a WATCHDOG_RUNNER_S);
++#   fermo / riavviato = processo non attivo o diverso (MainPID cambiato).
++WATCHDOG_RUNNER_S = 300
++SILENZIO_BLOCCATO_S = 240
++PRIMO_GIRO_MAX_S = 1800          # anche con ping regolari, un primo giro oltre 30 minuti e' anomalo
++
++
++def _runner_systemd(host):
++    """ActiveState, MainPID e ora (ms) dell'ultimo ping al watchdog del runner, letti da systemd."""
++    r = host.run(['systemctl', 'show', RUNNER, '--timestamp=unix', '-p', 'ActiveState', '-p', 'MainPID',
++                  '-p', 'WatchdogTimestamp'], check=False)
++    d = dict(x.split('=', 1) for x in r.stdout.splitlines() if '=' in x)
++    ping = d.get('WatchdogTimestamp', '')
++    return {'ActiveState': d.get('ActiveState'), 'MainPID': d.get('MainPID'),
++            'ping_ms': int(ping[1:]) * 1000 if re.fullmatch(r'@[0-9]{1,12}', ping) else None}
++
++
++def _stato_giro(host, t_ms, stati_fine, pid0):
++    b = _battito_runner(host)
++    if b.get('ts_ms', -1) >= t_ms and b.get('state') in stati_fine:
++        return 'concluso', {'state': b.get('state'), 'cycle': b.get('cycle'), 'last_error': b.get('last_error')}
++    u = _runner_systemd(host)
++    if u['ActiveState'] != 'active' or u['MainPID'] in (None, '', '0'):
++        return 'fermo', u
++    if u['MainPID'] != pid0:
++        return 'riavviato', u
++    silenzio = _ora_ms(host) - max(u['ping_ms'] or 0, t_ms)
++    if silenzio > SILENZIO_BLOCCATO_S * 1000:
++        return 'bloccato', dict(u, silenzio_s=silenzio // 1000)
++    return 'impegnato', dict(u, silenzio_s=max(0, silenzio) // 1000)
++
++
++def _attendi_giro(host, reg, t_ms, stati_fine, massimo_s, cosa):
++    """Attende la fine del giro in corso distinguendo un runner IMPEGNATO (aspetta) da uno BLOCCATO o FERMO."""
++    pid0 = _runner_systemd(host)['MainPID']
++    inizio = host.orologio()
++    n = 0
++    while True:
++        esito, info = _stato_giro(host, t_ms, stati_fine, pid0)
++        if esito != 'impegnato':
++            return esito, info
++        if host.orologio() - inizio >= massimo_s:
++            return 'troppo_lungo', info
++        if n % 6 == 0:
++            reg.log('collaudo', f'{cosa}: runner impegnato nel giro (ultimo ping al watchdog {info["silenzio_s"]} s fa)')
++        n += 1
++        host.sleep(10)
++
++
+ def termina_collaudo(host, reg, *, motivo='scadenza'):
+     """Fine (timer) o arresto: pausa, autorizzazione ritirata (non cancellata), runner fermo. Le posizioni aperte
+     restano: le gestisce il servizio delle uscite (stop, target, timeout). Nessuna chiusura forzata."""
+@@ -2017,6 +2082,7 @@
+         raise Errore('collaudo gia\' terminato')
+     run = host.p(RUN_EVX)
+     pausa = run / 'pause.flag'
++    t_pausa = _ora_ms(host)
+     if not pausa.exists():
+         tmp = run / '.pause.flag.nuovo'
+         tmp.write_text(PAUSA_EVX)
+@@ -2033,11 +2099,14 @@
+     # 01/12: un giro con il budget attivo dura minuti; il riavvio a meta' giro (SIGKILL dopo TimeoutStopSec) puo'
+     # lasciare una prenotazione AI aperta, che blocca il fornitore nel Credit Guardian. Si aspetta la fine del giro:
+     # con la pausa il tick successivo riporta runner_paused (al massimo FINE_GIRO_MAX_S, poi si riavvia comunque).
+-    fine_giro = _attendi(host, lambda: show(host, RUNNER, 'StatusText').get('StatusText') in ('runner_paused',
+-                                                                                             'runner_halted'),
+-                         FINE_GIRO_MAX_S, passo=10)
+-    reg.log('collaudo', 'giro in corso concluso prima del riavvio' if fine_giro else
+-            'giro ancora in corso dopo l\'attesa massima: riavvio comunque')
++    # 01/12 12:55: NON lo StatusText (durante il primo giro dopo una ripartenza resta 'runner_paused' e sembrava
++    # concluso): un tick concluso DOPO la pausa; finche' il runner e' impegnato (ping) si aspetta, se e' bloccato no.
++    esito_giro, info = _attendi_giro(host, reg, t_pausa, ('paused', 'halted'), FINE_GIRO_MAX_S, 'fine del collaudo')
++    reg.log('collaudo', {'concluso': 'giro in corso concluso prima del riavvio',
++                         'bloccato': 'runner BLOCCATO (nessun ping al watchdog): riavvio',
++                         'troppo_lungo': 'giro ancora in corso dopo l\'attesa massima: riavvio comunque',
++                         'fermo': 'runner non attivo: avvio', 'riavviato': 'runner gia\' riavviato da systemd'}[esito_giro],
++            stato=info)
+     riavvia(host, RUNNER, 300)
+     fermo = _attendi(host, lambda: show(host, RUNNER, 'StatusText').get('StatusText') in ('runner_paused',
+                                                                                           'runner_halted'), 180)
+@@ -2242,8 +2311,9 @@
+     return servizio, timer
+ 
+ 
+-def riparti_collaudo(host, reg, prova):
+-    """48 ore EFFETTIVE dalla verifica della pipeline, senza aumentare il budget complessivo (3,00 USD)."""
++def riparti_collaudo(host, reg, prova, precedente=None):
++    """48 ore EFFETTIVE dalla verifica della pipeline, senza aumentare il budget complessivo (3,00 USD), conservando la
++    spesa gia' registrata (``precedente``: per AI, totale e oggi UTC)."""
+     s = reg.stato()
+     prec = dict(s.get('collaudo') or {})
+     if prec and not prec.get('terminato_utc'):
+@@ -2253,9 +2323,15 @@
+         raise Errore('punto di partenza della ripartenza non sicuro: serve la pausa senza autorizzazione di spesa')
+     inizio = _ora_ms(host)
+     fine = inizio + COLLAUDO['ore'] * 3600 * 1000
+-    quote = quote_giornaliere(inizio, fine)
++    quote, conto = quote_con_spesa_precedente(quote_giornaliere(inizio, fine), inizio, precedente or {})
+     scadenze = scadenze_giornaliere(inizio, fine)
+     piene = {'deepseek': COLLAUDO['deepseek'], 'claude': COLLAUDO['claude']}
++    if precedente:
++        from decimal import Decimal
++        speso = sum(Decimal(v['gia_speso_usd']) for v in conto.values())
++        reg.log('collaudo', 'spesa gia\' registrata CONSERVATA nel tetto complessivo', tetto_usd=COLLAUDO['tetto_totale_usd'],
++                gia_speso_usd=str(speso), residuo_usd=str(Decimal(COLLAUDO['tetto_totale_usd']) - speso), conto=conto,
++                quote=quote)
+     # 1) autorizzazione ufficiale (validata dall'installer) con i tetti pieni; la pausa resta
+     host.run(['/usr/bin/python3', '-I', INSTALLER_CORRENTE, 'authorize', '--approve-mandate', 'proprietario',
+               '--budget', f'deepseek={piene["deepseek"]},claude={piene["claude"]}', '--expires-days', '3'],
+@@ -2271,6 +2347,7 @@
+            'inizio': _utc(inizio), 'fine': _utc(fine), 'tetti_giornalieri_usd': piene, 'quote_per_giorno_utc': quote,
+            'scadenze_per_giorno_utc': {g: v for g, v in scadenze.items()},
+            'tetto_totale_usd': COLLAUDO['tetto_totale_usd'], 'motivo_ripartenza': 'pipeline corretta e verificata',
++           'spesa_precedente': conto if precedente else None,
+            'prova_pipeline_utc': (s.get('prova_pipeline') or {}).get('utc'), 'verificato_dal_vivo': None}
+     storia = list(s.get('collaudi_precedenti') or [])
+     if prec:
+@@ -2301,9 +2378,16 @@
+         for chiave in ('quota', 'verifica', 'fine'):
+             host.run(['systemctl', 'enable', '--now', f'{UNITA_COLLAUDO[chiave]}.timer'])
+         # 5) pausa tolta: il runner la rilegge a ogni tick
++        t_via = _ora_ms(host)
+         (run / 'pause.flag').unlink()
+-        if not _attendi(host, lambda: show(host, RUNNER, 'StatusText').get('StatusText') == 'runner_running', 120):
+-            raise Errore(f'runner non operativo: {show(host, RUNNER, "StatusText")}')
++        # 01/12 12:55: il primo tick dopo la pausa tolta e' un giro COMPLETO (dati dei 27 mercati e analisi DeepSeek
++        # della quota: minuti) e lo StatusText cambia solo alla sua fine. Prova: un tick concluso dopo la pausa tolta
++        # con stato running ('paused' = tick partito prima, si aspetta il successivo; 'halted' = errore subito).
++        esito_giro, info = _attendi_giro(host, reg, t_via, ('running', 'halted'), PRIMO_GIRO_MAX_S, 'ripartenza')
++        if esito_giro != 'concluso' or info.get('state') != 'running':
++            raise Errore(f'runner non operativo dopo la ripartenza: {esito_giro} {json.dumps(info, default=str)[:300]}')
++        reg.log('collaudo', 'primo giro concluso dopo la ripartenza', battito={
++            k: _battito_runner(host).get(k) for k in ('ts_ms', 'state', 'cycle', 'last_error')})
+         st = evx_stato(host)
+         pm = st.get('pausa_mandato') or {}
+         if not (pm.get('paused') is False and pm.get('mandate_approved') is True and pm.get('ai_budget_authorized') is True
+@@ -2408,6 +2492,55 @@
+     return riparti_collaudo(host, reg, prova)
+ 
+ 
++def _spesa_precedente(host, spesa):
++    """Spesa AI gia' registrata (registro della run: totale e oggi UTC, per AI) che la ripartenza CONSERVA: nulla si
++    azzera. Rifiuta solo se non leggibile o a meno di 30 minuti dalla mezzanotte UTC (il conto di 'oggi' cambierebbe
++    fra il controllo e l'autorizzazione)."""
++    from decimal import Decimal, InvalidOperation
++    try:
++        tot, oggi_usd = Decimal(str(spesa.get('total'))), Decimal(str(spesa.get('day')))
++        per = {p: {'totale': Decimal(str((v or {}).get('total'))), 'oggi': Decimal(str((v or {}).get('day')))}
++               for p, v in (spesa.get('by_provider') or {}).items()}
++    except (InvalidOperation, TypeError, AttributeError):
++        return {}, ['spesa AI non leggibile']
++    if tot == 0 and oggi_usd == 0:
++        return {}, []
++    if (not set(per) <= {'deepseek', 'claude'} or sum(v['totale'] for v in per.values()) != tot
++            or sum(v['oggi'] for v in per.values()) != oggi_usd or any(v['oggi'] > v['totale'] for v in per.values())):
++        return {}, [f'spesa AI non coerente nel registro ({spesa})']
++    if GIORNO_MS - _ora_ms(host) % GIORNO_MS < 30 * 60_000:
++        return {}, ['a meno di 30 minuti dalla mezzanotte UTC con spesa gia\' registrata: riprovare dopo le 00:00 UTC']
++    return per, []
++
++
++def quote_con_spesa_precedente(quote, inizio_ms, precedente):
++    """Tetto complessivo CONSERVATO (01/12): per ogni AI spesa precedente + nuova spesa <= somma delle quote (2 giorni
++    pieni: 3,00 USD in tutto). La spesa di OGGI la conta gia' il Credit Guardian nella quota di oggi (stesso registro
++    per tutta la run); quella dei giorni precedenti, e l'eventuale eccedenza di oggi sulla quota di oggi, si tolgono
++    dalle quote dei giorni successivi, dall'ultimo all'indietro. Restituisce (quote, conto)."""
++    from decimal import Decimal, ROUND_FLOOR
++    oggi = str(inizio_ms // GIORNO_MS * GIORNO_MS)
++    nuove = {g: dict(v) for g, v in quote.items()}
++    conto = {}
++    for prov in ('deepseek', 'claude'):
++        p = precedente.get(prov) or {}
++        tot, di_oggi = Decimal(str(p.get('totale', '0'))), Decimal(str(p.get('oggi', '0')))
++        q_oggi = Decimal(nuove[oggi][prov])
++        da_togliere = (tot - di_oggi) + max(Decimal(0), di_oggi - q_oggi)
++        resto = da_togliere
++        for g in sorted(nuove, key=int, reverse=True):
++            if g == oggi or resto <= 0:
++                continue
++            q = Decimal(nuove[g][prov])
++            t = min(q, resto)
++            nuove[g][prov] = str((q - t).quantize(Decimal('0.000001'), rounding=ROUND_FLOOR))
++            resto -= t
++        if resto > 0:
++            raise Errore(f'spesa precedente di {prov} ({tot} USD) oltre il tetto del collaudo: decide il proprietario')
++        conto[prov] = {'gia_speso_usd': str(tot), 'di_cui_oggi_usd': str(di_oggi), 'tolto_dalle_quote_usd': str(da_togliere)}
++    return nuove, conto
++
++
+ def riparti_dopo_sonda(host, reg):
+     """01/12: correzione installata ma sonda fallita (giro caduto nei primi 20 s di un intervallo del runner). Rifa' il
+     CONTROLLO PRE-AVVIO (mai aggirato) e SOLO se superato riparte con 48 ore effettive, stesse quote e stesso tetto
+@@ -2431,14 +2564,20 @@
+         pb.append('posizioni EVX aperte')
+     if not (st.get('uscite') or {}).get('exit_service_healthy'):
+         pb.append('uscite non sane')
+-    if str(((st.get('ai') or {}).get('spend_usd') or {}).get('total')) not in ('0', '0.0', '0.00'):
+-        pb.append('spesa AI gia\' presente: il tetto complessivo va ricalcolato dal proprietario')
++    precedente, pbs = _spesa_precedente(host, ((st.get('ai') or {}).get('spend_usd') or {}))
++    pb += pbs
++    if precedente and not pbs:
++        ora = _ora_ms(host)
++        try:                                        # oltre il tetto: rifiutato PRIMA della sonda, nulla toccato
++            quote_con_spesa_precedente(quote_giornaliere(ora, ora + COLLAUDO['ore'] * 3600 * 1000), ora, precedente)
++        except Errore as exc:
++            pb.append(str(exc))
+     if pm.get('paused') is not True or pm.get('ai_budget_authorized') is not False:
+         pb.append('EVX non in pausa senza autorizzazione di spesa')
+     if pb:
+         raise Errore(f'ripartenza rifiutata, nulla toccato: {pb}')
+     prova = prova_pipeline(host, reg)               # controllo pre-avvio: se fallisce, tutto resta in pausa
+-    return riparti_collaudo(host, reg, prova)
++    return riparti_collaudo(host, reg, prova, precedente=precedente)
+ 
+ 
+ # ---------------------------------------------------------------- copia esterna in streaming (nessuna copia sul disco)

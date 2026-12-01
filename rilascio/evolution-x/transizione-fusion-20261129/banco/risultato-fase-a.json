@@ -1,0 +1,28 @@
+{
+ "esito": "runner non operativo: {'StatusText': 'runner_paused'}",
+ "riavvio_dopo_s": 119.9736557006836,
+ "battito_al_riavvio_ms": 1796134266208,
+ "pausa_tolta_s": 1796134268.5537689,
+ "spesa": {
+  "day": "0.007506",
+  "total": "0.007506",
+  "by_provider": {
+   "deepseek": {
+    "day": "0.007506",
+    "total": "0.007506"
+   }
+  }
+ },
+ "arresto_runner": {
+  "evento": "arresto",
+  "t": 1796134423.1255114,
+  "modo": "pulito",
+  "durata_s": 34.6
+ },
+ "guardiano": {
+  "deepseek": {
+   "prenotazioni": 3,
+   "aperte": 0
+  }
+ }
+}

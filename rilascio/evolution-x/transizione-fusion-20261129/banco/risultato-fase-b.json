@@ -1,0 +1,208 @@
+{
+ "collaudo": {
+  "programmato_utc": "20261201T141611Z",
+  "avviato_utc": "20261201T141611Z",
+  "inizio_ms": 1796134571867,
+  "fine_ms": 1796307371867,
+  "inizio": "2026-12-01 14:16:11 UTC",
+  "fine": "2026-12-03 14:16:11 UTC",
+  "tetti_giornalieri_usd": {
+   "deepseek": "1.00",
+   "claude": "0.50"
+  },
+  "quote_per_giorno_utc": {
+   "1796083200000": {
+    "deepseek": "0.405418",
+    "claude": "0.202709"
+   },
+   "1796169600000": {
+    "deepseek": "1.00",
+    "claude": "0.50"
+   },
+   "1796256000000": {
+    "deepseek": "0.594581",
+    "claude": "0.297290"
+   }
+  },
+  "scadenze_per_giorno_utc": {
+   "1796083200000": 1796169600000,
+   "1796169600000": 1796256000000,
+   "1796256000000": 1796307371867
+  },
+  "tetto_totale_usd": "3.00",
+  "motivo_ripartenza": "pipeline corretta e verificata",
+  "spesa_precedente": {
+   "deepseek": {
+    "gia_speso_usd": "0.007506",
+    "di_cui_oggi_usd": "0.007506",
+    "tolto_dalle_quote_usd": "0.000000"
+   },
+   "claude": {
+    "gia_speso_usd": "0",
+    "di_cui_oggi_usd": "0",
+    "tolto_dalle_quote_usd": "0"
+   }
+  },
+  "prova_pipeline_utc": "20261201T141611Z",
+  "verificato_dal_vivo": null
+ },
+ "primo_giro_s": 813.4488081932068,
+ "max_silenzio_watchdog_s": 84.9822633266449,
+ "ping_nel_giro": 43,
+ "decisioni": [
+  {
+   "symbol": "SHIBUSDT",
+   "kind": "NO_TRADE",
+   "status": "DRAFT",
+   "sources": [
+    "deepseek:analysis"
+   ]
+  },
+  {
+   "symbol": "DOTUSDT",
+   "kind": "NO_TRADE",
+   "status": "DRAFT",
+   "sources": [
+    "deepseek:analysis"
+   ]
+  },
+  {
+   "symbol": "UNIUSDT",
+   "kind": "NO_TRADE",
+   "status": "DRAFT",
+   "sources": [
+    "deepseek:analysis"
+   ]
+  },
+  {
+   "symbol": "AAVEUSDT",
+   "kind": "NO_TRADE",
+   "status": "DRAFT",
+   "sources": [
+    "deepseek:analysis"
+   ]
+  },
+  {
+   "symbol": "NEARUSDT",
+   "kind": "NO_TRADE",
+   "status": "DRAFT",
+   "sources": [
+    "deepseek:analysis"
+   ]
+  },
+  {
+   "symbol": "PEPEUSDT",
+   "kind": "NO_TRADE",
+   "status": "DRAFT",
+   "sources": [
+    "deepseek:analysis"
+   ]
+  },
+  {
+   "symbol": "APTUSDT",
+   "kind": "NO_TRADE",
+   "status": "DRAFT",
+   "sources": [
+    "deepseek:analysis"
+   ]
+  }
+ ],
+ "guardiano": {
+  "deepseek": {
+   "prenotazioni": 10,
+   "aperte": 0
+  }
+ },
+ "spesa_dopo": {
+  "day": "0.02502",
+  "total": "0.02502",
+  "by_provider": {
+   "deepseek": {
+    "day": "0.02502",
+    "total": "0.02502"
+   }
+  }
+ },
+ "battito": {
+  "cycle": 1,
+  "daily_loss_level": "ok",
+  "daily_loss_pct": "0.0",
+  "exit_mode": "sidecar",
+  "last_error": null,
+  "run_id": "evx-brain-paper-p1",
+  "state": "running",
+  "ts_ms": 1796135393436
+ },
+ "sonda": {
+  "ok": true,
+  "markets": 27,
+  "analysed": 27,
+  "missing_rules": 0,
+  "skipped": {},
+  "deepseek_requests_prepared": 27,
+  "fusion_in_requests": {
+   "ok": 27
+  },
+  "forecast_models_in_context": {},
+  "forecast_models_unavailable": {
+   "chronos-2-small": 27,
+   "chronos-bolt-mini": 27,
+   "chronos-bolt-tiny": 27,
+   "kronos-mini": 27,
+   "lightgbm-quantile": 27
+  },
+  "ghost_proposals": 27,
+  "public_requests": 595,
+  "network_s": 82.0,
+  "tick_s": 118.5,
+  "max_watchdog_gap_s": 1.0,
+  "ai_calls_intercepted": {
+   "deepseek": 27
+  },
+  "strategy": null,
+  "strategy_active": null,
+  "exit_rules": 27,
+  "exit_contracts_s": 0.03,
+  "exit_partial": {
+   "at_r": "2",
+   "events": [
+    [
+     "paper_reduce",
+     "take_profit"
+    ],
+    [
+     "paper_close",
+     "take_profit"
+    ]
+   ],
+   "fraction": "0.35",
+   "ok": true,
+   "quantity": "2.0272",
+   "reduced": "0.7095",
+   "ticks": [
+    {
+     "closed": [
+      "take_profit_partial"
+     ],
+     "errors": [],
+     "state": "healthy"
+    },
+    {
+     "closed": [
+      "take_profit"
+     ],
+     "errors": [],
+     "state": "healthy"
+    }
+   ]
+  },
+  "runner_state": "running",
+  "exit_first": "healthy",
+  "elapsed_s": 0.0,
+  "error": null,
+  "detail": null,
+  "stage": "superbot-evx-stage-85620ed4036602f6",
+  "proposta": null,
+  "utc": "20261201T141611Z"
+ }
+}
