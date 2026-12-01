@@ -1,3 +1,15 @@
+## 01/12/2026 15:38 Europe/Rome (14:38 UTC) — Avvio: soluzione definitiva (runner impegnato/bloccato dal watchdog) con test integrato
+- Voce: [diario/2026-12-01_1538_avvio-definitivo-impegnato-bloccato.md](diario/2026-12-01_1538_avvio-definitivo-impegnato-bloccato.md).
+- **Causa:** StatusText aggiornato solo a fine tick e letto durante il primo giro, che dura minuti.
+- **Soluzione** `transizione.py` `610b5979`:
+  - battito di fine tick, `MainPID` e ultimo ping al watchdog distinguono runner impegnato, bloccato e fermo;
+  - spesa già registrata conservata nel tetto di 3,00 USD.
+- **Prove:**
+  - test integrato con processi veri: riproduce l'arresto e lo risolve (primo giro di 813 s, 7 decisioni DeepSeek);
+    riconosce un runner bloccato;
+  - 193/193, mutazioni 13/13, budget ≤ 3,00 USD in 13 scenari.
+- EVX in pausa senza budget, invariato. In attesa dell'autorizzazione.
+
 ## 01/12/2026 14:07 Europe/Rome (13:07 UTC) — Ripartenza arrestata alle 12:55 per lo StatusText letto a metà giro; correzione pronta
 - Voce: [diario/2026-12-01_1407_ripartenza-arrestata-battito.md](diario/2026-12-01_1407_ripartenza-arrestata-battito.md).
 - **Controllo pre-avvio superato in produzione** (12:52:45): 27/27 mercati, Fusion in 27 richieste, uscite OK.
