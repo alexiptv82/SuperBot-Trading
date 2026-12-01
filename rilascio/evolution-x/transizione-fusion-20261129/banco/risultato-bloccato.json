@@ -1,0 +1,24 @@
+{
+ "errore": "runner non operativo dopo la ripartenza: bloccato {\"ActiveState\": \"active\", \"MainPID\": \"4025559\", \"ping_ms\": 1796135499000, \"silenzio_s\": 82}",
+ "arresti": [
+  {
+   "evento": "arresto",
+   "t": 1796135488.7102375,
+   "modo": "pulito",
+   "durata_s": 0.0
+  },
+  {
+   "evento": "arresto",
+   "t": 1796135681.7512722,
+   "modo": "ucciso",
+   "durata_s": 20.0
+  }
+ ],
+ "guardiano": {
+  "deepseek": {
+   "prenotazioni": 1,
+   "aperte": 1
+  }
+ },
+ "durata_s": 196.11133003234863
+}
