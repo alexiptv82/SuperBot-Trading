@@ -1,0 +1,4 @@
+# STATISTICHE IN SOLA LETTURA del collaudo PAPER (dal 01/12 15:19:20 UTC): proposte OPEN, astensioni native di
+# DeepSeek, filtri V2, consulenze Claude, operazioni Ghost concluse. Nessuna modifica, nessun riavvio, nessuna AI.
+# Ripetibile in qualsiasi momento. File: mktemp, umask 077, scritto da root, affidato a superbot-agent (0600) alla fine.
+sudo sh -c 'set -eu; umask 077; P=/home/superbot-agent/brain-unico-lab/rilascio/evolution-x/transizione-fusion-20261129; echo "9ad137bfff89d26177f96950f6b519a1207b9d31c8b76e3d330e70b61c116709  $P/statistiche_collaudo.py" | sha256sum -c - >/dev/null; O=$(mktemp /tmp/evx-statistiche-XXXXXXXX.json); cd /; runuser -u superbot-evx-brain -- /opt/superbot-evx-venv/bin/python -I - 1796138360000 < $P/statistiche_collaudo.py > "$O"; chmod 600 "$O"; chown superbot-agent:superbot-agent "$O"; ls -l "$O"'
