@@ -38,6 +38,9 @@ Questa roadmap sostituisce le precedenti per la parte operativa. `claude/stato-r
      watchdog, budget di rete, 429 e sorveglianza dell'analisi). Comando unico `transizione.py pipeline`: il collaudo
      riparte con **48 ore effettive** dalla verifica, con lo stesso tetto di 3,00 USD. **Da autorizzare**
      ([diario](diario/2026-12-01_0654_pipeline-runner-collaudo-cieco.md)).
+     **Verifiche finali (08:39): GO.** Rilascio `383ca942` / stage `2068568fe12c8b6c`, con controllo pre-avvio
+     `prova-pipeline` (anche per Live Evolution) e scadenze giornaliere del budget. Spesa massima simulata 2,71 USD
+     ([diario](diario/2026-12-01_0839_verifiche-finali-pipeline-go.md)).
    - **Audit finale del 30/11 alle 15:15 UTC: GO condizionato** alla verifica delle chiavi AI a costo zero, inclusa nel comando di avvio. P0 nessuno; 7 P2 da misurare nel collaudo, senza correggerli prima. Dettaglio nel [diario](diario/2026-11-30_1615_audit-finale-pre-collaudo-48h.md).
    - Dopo il collaudo, da valutare: guida degli stop contro filtro costi, anti-reingresso operativo, «timeout» nei documenti, Kronos-mini.
    - **Controllo finale del 30/11 alle 14:40 UTC: pronto.** Nessun impedimento tecnico. Tetto di 3 USD verificato sul codice installato e sui listini di oggi. Unico punto aperto: il proprietario conferma che le chiavi AI del Brain precedente sono attive e con credito ([diario](diario/2026-11-30_1545_procedura-c-copia-esterna-prontezza-collaudo-48h.md)).
@@ -71,7 +74,7 @@ Il codice c'è tutto: si verifica e si collauda, **non** si ricostruisce.
 | Risk Manager | collegato | limiti verificati sulle prime aperture |
 | Profit Guardian | collegato, nessuno stato | prime chiusure in C2 |
 | AI Credit Guardian | attivo, spesa 0 | ledger contro il tetto autorizzato |
-| Live Evolution | versione base V2 | cambi di versione solo su decisione del proprietario |
+| Live Evolution | versione base V2 | cambi di versione solo su decisione del proprietario; ogni versione candidata va provata prima con `transizione.py prova-pipeline --proposta ID` (pronto, 01/12) |
 
 Il dettaglio è nel diario del 29/11/2026, alle 08:50.
 

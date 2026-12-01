@@ -1,3 +1,16 @@
+## 01/12/2026 08:39 Europe/Rome (07:39 UTC) — Verifiche finali della correzione della pipeline: GO all'installazione
+- Voce: [diario/2026-12-01_0839_verifiche-finali-pipeline-go.md](diario/2026-12-01_0839_verifiche-finali-pipeline-go.md).
+- **Rilascio finale:** commit `383ca942`, stage `2068568fe12c8b6c` (supera `27b906ff`).
+- **Nuovo:**
+  - controllo pre-avvio permanente `transizione.py prova-pipeline [--proposta ID]`, anche per le versioni di Live
+    Evolution, con il vero `apply_request`;
+  - test del servizio runner vero con l'avviso Telegram e la ripresa;
+  - confronto completo: 152 file di uscite e altri servizi identici;
+  - autorizzazione giornaliera con scadenza a mezzanotte (fail-safe).
+- **Simulazione del budget nel caso peggiore** in 8 scenari: massimo 2,71 USD, mai oltre 3,00.
+- **Mutazioni del codice nuovo:** 9/9. Procedura 156/156.
+- **Esito:** GO. Non installato, in attesa dell'autorizzazione del proprietario.
+
 ## 01/12/2026 06:54 Europe/Rome (05:54 UTC) — Collaudo PAPER cieco: causa trovata, correzione della pipeline preparata (non installata)
 - Voce: [diario/2026-12-01_0654_pipeline-runner-collaudo-cieco.md](diario/2026-12-01_0654_pipeline-runner-collaudo-cieco.md).
 - **Stato del collaudo:** avviato alle 00:00 UTC, ma il runner non analizzava nessun mercato: 0 decisioni, 0 AI, spesa 0.
