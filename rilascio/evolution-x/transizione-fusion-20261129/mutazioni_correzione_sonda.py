@@ -2,7 +2,7 @@
 import subprocess, sys
 from pathlib import Path
 SP = Path(sys.argv[1]); PY = sys.argv[2]; TM = SP / 'trans-mut-sonda'; T = TM / 'transizione.py'
-K = ['test_transizione.py', '-k', 'pipeline or riparti or sonda or fine_del_collaudo or finestra']
+K = ['test_transizione.py', '-k', 'pipeline or riparti or sonda or fine_del_collaudo or finestra or ripartenza or spesa']
 CASI = [
     ("    if FINESTRA_SONDA_MS[0] <= nel <= CICLO_RUNNER_MS - FINESTRA_SONDA_MS[1]:\n        return 0",
      "    if True:\n        return 0"),
@@ -18,6 +18,18 @@ CASI = [
     ("        host.run(['systemctl', 'disable', '--now', f'{n}.timer'], check=False)", "        host.run(['systemctl', 'disable', f'{n}.timer'], check=False)"),
     ("                  if not esito.get('analysed') and not esito.get('public_requests')", "                  if False"),
     ("        chiave['exit_partial_ok'] = (sintesi.get('exit_partial') or {}).get('ok')", "        pass"),
+    # 12:55: ripartenza giudicata dallo StatusText vecchio (codice di prima)
+    ("        _attendi(host, lambda: _giro_concluso_dopo(host, t_via, ('running', 'halted')), FINE_GIRO_MAX_S, passo=10)\n        if not _giro_concluso_dopo(host, t_via, ('running',)):",
+     "        if not _attendi(host, lambda: show(host, RUNNER, 'StatusText').get('StatusText') == 'runner_running', 120):"),
+    # 12:54:52: fine del giro presa dallo StatusText vecchio (codice di prima)
+    ("    fine_giro = _attendi(host, lambda: _giro_concluso_dopo(host, t_pausa, ('paused', 'halted')),",
+     "    fine_giro = _attendi(host, lambda: show(host, RUNNER, 'StatusText').get('StatusText') in ('runner_paused', 'runner_halted'),"),
+    ("    return b.get('ts_ms', -1) >= t_ms and b.get('state') in stati", "    return b.get('state') in stati"),
+    ("    if tot == 0:\n        return []", "    if True:\n        return []"),
+    ("            or any(v > Decimal(quote[p]) for p, v in per.items()) or GIORNO_MS - ora % GIORNO_MS < 30 * 60_000):",
+     "            or any(v > Decimal(quote[p]) for p, v in per.items())):"),
+    ("    if (tot != oggi_usd or not per or sum(per.values()) != oggi_usd", "    if (tot != oggi_usd"),
+    ("    pb += _spesa_ammessa_oggi(host, reg, ((st.get('ai') or {}).get('spend_usd') or {}))", "    pass"),
 ]
 import os
 CASI = CASI[int(os.environ.get('DA', '0')):]

@@ -3,7 +3,7 @@
 Eseguito dal proprietario come superbot-evx-brain (lo script arriva su stdin: nessun file della run toccato):
     runuser -u superbot-evx-brain -- /opt/superbot-evx-venv/bin/python -I - [ORE] < verifica_ciclo.py
 Legge il journal della run in sola lettura (SQLite mode=ro, query_only) e analysis_health.json / heartbeat.json.
-Stampa: decisioni ``brain_decision`` delle ultime ORE (default 3) con tipo (OPEN / NO_TRADE...), stato, motivo e
+Stampa: Credit Guardian (prenotazioni aperte, esiti, addebiti; sola lettura), decisioni ``brain_decision`` delle ultime ORE (default 3) con tipo (OPEN / NO_TRADE...), stato, motivo e
 fonti; conteggi; eventi della run per tipo; ultimo giro del runner secondo la sorveglianza dell'analisi.
 Nessuna chiave, nessuna rete, nessuna scrittura."""
 import json
@@ -51,6 +51,18 @@ for k, t, pj in righe:
                       'motivo': str(p.get('rationale') or '')[:100], 'regime': p.get('regime'),
                       'fonti': [str(s)[:40] for s in (p.get('sources') or [])][:4],
                       'rischio': p.get('risk_reason'), 'strategia': p.get('strategy_id')})
+guardiano = {}
+for db in sorted((RUN / 'ai-credit').glob('*/credit-shadow.db')):         # Credit Guardian, SQLite in sola lettura
+    with closing(sqlite3.connect(db.as_uri() + '?mode=ro', uri=True, timeout=5)) as c:
+        c.execute('PRAGMA query_only=ON')
+        for prov, n, aperte, tot, oggi, bloccate in c.execute(
+                "SELECT r.provider, count(*), sum(o.id IS NULL), sum(coalesce(o.charge,0)), "
+                "sum(CASE WHEN o.at_ms>=? THEN coalesce(o.charge,0) ELSE 0 END), sum(o.blocked IS NOT NULL) "
+                "FROM reservations r LEFT JOIN outcomes o ON o.id=r.id GROUP BY r.provider", (now // 86_400_000 * 86_400_000,)):
+            esiti = dict(c.execute("SELECT o.kind, count(*) FROM reservations r JOIN outcomes o ON o.id=r.id "
+                                   "WHERE r.provider=? GROUP BY o.kind", (prov,)).fetchall())
+            guardiano[prov] = {'prenotazioni': n, 'prenotazioni_aperte': aperte, 'bloccate': bloccate,
+                               'addebito_totale_usd': tot / 1e6, 'addebito_oggi_utc_usd': oggi / 1e6, 'esiti': esiti}
 salute = leggi_json('analysis_health.json')
 battito = leggi_json('heartbeat.json')
 print(json.dumps({
@@ -60,6 +72,7 @@ print(json.dumps({
     'simboli_decisi': sorted({d['simbolo'] for d in decisioni if d['simbolo']}),
     'decisioni': decisioni[-40:],
     'eventi_per_tipo': dict(eventi),
+    'credit_guardian': guardiano or {'status': 'nessun registro trovato'},
     'analisi': {k: salute.get(k) for k in ('status', 'last_cycle_ms', 'last_analysed', 'last_reasons', 'cycles',
                                             'alerts_sent', 'alert_failures') if isinstance(salute, dict)},
     'ultimo_giro_utc': utc(salute.get('last_cycle_ms')) if isinstance(salute, dict) else None,

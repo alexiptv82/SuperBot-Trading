@@ -2008,6 +2008,22 @@ def avvia_collaudo(host, reg):
     return col
 
 
+def _battito_runner(host):
+    """heartbeat.json della run (riscritto in modo atomico a FINE di ogni tick): {'ts_ms', 'state', ...} oppure {}."""
+    try:
+        b = json.loads(host.p(RUN_EVX + '/heartbeat.json').read_text())
+        return b if isinstance(b, dict) and type(b.get('ts_ms')) is int else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _giro_concluso_dopo(host, t_ms, stati):
+    """01/12 12:55: lo StatusText del runner cambia solo a FINE tick, quindi durante un giro lungo resta il valore
+    precedente (anche 'runner_paused'). Prova affidabile: un tick CONCLUSO dopo ``t_ms``, con lo stato voluto."""
+    b = _battito_runner(host)
+    return b.get('ts_ms', -1) >= t_ms and b.get('state') in stati
+
+
 def termina_collaudo(host, reg, *, motivo='scadenza'):
     """Fine (timer) o arresto: pausa, autorizzazione ritirata (non cancellata), runner fermo. Le posizioni aperte
     restano: le gestisce il servizio delle uscite (stop, target, timeout). Nessuna chiusura forzata."""
@@ -2017,6 +2033,7 @@ def termina_collaudo(host, reg, *, motivo='scadenza'):
         raise Errore('collaudo gia\' terminato')
     run = host.p(RUN_EVX)
     pausa = run / 'pause.flag'
+    t_pausa = _ora_ms(host)
     if not pausa.exists():
         tmp = run / '.pause.flag.nuovo'
         tmp.write_text(PAUSA_EVX)
@@ -2033,8 +2050,9 @@ def termina_collaudo(host, reg, *, motivo='scadenza'):
     # 01/12: un giro con il budget attivo dura minuti; il riavvio a meta' giro (SIGKILL dopo TimeoutStopSec) puo'
     # lasciare una prenotazione AI aperta, che blocca il fornitore nel Credit Guardian. Si aspetta la fine del giro:
     # con la pausa il tick successivo riporta runner_paused (al massimo FINE_GIRO_MAX_S, poi si riavvia comunque).
-    fine_giro = _attendi(host, lambda: show(host, RUNNER, 'StatusText').get('StatusText') in ('runner_paused',
-                                                                                             'runner_halted'),
+    # 01/12 12:55: NON lo StatusText (durante il primo giro dopo una ripartenza resta 'runner_paused' e sembrava
+    # concluso): un tick concluso DOPO la pausa, in pausa o fermo.
+    fine_giro = _attendi(host, lambda: _giro_concluso_dopo(host, t_pausa, ('paused', 'halted')),
                          FINE_GIRO_MAX_S, passo=10)
     reg.log('collaudo', 'giro in corso concluso prima del riavvio' if fine_giro else
             'giro ancora in corso dopo l\'attesa massima: riavvio comunque')
@@ -2301,9 +2319,16 @@ def riparti_collaudo(host, reg, prova):
         for chiave in ('quota', 'verifica', 'fine'):
             host.run(['systemctl', 'enable', '--now', f'{UNITA_COLLAUDO[chiave]}.timer'])
         # 5) pausa tolta: il runner la rilegge a ogni tick
+        t_via = _ora_ms(host)
         (run / 'pause.flag').unlink()
-        if not _attendi(host, lambda: show(host, RUNNER, 'StatusText').get('StatusText') == 'runner_running', 120):
-            raise Errore(f'runner non operativo: {show(host, RUNNER, "StatusText")}')
+        # 01/12 12:55: il primo tick dopo la pausa tolta e' un giro COMPLETO (dati dei 27 mercati e analisi DeepSeek
+        # della quota: minuti) e lo StatusText cambia solo alla sua fine. Prova: un tick concluso dopo la pausa tolta
+        # con stato running ('paused' = tick partito prima, si aspetta il successivo; 'halted' = errore subito).
+        _attendi(host, lambda: _giro_concluso_dopo(host, t_via, ('running', 'halted')), FINE_GIRO_MAX_S, passo=10)
+        if not _giro_concluso_dopo(host, t_via, ('running',)):
+            raise Errore(f'runner non operativo dopo la ripartenza: battito {_battito_runner(host)}')
+        reg.log('collaudo', 'primo giro concluso dopo la ripartenza', battito={
+            k: _battito_runner(host).get(k) for k in ('ts_ms', 'state', 'cycle', 'last_error')})
         st = evx_stato(host)
         pm = st.get('pausa_mandato') or {}
         if not (pm.get('paused') is False and pm.get('mandate_approved') is True and pm.get('ai_budget_authorized') is True
@@ -2408,6 +2433,30 @@ def correggi_pipeline(host, reg):
     return riparti_collaudo(host, reg, prova)
 
 
+def _spesa_ammessa_oggi(host, reg, spesa):
+    """01/12 12:55: il primo giro della ripartenza ha speso 0,027161 USD prima dell'arresto. Il Credit Guardian conta la
+    spesa per giorno UTC e non riparte da zero cambiando autorizzazione: una spesa di OGGI rientra nella quota di oggi
+    della nuova ripartenza, quindi il totale resta entro 3,00 USD. Ammessa SOLO se tutta di oggi, per ogni AI entro la
+    quota di oggi e non a meno di 30 minuti dalla mezzanotte UTC; altrimenti decide il proprietario."""
+    from decimal import Decimal, InvalidOperation
+    try:
+        tot, oggi_usd = Decimal(str(spesa.get('total'))), Decimal(str(spesa.get('day')))
+        per = {p: Decimal(str((v or {}).get('day'))) for p, v in (spesa.get('by_provider') or {}).items()}
+    except (InvalidOperation, TypeError, AttributeError):
+        return ['spesa AI non leggibile']
+    if tot == 0:
+        return []
+    ora = _ora_ms(host)
+    quote = quote_giornaliere(ora, ora + COLLAUDO['ore'] * 3600 * 1000)[str(ora // GIORNO_MS * GIORNO_MS)]
+    if (tot != oggi_usd or not per or sum(per.values()) != oggi_usd or not set(per) <= set(quote)
+            or any(v > Decimal(quote[p]) for p, v in per.items()) or GIORNO_MS - ora % GIORNO_MS < 30 * 60_000):
+        return [f'spesa AI gia\' presente ({tot} USD) non contenibile nella quota di oggi: il tetto complessivo va '
+                'ricalcolato dal proprietario']
+    reg.log('collaudo', 'spesa gia\' fatta oggi: contata dal Credit Guardian nella quota di oggi (totale <= 3,00 USD)',
+            spesa_usd=str(tot), per_ai={p: str(v) for p, v in per.items()}, quota_oggi=quote)
+    return []
+
+
 def riparti_dopo_sonda(host, reg):
     """01/12: correzione installata ma sonda fallita (giro caduto nei primi 20 s di un intervallo del runner). Rifa' il
     CONTROLLO PRE-AVVIO (mai aggirato) e SOLO se superato riparte con 48 ore effettive, stesse quote e stesso tetto
@@ -2431,8 +2480,7 @@ def riparti_dopo_sonda(host, reg):
         pb.append('posizioni EVX aperte')
     if not (st.get('uscite') or {}).get('exit_service_healthy'):
         pb.append('uscite non sane')
-    if str(((st.get('ai') or {}).get('spend_usd') or {}).get('total')) not in ('0', '0.0', '0.00'):
-        pb.append('spesa AI gia\' presente: il tetto complessivo va ricalcolato dal proprietario')
+    pb += _spesa_ammessa_oggi(host, reg, ((st.get('ai') or {}).get('spend_usd') or {}))
     if pm.get('paused') is not True or pm.get('ai_budget_authorized') is not False:
         pb.append('EVX non in pausa senza autorizzazione di spesa')
     if pb:
