@@ -1,3 +1,11 @@
+## 01/12/2026 notte — Statistiche corrette, inventario approvato, pulizia a fine collaudo
+- **Doppio conteggio corretto** (segnalato da ChatGPT). Un'OPEN fermata da un filtro o da Claude produce anche una
+  `brain_decision` NO_TRADE `deepseek:analysis`. Ora la correlazione avviene per simbolo e giro: le astensioni native
+  escludono le proposte rifiutate, e un controllo verifica che la somma torni.
+- Confidenze salvate come stringhe convertite in numeri. Comando esplicito in `COMANDO-STATISTICHE.txt`.
+- **Inventario approvato.** Pulizia a fine collaudo, salvo emergenze di spazio. Le 3 esportazioni di root restano
+  attive. Nulla cancellato.
+
 ## 01/12/2026 sera — Collaudo PAPER confermato fino alla scadenza; statistiche e inventario dei residui pronti
 - Decisione del proprietario: collaudo attivo fino al 03/12 15:19:20 UTC, senza modifiche operative.
 - **Dopo il collaudo:**
