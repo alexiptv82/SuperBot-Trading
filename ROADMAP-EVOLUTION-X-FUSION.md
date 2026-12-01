@@ -33,6 +33,11 @@ Questa roadmap sostituisce le precedenti per la parte operativa. `claude/stato-r
 1. **C0.** 24 ore in pausa dopo la procedura: nessun CRITICO, dead-man, backup, regressione con più RAM. **Avviato** il 29/11 alle 14:14 UTC; primi 35 minuti senza anomalie nuove.
 2. **C1.** Telefono e app: riavvio, voce del menu, chiave di chiusura. **Fatto** il 30/11: connettore funzionante, procedura C eseguita, copia esterna verificata.
 3. **C2.** PAPER con il motore intelligente. **Serve l'autorizzazione del budget AI.**
+   - **01/12: collaudo avviato alle 00:00 UTC ma CIECO.** 0 mercati analizzati: la tabella contratti di 698 KB supera
+     i 128 KiB del client. Correzione della pipeline **preparata** (commit `27b906ff`, stage `27c1c904…`; anche
+     watchdog, budget di rete, 429 e sorveglianza dell'analisi). Comando unico `transizione.py pipeline`: il collaudo
+     riparte con **48 ore effettive** dalla verifica, con lo stesso tetto di 3,00 USD. **Da autorizzare**
+     ([diario](diario/2026-12-01_0654_pipeline-runner-collaudo-cieco.md)).
    - **Audit finale del 30/11 alle 15:15 UTC: GO condizionato** alla verifica delle chiavi AI a costo zero, inclusa nel comando di avvio. P0 nessuno; 7 P2 da misurare nel collaudo, senza correggerli prima. Dettaglio nel [diario](diario/2026-11-30_1615_audit-finale-pre-collaudo-48h.md).
    - Dopo il collaudo, da valutare: guida degli stop contro filtro costi, anti-reingresso operativo, «timeout» nei documenti, Kronos-mini.
    - **Controllo finale del 30/11 alle 14:40 UTC: pronto.** Nessun impedimento tecnico. Tetto di 3 USD verificato sul codice installato e sui listini di oggi. Unico punto aperto: il proprietario conferma che le chiavi AI del Brain precedente sono attive e con credito ([diario](diario/2026-11-30_1545_procedura-c-copia-esterna-prontezza-collaudo-48h.md)).
@@ -99,3 +104,5 @@ Obiettivo del proprietario: chiedere modifiche in linguaggio naturale. ChatGPT e
 | Dati del collaudo (P2 dell'audit) | — | **E6:** coerenza fra guida degli stop e filtro costi; anti-reingresso da osservazione a regola; «timeout» nei documenti; Kronos-mini |
 | Aspetto grafico SuperBot EVX | app `7e886647` **pubblicata** (30/11 18:30 UTC); dashboard EVX `a292d79` (solo CSS) pronta | **E7:** installare la dashboard con il primo rilascio EVX dopo il collaudo |
 | Avvisi Telegram dell'Observer | falsi allarmi «salute uscite non verificata» per gara di campionamento (diagnosi del 30/11, riprodotta in laboratorio) | **E8:** il blocco tenuto dalle uscite non conta come «writer occupato»; rilettura dopo qualche centinaio di ms prima del «non pronto»; regressione con l'esperimento A |
+| Riduzioni parziali nelle uscite | il servizio delle uscite ammette la tabella contratti fino a 128 KiB: una riduzione parziale decisa dall'AI fallisce (`partial_rules_unavailable`) e la posizione resta intera e protetta (diagnosi del 01/12) | **E9:** limite di 2 MiB solo per i contratti nel canale delle uscite; tocca le uscite, quindi serve un'autorizzazione esplicita |
+| Signal Lab e limiti di Bitget | l'intel non ritenta i 429 e può perdere 1–2 mercati in uno slot (laboratorio del 01/12) | **E10:** un nuovo tentativo nel canale dell'intel, come nel runner |

@@ -1,3 +1,26 @@
+## 01/12/2026 06:54 Europe/Rome (05:54 UTC) — Collaudo PAPER cieco: causa trovata, correzione della pipeline preparata (non installata)
+- Voce: [diario/2026-12-01_0654_pipeline-runner-collaudo-cieco.md](diario/2026-12-01_0654_pipeline-runner-collaudo-cieco.md).
+- **Stato del collaudo:** avviato alle 00:00 UTC, ma il runner non analizzava nessun mercato: 0 decisioni, 0 AI, spesa 0.
+  Capitale (2.000 USDT), contabilità e uscite intatti.
+- **Causa:** la tabella contratti Bitget (698.336 byte) supera il limite di 128 KiB del client pubblico. Senza regole,
+  tutti i 27 mercati vengono scartati prima di dati e AI.
+- **Altri tre blocchi trovati e corretti in laboratorio:**
+  - watchdog di 300 s solo a fine giro;
+  - budget di rete consumato dall'attesa AI;
+  - 429 di Bitget senza nuovo tentativo.
+  - Nuova sorveglianza: avviso Telegram dopo 1 ora senza analisi; `stato` CRITICO.
+- **Rilascio:**
+  - commit `27b906ff`, stage `27c1c904ae7c66d7`, solo file del runner (uscite non toccate);
+  - test nuovi 53, `transizione.py` 154/154, mutazioni 20/20 e 20/20;
+  - sonda con dati reali `ok` (27/27).
+- **Procedura `transizione.py pipeline`:**
+  - ferma il collaudo cieco, installa, riavvia solo il runner;
+  - prova la catena senza spesa;
+  - riparte con 48 ore effettive e quote giornaliere proporzionali (≤ 3,00 USD).
+  - **In attesa dell'autorizzazione del proprietario.**
+- **Punto aperto:** le uscite hanno lo stesso limite di 128 KiB, quindi le riduzioni parziali AI fallirebbero (E9, da
+  autorizzare).
+
 ## 30/11/2026 20:25 Europe/Rome (19:25 UTC) — Avvisi «salute uscite»: falsi allarmi dell'Observer; GO per il collaudo
 - Voce: [diario/2026-11-30_2025_diagnostica-allarmi-salute-uscite.md](diario/2026-11-30_2025_diagnostica-allarmi-salute-uscite.md).
 - Causa: l'Observer legge durante il tick delle uscite e trova «blocco occupato» o «heartbeat in sostituzione». Bastano
