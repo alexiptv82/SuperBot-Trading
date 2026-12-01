@@ -1,3 +1,13 @@
+## 01/12/2026 14:07 Europe/Rome (13:07 UTC) — Ripartenza arrestata alle 12:55 per lo StatusText letto a metà giro; correzione pronta
+- Voce: [diario/2026-12-01_1407_ripartenza-arrestata-battito.md](diario/2026-12-01_1407_ripartenza-arrestata-battito.md).
+- **Controllo pre-avvio superato in produzione** (12:52:45): 27/27 mercati, Fusion in 27 richieste, uscite OK.
+- **Primo giro DeepSeek partito** (spesa 0,027161 USD), poi fermato dalla procedura: lo StatusText del runner era
+  ancora quello vecchio. Lo stop è stato pulito.
+- **Stato:** EVX in pausa senza budget, equity 2.000, 0 posizioni, timer fermi.
+- **Correzione** `transizione.py` `aeb56d5b`: battito di fine tick al posto dello StatusText; spesa di oggi ammessa
+  entro la quota di oggi. Test 184/184, mutazioni 18/18.
+- In attesa dell'autorizzazione.
+
 ## 01/12/2026 13:12 Europe/Rome (12:12 UTC) — Installato lo stage c7d28192; sonda fallita per orario (causa dimostrata); EVX in pausa
 - Voce: [diario/2026-12-01_1312_installazione-sonda-fallita-causa.md](diario/2026-12-01_1312_installazione-sonda-fallita-causa.md).
 - **Installazione riuscita:** stage `85620ed4` attivo, uscite sane, nessun rollback. EVX è in pausa senza budget,
