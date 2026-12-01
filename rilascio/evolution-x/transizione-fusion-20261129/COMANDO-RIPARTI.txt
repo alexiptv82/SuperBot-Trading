@@ -1,0 +1,13 @@
+# RIPARTENZA DEL COLLAUDO PAPER (01/12/2026) DOPO LA SONDA FALLITA DELLE 12:00 UTC: SOLO DOPO L'AUTORIZZAZIONE DEL PROPRIETARIO.
+# Nessuna reinstallazione: lo stage EVX c7d28192 / 85620ed4036602f6 resta com'e'; le uscite NON vengono riavviate.
+# 1) verifica che transizione.py installato sia quello di oggi (sha256 6ac39b10...) e che il nuovo sia e4e1e6dd...;
+#    backup datato del vecchio; copia temporanea nella stessa cartella, ricontrollata; sostituzione atomica (mv); ricontrollo.
+# 2) ferma e disabilita il timer di fine del vecchio collaudo (armato per il 03/12 00:00:30) e quello di inizio.
+# 3) collaudo-riparti: controlli (stage della correzione, collaudo terminato, PAPER, 0 posizioni, uscite sane, spesa 0,
+#    pausa senza autorizzazione, protezioni) -> attesa della finestra utile del runner (al massimo ~3 minuti) ->
+#    CONTROLLO PRE-AVVIO completo (runner + uscite) -> solo se superato: 48 ore effettive da quel momento, quote
+#    giornaliere proporzionali (<= 3,00 USD in totale), scadenze a ogni mezzanotte, runner riavviato in pausa per caricare
+#    i tetti, pausa tolta, nuovi timer (quote, verifiche dal vivo a +35/65/95/125 min, fine a +48 h).
+# Se il controllo pre-avvio fallisce: EVX resta in pausa senza budget. Ctrl-C ferma solo la lettura del registro.
+sudo sh -c 'set -eu; D=/root/superbot-transizione-pacchetto; S=/home/superbot-agent/brain-unico-lab/rilascio/evolution-x/transizione-fusion-20261129/transizione.py; echo "6ac39b108289201f1236c7e1c1c59910c109ed2206e77e96122cb2d1f5e9bd39  $D/transizione.py" | sha256sum -c -; echo "e4e1e6dd5890ec33876aef50f48bc9e30e39cb135d7d68c5f7a95bdddf54214f  $S" | sha256sum -c -; B=$D/transizione.py.prima-riparti-$(date -u +%Y%m%dT%H%M%SZ); cp -p $D/transizione.py $B; cp $S $D/.transizione.py.nuovo; chown root:root $D/.transizione.py.nuovo; chmod --reference=$D/transizione.py $D/.transizione.py.nuovo; echo "e4e1e6dd5890ec33876aef50f48bc9e30e39cb135d7d68c5f7a95bdddf54214f  $D/.transizione.py.nuovo" | sha256sum -c -; mv -f $D/.transizione.py.nuovo $D/transizione.py; echo "e4e1e6dd5890ec33876aef50f48bc9e30e39cb135d7d68c5f7a95bdddf54214f  $D/transizione.py" | sha256sum -c -; echo "backup: $B"; systemctl disable --now superbot-evx-collaudo-fine.timer superbot-evx-collaudo-inizio.timer; echo "timer di fine del vecchio collaudo: $(systemctl is-active superbot-evx-collaudo-fine.timer || true)"' && sudo systemd-run --unit=superbot-transizione-riparti --collect /usr/bin/python3 -I /root/superbot-transizione-pacchetto/transizione.py collaudo-riparti && sudo journalctl -f -o cat -u superbot-transizione-riparti
+# Sospensione d'emergenza, se servisse: sudo /usr/bin/python3 -I /root/superbot-transizione-pacchetto/transizione.py collaudo-ferma

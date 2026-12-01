@@ -1,0 +1,160 @@
+--- test_transizione.py@c7d28192
++++ test_transizione.py@correzione-sonda
+@@ -1677,7 +1677,7 @@
+     assert len(list(host.p('/root/superbot-transizione').glob('ai-budget-collaudo-ritirata-*.json'))) == 1
+     assert [c[2] for c in host.calls if c[:2] == ['systemctl', 'restart']] == [T.RUNNER]
+     assert not any(c[0] == 'http_unix' or 'close' in ' '.join(c) for c in host.calls)            # nessuna chiusura
+-    assert ['systemctl', 'disable', 'superbot-evx-collaudo-inizio.timer'] in host.calls
++    assert ['systemctl', 'disable', '--now', 'superbot-evx-collaudo-inizio.timer'] in host.calls    # fermato davvero
+     col = reg(host).stato()['collaudo']
+     assert col['terminato_utc'] and col['uscite_sane'] and col['runner_fermo']
+     assert T.main(['collaudo-termina'], host=host) == 1                              # una volta sola
+@@ -2143,6 +2143,148 @@
+     assert 'NON verificata' in json.loads(host.p(T.ESITO_PUBBLICO).read_text())['errore']
+ 
+ 
++CICLO = 30 * 60_000
++
++
++def _orologio_che_avanza(host):
++    """host.sleep fa avanzare anche l'orologio di parete (come sulla VPS); registra l'ora di avvio della sonda."""
++    vecchio_sleep, vecchio = host.sleep, host._dispatch
++    host.ore_sonda = []
++
++    def sleep(sec):
++        host.ora += int(sec * 1000)
++        vecchio_sleep(sec)
++
++    def d(cmd):
++        if cmd[0] == 'systemd-run':
++            host.ore_sonda.append(host.ora)
++        return vecchio(cmd)
++    host.sleep, host._dispatch = sleep, d
++
++
++@pytest.mark.parametrize('nel_ciclo_s,attesa_s', [(0, 45), (1, 44), (44, 1), (45, 0), (600, 0), (1680, 0),
++                                                  (1681, 164), (1799, 46)])
++def test_sonda_parte_solo_nella_finestra_utile_del_runner(pipeline_pronto, nel_ciclo_s, attesa_s):
++    """01/12 12:00:00: la sonda e' partita nei primi 20 s dell'intervallo e il runner non ha analizzato nulla."""
++    host, att = pipeline_pronto
++    assert T.main(['pipeline'], host=host) == 0
++    _orologio_che_avanza(host)
++    host.ora = (host.ora // CICLO + 1) * CICLO + nel_ciclo_s * 1000
++    prima = host.ora
++    assert T.main(['prova-pipeline'], host=host) == 0
++    partenza = host.ore_sonda[-1]
++    assert partenza - prima == attesa_s * 1000
++    assert T.FINESTRA_SONDA_MS[0] <= partenza % CICLO <= CICLO - T.FINESTRA_SONDA_MS[1]
++    assert partenza % CICLO >= 20_000 + 25_000                     # >= cycle_delay_ms del runner + margine
++
++
++def test_sonda_fallita_messaggio_chiaro_e_riepilogo_completo(pipeline_pronto):
++    host, att = pipeline_pronto
++    host.prova = dict(PROVA_OK, ok=False, analysed=0, public_requests=0, tick_s=0.0, deepseek_requests_prepared=0,
++                      fusion_in_requests={}, runner_state='running', exit_first='healthy',
++                      exit_partial=dict(PROVA_OK['exit_partial'], quantity='0.0034', reduced='0.0011'))
++    assert T.main(['pipeline'], host=host) == 1
++    err = json.loads(host.p(T.ESITO_PUBBLICO).read_text())['errore']
++    assert 'giro del runner non avviato' in err and '"exit_partial_ok": true' in err and err.endswith('stato.prova_pipeline')
++    s = reg(host).stato()
++    assert s['prova_pipeline']['exit_partial']['reduced'] == '0.0011'                 # mai troncato
++    assert s['prova_pipeline']['runner_state'] == 'running'
++    for n in ('fine', 'quota', 'verifica', 'inizio'):                                  # timer fermati davvero
++        assert ['systemctl', 'disable', '--now', f'superbot-evx-collaudo-{n}.timer'] in host.calls
++
++
++def _sonda_fallita(host):
++    host.prova = dict(PROVA_OK, ok=False, analysed=0, public_requests=0, tick_s=0.0, runner_state='running')
++    assert T.main(['pipeline'], host=host) == 1
++    host.prova = dict(PROVA_OK)
++    host.calls.clear()
++
++
++def test_collaudo_riparti_rifa_il_controllo_e_riparte_con_48_ore_effettive_senza_reinstallare(pipeline_pronto):
++    host, att = pipeline_pronto
++    _sonda_fallita(host)
++    _orologio_che_avanza(host)
++    host.ora = (host.ora // CICLO + 1) * CICLO + 3_000                                 # come alle 12:00:03
++    assert T.main(['collaudo-riparti'], host=host) == 0
++    s = reg(host).stato()
++    col = s['collaudo']
++    inizio = host.ore_sonda[-1]                                                         # dopo l'attesa della finestra
++    assert inizio % CICLO == T.FINESTRA_SONDA_MS[0] and s['prova_pipeline']['ok'] is True
++    assert col['inizio_ms'] == inizio and col['fine_ms'] == inizio + 48 * 3600 * 1000
++    tot = sum(float(v) for d in col['quote_per_giorno_utc'].values() for v in d.values())
++    assert 2.99 <= tot <= 3.00
++    auth = json.loads(host.p(T.AUTH_EVX).read_text())
++    oggi = inizio // T.GIORNO_MS * T.GIORNO_MS
++    assert auth['daily_cap_usd'] == col['quote_per_giorno_utc'][str(oggi)] and auth['expires_at_ms'] == oggi + T.GIORNO_MS
++    assert host.tetti_al_riavvio == {'deepseek': '1.00', 'claude': '0.50'}
++    assert not host.p(T.RUN_EVX + '/pause.flag').exists()
++    # nessuna installazione, uscite mai riavviate: solo il runner (in pausa, per caricare i tetti)
++    assert not any(c[3:4] in (['install'], ['rollback']) for c in host.calls)
++    assert [c[2] for c in host.calls if c[:2] == ['systemctl', 'restart']] == [T.RUNNER]
++    assert os.readlink(host.p('/opt/superbot-evx-current')).endswith(att['stage_nuovo'])
++    tf = host.p('/etc/systemd/system/superbot-evx-collaudo-fine.timer').read_text()
++    assert time.strftime('OnCalendar=%Y-%m-%d %H:%M:%S UTC', time.gmtime((col['fine_ms'] + 30_000) / 1000)) in tf
++    for n in ('quota', 'verifica', 'fine'):
++        assert ['systemctl', 'enable', '--now', f'superbot-evx-collaudo-{n}.timer'] in host.calls
++    esito = json.loads(host.p(T.ESITO_PUBBLICO).read_text())
++    assert esito['esito'] == 'OK' and esito['comando'] == 'collaudo-riparti'
++    assert T.main(['collaudo-riparti'], host=host) == 1                                # collaudo in corso: rifiutato
++
++
++@pytest.mark.parametrize('guasto', ['sonda', 'posizione', 'spesa', 'uscite', 'autorizzazione', 'guardia'])
++def test_collaudo_riparti_rifiutato_o_fermo_senza_toccare_nulla(pipeline_pronto, guasto):
++    host, att = pipeline_pronto
++    _sonda_fallita(host)
++    if guasto == 'sonda':
++        host.prova = dict(PROVA_OK, ok=False, analysed=3)
++    elif guasto == 'posizione':
++        host.posizioni = [{'id': 'p1'}]
++    elif guasto == 'spesa':
++        host.spesa = '0.0042'
++    elif guasto == 'uscite':
++        vecchio = host._dispatch
++
++        def d(cmd):
++            r = vecchio(cmd)
++            if cmd[0] == '/usr/local/sbin/superbot-evx-ops':
++                st = json.loads(r.stdout)
++                st['uscite'] = {'exit_service_healthy': False}
++                return host._cp(json.dumps(st))
++            return r
++        host._dispatch = d
++    elif guasto == 'autorizzazione':
++        host.p(T.AUTH_EVX).write_text('{}')
++    else:
++        host.units[T.UNITA_GUARDIA]['ActiveState'] = 'failed'
++    assert T.main(['collaudo-riparti'], host=host) == 1
++    assert not any(c[:2] == ['systemctl', 'restart'] or c[3:4] == ['install'] for c in host.calls)
++    assert host.p(T.RUN_EVX + '/pause.flag').exists()                                  # resta in pausa
++    if guasto != 'autorizzazione':
++        assert not host.p(T.AUTH_EVX).exists()                                          # nessun budget
++    if guasto != 'sonda':
++        assert not any(c[0] == 'systemd-run' for c in host.calls)                      # rifiutato prima della sonda
++
++
++def test_collaudo_riparti_rifiutato_dopo_un_rollback_allo_stage_cieco(pipeline_pronto):
++    """Installazione fallita -> rollback a 19e4, collaudo terminato e in pausa: MAI ripartire sullo stage cieco."""
++    host, att = pipeline_pronto
++    host.campioni_guasti = True
++    assert T.main(['pipeline'], host=host) == 1
++    assert os.readlink(host.p('/opt/superbot-evx-current')).endswith(att['stage_base'])
++    host.campioni_guasti = False
++    host.calls.clear()
++    assert T.main(['collaudo-riparti'], host=host) == 1
++    assert 'serve la correzione della pipeline installata' in json.loads(host.p(T.ESITO_PUBBLICO).read_text())['errore']
++    assert not any(c[:2] == ['systemctl', 'restart'] or c[0] == 'systemd-run' for c in host.calls)
++    assert host.p(T.RUN_EVX + '/pause.flag').exists() and not host.p(T.AUTH_EVX).exists()
++
++
++def test_collaudo_riparti_rifiutato_prima_della_correzione(pipeline_pronto):
++    host, att = pipeline_pronto
++    assert T.main(['collaudo-riparti'], host=host) == 1                                # stage 19e4, collaudo in corso
++    assert not any(c[:2] == ['systemctl', 'restart'] or c[0] == 'systemd-run' for c in host.calls)
++
++
+ def test_installazione_fallita_torna_al_pacing_riavviando_uscite_e_runner(pipeline_pronto):
+     host, att = pipeline_pronto
+     host.campioni_guasti = True

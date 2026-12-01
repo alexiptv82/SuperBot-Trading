@@ -1,0 +1,140 @@
+--- transizione.py@c7d28192
++++ transizione.py@correzione-sonda
+@@ -22,6 +22,8 @@
+                       uscite senza spesa, riparte con 48 ore effettive (stesso tetto)
+   collaudo-quota      (timer) tetto AI del giorno UTC appena iniziato, proporzionale alle ore del collaudo
+   collaudo-verifica   (timer) il runner deve analizzare davvero i mercati, altrimenti il collaudo si ferma
++  collaudo-riparti    01/12: correzione installata ma sonda fallita: rifa' il controllo pre-avvio e, solo se superato,
++                      riparte con 48 ore effettive (stesse quote e stesso tetto); nessuna installazione
+   prova-pipeline      CONTROLLO PRE-AVVIO permanente (sola lettura, nessuna spesa): giro vero del runner su una run
+                       di laboratorio con dati reali, poi le uscite (regole dei contratti, presa parziale una sola
+                       volta anche dopo un riavvio); --proposta ID prova prima una versione di Live Evolution
+@@ -2043,8 +2045,8 @@
+     finale = host.p('/root/superbot-transizione') / f'collaudo-finale-{adesso()}.json'
+     finale.write_text(json.dumps(st, ensure_ascii=False, default=str))
+     os.chmod(finale, 0o600)
+-    for n in UNITA_COLLAUDO.values():
+-        host.run(['systemctl', 'disable', f'{n}.timer'], check=False)
++    for n in UNITA_COLLAUDO.values():          # --now: fermati anche se armati (disable da solo li lascia attivi)
++        host.run(['systemctl', 'disable', '--now', f'{n}.timer'], check=False)
+     cp = st.get('capitale_posizioni') or {}
+     col.update(terminato_utc=adesso(), motivo=motivo, runner_fermo=fermo,
+                uscite_sane=bool((st.get('uscite') or {}).get('exit_service_healthy')),
+@@ -2096,6 +2098,23 @@
+ }
+ PROVA_UNITA = 'superbot-evx-prova-pipeline'
+ PROVA_MAX_S = 900
++# 01/12 12:00:00 UTC (guasto osservato all'installazione): la sonda fa UN giro del runner, e il runner avvia l'analisi
++# solo da cycle_delay_ms (20 s) dopo l'inizio di ogni intervallo di 30 minuti (cycle_minutes della run, allineato
++# all'epoca). Partita alle 12:00:00, la sonda ha fatto il giro nei primi 20 s: nessuna analisi (0 mercati, 0 richieste,
++# 0,0 s). La sonda parte quindi almeno 45 s dopo l'inizio dell'intervallo e mai negli ultimi 120 s.
++CICLO_RUNNER_MS = 30 * 60_000
++FINESTRA_SONDA_MS = (45_000, 120_000)
++
++
++def _attendi_finestra_sonda(host, reg):
++    """Attesa (al massimo ~3 minuti) finche' il giro della sonda cade dove il runner analizza davvero."""
++    nel = _ora_ms(host) % CICLO_RUNNER_MS
++    if FINESTRA_SONDA_MS[0] <= nel <= CICLO_RUNNER_MS - FINESTRA_SONDA_MS[1]:
++        return 0
++    attesa = FINESTRA_SONDA_MS[0] - nel if nel < FINESTRA_SONDA_MS[0] else CICLO_RUNNER_MS - nel + FINESTRA_SONDA_MS[0]
++    reg.log('pipeline', 'attesa della finestra utile del runner prima della sonda', secondi=round(attesa / 1000, 1))
++    host.sleep(attesa / 1000)
++    return attesa
+ VERIFICA_DOPO_MIN = (35, 65, 95, 125)      # controlli dal vivo dopo la ripartenza; all'ultimo: o analizza o si ferma
+ 
+ 
+@@ -2118,6 +2137,7 @@
+         if not host.p(f).is_file():
+             raise Errore(f'proposta di Live Evolution inesistente: {proposta}')
+         extra = ['--strategy-proposal', f]
++    _attendi_finestra_sonda(host, reg)
+     cmd = ['systemd-run', '--quiet', '--wait', '--pipe', '--collect', f'--unit={PROVA_UNITA}-{adesso().lower()}',
+            '-p', 'User=superbot-evx-brain', '-p', 'Group=superbot-evx-brain', '-p', 'UMask=0077',
+            '-p', 'NoNewPrivileges=yes', '-p', 'PrivateTmp=yes', '-p', 'PrivateDevices=yes',
+@@ -2141,13 +2161,21 @@
+                                          'ghost_proposals', 'public_requests', 'network_s', 'tick_s',
+                                          'max_watchdog_gap_s', 'ai_calls_intercepted', 'strategy',
+                                          'strategy_active', 'exit_rules', 'exit_contracts_s', 'exit_partial',
+-                                         'error', 'detail')}
++                                         'runner_state', 'exit_first', 'elapsed_s', 'error', 'detail')}
+     sintesi['stage'] = stage.name
+     sintesi['proposta'] = proposta
+     reg.salva(prova_pipeline=dict(sintesi, utc=adesso()))
+     reg.log('pipeline', 'prova della catena senza spesa', **sintesi)
+     if not esito.get('ok'):
+-        raise Errore(f'pipeline NON verificata dalla sonda: {json.dumps(sintesi, default=str)[:600]}')
++        # messaggio breve e mai troncato a meta' di un valore; il riepilogo completo resta in stato.prova_pipeline
++        chiave = {k: sintesi.get(k) for k in ('analysed', 'missing_rules', 'public_requests', 'tick_s', 'runner_state',
++                                              'exit_first', 'exit_rules', 'error', 'detail')}
++        chiave['exit_partial_ok'] = (sintesi.get('exit_partial') or {}).get('ok')
++        motivo = ('giro del runner non avviato (fuori dalla finestra del ciclo)'
++                  if not esito.get('analysed') and not esito.get('public_requests')
++                  and esito.get('runner_state') == 'running' else 'soglie non raggiunte')
++        raise Errore(f'pipeline NON verificata dalla sonda ({motivo}): {json.dumps(chiave, default=str)}; '
++                     'riepilogo completo in stato.prova_pipeline')
+     return esito
+ 
+ 
+@@ -2380,6 +2408,39 @@
+     return riparti_collaudo(host, reg, prova)
+ 
+ 
++def riparti_dopo_sonda(host, reg):
++    """01/12: correzione installata ma sonda fallita (giro caduto nei primi 20 s di un intervallo del runner). Rifa' il
++    CONTROLLO PRE-AVVIO (mai aggirato) e SOLO se superato riparte con 48 ore effettive, stesse quote e stesso tetto
++    complessivo. Nessuna installazione e nessun riavvio delle uscite: solo il runner, in pausa, come in ogni ripartenza."""
++    attesi = ATTESI_PIPELINE
++    s = reg.stato()
++    corrente = Path(os.readlink(host.p('/opt/superbot-evx-current'))).name
++    if s.get('evx_stage') != attesi['stage_nuovo'] or not s.get(attesi['registro']) or corrente != attesi['stage_nuovo']:
++        raise Errore(f'serve la correzione della pipeline installata ({attesi["stage_nuovo"]}); stage corrente {corrente}')
++    col = s.get('collaudo') or {}
++    if not col.get('terminato_utc'):
++        raise Errore('collaudo in corso: nessuna ripartenza')
++    if not s.get('protezioni') or show(host, UNITA_GUARDIA, 'ActiveState').get('ActiveState') != 'active':
++        raise Errore('protezioni del laboratorio non attive')
++    st = evx_stato(host)
++    pm = st.get('pausa_mandato') or {}
++    pb = []
++    if st.get('mode') != 'PAPER' or st.get('execution_authorized') is not False:
++        pb.append('non PAPER')
++    if (st.get('capitale_posizioni') or {}).get('open_positions') != []:
++        pb.append('posizioni EVX aperte')
++    if not (st.get('uscite') or {}).get('exit_service_healthy'):
++        pb.append('uscite non sane')
++    if str(((st.get('ai') or {}).get('spend_usd') or {}).get('total')) not in ('0', '0.0', '0.00'):
++        pb.append('spesa AI gia\' presente: il tetto complessivo va ricalcolato dal proprietario')
++    if pm.get('paused') is not True or pm.get('ai_budget_authorized') is not False:
++        pb.append('EVX non in pausa senza autorizzazione di spesa')
++    if pb:
++        raise Errore(f'ripartenza rifiutata, nulla toccato: {pb}')
++    prova = prova_pipeline(host, reg)               # controllo pre-avvio: se fallisce, tutto resta in pausa
++    return riparti_collaudo(host, reg, prova)
++
++
+ # ---------------------------------------------------------------- copia esterna in streaming (nessuna copia sul disco)
+ NOMI_ESPORTA = ('storico.tar.gz', 'MANIFEST.json', 'SHA256SUMS', 'VERIFICATO.json', 'RIPRISTINO.txt')
+ 
+@@ -2493,6 +2554,7 @@
+     sub.add_parser('pipeline')
+     sub.add_parser('collaudo-quota')
+     sub.add_parser('collaudo-verifica')
++    sub.add_parser('collaudo-riparti')
+     pp = sub.add_parser('prova-pipeline')
+     pp.add_argument('--proposta')
+     sub.add_parser('esporta-storico')
+@@ -2606,6 +2668,13 @@
+                   f"(48 ore effettive), quote giornaliere {col['quote_per_giorno_utc']}, tetto complessivo "
+                   f"{col['tetto_totale_usd']} USD. Verifica dal vivo automatica nei prossimi minuti.")
+             print('FATTO. Claude Code legge l\'esito da ' + ESITO_PUBBLICO)
++            return 0
++        if a.cmd == 'collaudo-riparti':   # dopo una sonda fallita: controllo pre-avvio rifatto, poi 48 ore effettive
++            col = riparti_dopo_sonda(host, reg)
++            print(f"CONTROLLO PRE-AVVIO SUPERATO; COLLAUDO PAPER RIPARTITO: {col['inizio']} -> {col['fine']} "
++                  f"(48 ore effettive), quote giornaliere {col['quote_per_giorno_utc']}, tetto complessivo "
++                  f"{col['tetto_totale_usd']} USD. Verifica dal vivo automatica nei prossimi minuti.")
++            print('FATTO. Claude Code legge l\'esito da ' + ESITO_PUBBLICO)
+             return 0
+         if a.cmd == 'prova-pipeline':     # controllo pre-avvio permanente: sola lettura, nessuna spesa
+             es = prova_pipeline(host, reg, proposta=a.proposta)

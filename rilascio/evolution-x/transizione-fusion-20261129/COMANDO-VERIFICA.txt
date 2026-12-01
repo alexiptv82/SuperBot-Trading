@@ -1,0 +1,5 @@
+# VERIFICA DEL PRIMO CICLO (SOLA LETTURA), da lanciare quando Claude Code lo chiede (dopo il primo giro del runner).
+# Scrive in /tmp un riepilogo leggibile da Claude Code: rapporto di superbot-evx-ops (spesa AI, autorizzazione,
+# capitale, analisi dei mercati, uscite) + decisioni AI effettive dal journal (lette come superbot-evx-brain, SQLite in
+# sola lettura). Nessuna modifica alla run, nessuna chiave, nessuna rete.
+sudo sh -c 'set -eu; P=/home/superbot-agent/brain-unico-lab/rilascio/evolution-x/transizione-fusion-20261129; echo "4479464529e94b7492a4cd8a5617be8a483f1d73fa077c41120367812ddc3662  $P/verifica_ciclo.py" | sha256sum -c - >/dev/null; cd /; O=/tmp/evx-verifica-$(date -u +%H%M%S).json; { /usr/local/sbin/superbot-evx-ops stato || true; echo "=====JOURNAL====="; runuser -u superbot-evx-brain -- /opt/superbot-evx-venv/bin/python -I - 3 < $P/verifica_ciclo.py; } > $O; chmod 644 $O; echo "scritto $O"'
