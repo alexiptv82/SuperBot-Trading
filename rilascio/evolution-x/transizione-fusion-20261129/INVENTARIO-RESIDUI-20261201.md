@@ -9,8 +9,10 @@ Il disco è all'85 % (32 GB usati su 38, 5,8 GB liberi); gli inode al 24 %. I da
   - systemd e dbus dell'utente;
   - la guardia del laboratorio.
 - **Nessun test, banco o servizio di laboratorio in esecuzione.**
-- **Root:** 3 processi `transizione.py esporta-storico` del 30/11 ancora vivi e 3 cartelle `/tmp/evx-esporta-*` di root.
-  Il loro uso non è verificabile dall'utente superbot-agent: **non toccarli** senza controllo del proprietario.
+- **Root (verificato):** 3 esportazioni dello storico avviate il 30/11 (alle 11:41, 11:41 e 12:01 italiane) sono
+  ancora vive. Ognuna è ferma su `age -d` con la chiave di prova nella propria cartella `/tmp/evx-esporta-*`, quasi
+  certamente in attesa di un input che non arriverà più. **Le 3 cartelle sono in uso: non cancellarle.** Prima
+  vanno chiusi i processi, e la decisione spetta al proprietario.
 
 ## A. Eliminabili con sicurezza (utente superbot-agent, nessun processo li usa)
 | Percorso | Dimensione | Voci | Origine |
