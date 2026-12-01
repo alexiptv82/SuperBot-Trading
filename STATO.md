@@ -1,3 +1,19 @@
+## 01/12/2026 13:12 Europe/Rome (12:12 UTC) — Installato lo stage c7d28192; sonda fallita per orario (causa dimostrata); EVX in pausa
+- Voce: [diario/2026-12-01_1312_installazione-sonda-fallita-causa.md](diario/2026-12-01_1312_installazione-sonda-fallita-causa.md).
+- **Installazione riuscita:** stage `85620ed4` attivo, uscite sane, nessun rollback. EVX è in pausa senza budget,
+  spesa 0, equity 2.000, 0 posizioni.
+- **Sonda:**
+  - uscite OK;
+  - runner: giro caduto nei primi 20 s dell'intervallo delle 12:00, in cui il runner per progetto non analizza.
+    Riprodotto in laboratorio: a +1 s fallisce, a +25 s supera.
+- **Correzione pronta (solo `transizione.py`):**
+  - sonda nella finestra utile del runner;
+  - messaggio non troncato;
+  - timer fermati davvero;
+  - `collaudo-riparti`, che rifà il controllo pre-avvio.
+  - 176/176, mutazioni 11/11.
+- **In attesa dell'autorizzazione** del proprietario.
+
 ## 01/12/2026 11:45 Europe/Rome (10:45 UTC) — E9 corretto in laboratorio, pacchetto unico pronto (NON installato)
 - Voce: [diario/2026-12-01_1145_e9-corretto-pacchetto-unico.md](diario/2026-12-01_1145_e9-corretto-pacchetto-unico.md).
 - **Correzione:** il lettore a 2 MiB della tabella contratti è nel canale delle uscite e il runner lo eredita. Delle
