@@ -1,3 +1,19 @@
+## 01/12/2026 11:45 Europe/Rome (10:45 UTC) — E9 corretto in laboratorio, pacchetto unico pronto (NON installato)
+- Voce: [diario/2026-12-01_1145_e9-corretto-pacchetto-unico.md](diario/2026-12-01_1145_e9-corretto-pacchetto-unico.md).
+- **Correzione:** il lettore a 2 MiB della tabella contratti è nel canale delle uscite e il runner lo eredita. Delle
+  uscite cambia solo `exit_public_feed.py`; strategia V2, capitale, rischio, budget e contabilità sono invariati.
+- **Pacchetto unico:**
+  - commit `c7d28192`, stage `85620ed4036602f6`;
+  - la procedura riavvia prima le uscite e attende che risultino sane, poi il runner;
+  - la sonda pre-avvio controlla anche le uscite.
+- **Prove:**
+  - 24 test nuovi sulle uscite, LONG e SHORT, con riavvio e uccisione del processo;
+  - tabella reale: 17 scenari sani, nessun avviso;
+  - sonda con dati reali `ok`;
+  - mutazioni 16/16, procedura 158/158;
+  - suite completa: 1.376 superati (fallimenti solo ambientali o di temporizzazione).
+- **In attesa dell'autorizzazione** del proprietario per l'installazione e la ripartenza delle 48 ore.
+
 ## 01/12/2026 09:49 Europe/Rome (08:49 UTC) — E9: nelle uscite fallisce anche la presa parziale strategica; da correggere prima delle 48 ore
 - Voce: [diario/2026-12-01_0949_e9-uscite-presa-parziale.md](diario/2026-12-01_0949_e9-uscite-presa-parziale.md).
 - Prova: servizio uscite vero, tabella contratti reale (698.312 byte), posizione PAPER simulata, controprova a 2 MiB.
