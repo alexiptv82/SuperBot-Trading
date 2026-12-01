@@ -1,3 +1,20 @@
+## 01/12/2026 09:49 Europe/Rome (08:49 UTC) — E9: nelle uscite fallisce anche la presa parziale strategica; da correggere prima delle 48 ore
+- Voce: [diario/2026-12-01_0949_e9-uscite-presa-parziale.md](diario/2026-12-01_0949_e9-uscite-presa-parziale.md).
+- Prova: servizio uscite vero, tabella contratti reale (698.312 byte), posizione PAPER simulata, controprova a 2 MiB.
+- **Operativi:**
+  - stop loss, break-even, trailing, take profit 3,5 R;
+  - chiusura d'emergenza dell'operatore;
+  - AI `CLOSE` e `MODIFY_STOP`.
+- **Falliscono:**
+  - AI `PARTIAL_CLOSE`;
+  - **presa parziale strategica 35 % a 2 R**.
+- **Conseguenze:**
+  - dopo 2 R le uscite sono degradate a ogni tick: aperture bloccate su tutti i mercati e avviso CRITICO (falso
+    allarme) fino alla chiusura della posizione;
+  - correzione delle voci precedenti di oggi, che parlavano di sole riduzioni AI.
+- **Raccomandazione:** correggere E9 prima di far partire le 48 ore (tocca le uscite: serve autorizzazione). Nulla
+  installato.
+
 ## 01/12/2026 08:39 Europe/Rome (07:39 UTC) — Verifiche finali della correzione della pipeline: GO all'installazione
 - Voce: [diario/2026-12-01_0839_verifiche-finali-pipeline-go.md](diario/2026-12-01_0839_verifiche-finali-pipeline-go.md).
 - **Rilascio finale:** commit `383ca942`, stage `2068568fe12c8b6c` (supera `27b906ff`).
@@ -31,8 +48,8 @@
   - prova la catena senza spesa;
   - riparte con 48 ore effettive e quote giornaliere proporzionali (≤ 3,00 USD).
   - **In attesa dell'autorizzazione del proprietario.**
-- **Punto aperto:** le uscite hanno lo stesso limite di 128 KiB, quindi le riduzioni parziali AI fallirebbero (E9, da
-  autorizzare).
+- **Punto aperto:** le uscite hanno lo stesso limite di 128 KiB (E9, da autorizzare). Corretto alle 09:49: falliscono
+  anche la presa parziale strategica a 2 R e le sue conseguenze (vedi sopra).
 
 ## 30/11/2026 20:25 Europe/Rome (19:25 UTC) — Avvisi «salute uscite»: falsi allarmi dell'Observer; GO per il collaudo
 - Voce: [diario/2026-11-30_2025_diagnostica-allarmi-salute-uscite.md](diario/2026-11-30_2025_diagnostica-allarmi-salute-uscite.md).
