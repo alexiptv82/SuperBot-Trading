@@ -84,3 +84,19 @@ ritorno al break-even al minuto 21.
 ## Riferimenti
 - Script di prova (cartella di lavoro di Claude, non pubblicati): `diag_e9_uscite.py`, `diag_e9_avvisi.py`.
 - Impronta della tabella contratti salvata: sha256 `4e01c8a8…256a`.
+
+## Aggiunta 10:10 Europe/Rome — stessa prova su una posizione SHORT
+- Posizione: BTCUSDT short, ingresso 30.000, stop 31.000; stessa tabella reale (sha256 `4e01c8a8…`) e controprova a
+  2 MiB.
+- **Esito identico alla long:**
+  - operativi:
+    - stop (31.006,2);
+    - break-even (29.963,99);
+    - trailing (28.405,68);
+    - take profit 3,5 R (26.500);
+    - chiusura dell'operatore;
+    - AI `CLOSE`;
+  - falliscono la presa parziale strategica a 2 R e AI `PARTIAL_CLOSE`, con tick degradati e aperture bloccate dopo
+    2 R;
+  - con 2 MiB tutto è eseguito e sano: parziale di 0,0035 a 28.000.
+- Script `diag_e9_short.py`. Conclusione invariata: **NO-GO alle 48 ore senza E9**.
