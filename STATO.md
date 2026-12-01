@@ -1,3 +1,15 @@
+## 01/12/2026 20:45 Europe/Rome — Audit del collaudo PAPER (sola lettura): attivo e sano, nessuna apertura per selettività
+- Voce: [diario/2026-12-01_2045_audit-collaudo-paper.md](diario/2026-12-01_2045_audit-collaudo-paper.md).
+- **Stato:** 10 giri, 67 decisioni (62 NO_TRADE DeepSeek, 5 `ai_unavailable`), 1 consulenza Claude, 0 posizioni,
+  equity 2.000.
+- **Spesa:** 0,239721 USD, riconciliata con il Credit Guardian; residuo 2,760279 USD.
+- **Cause accertate:**
+  - errori AI = timeout fisso di 30 s del trasporto DeepSeek;
+  - mancate aperture = selettività (4 filtri V2, 1 contestazione di Claude);
+  - E8 = solo notifiche;
+  - 5 mercati mai analizzati per la rotazione lenta del Pacing.
+- Interventi proposti a fine collaudo. Nulla modificato.
+
 ## 01/12/2026 15:38 Europe/Rome (14:38 UTC) — Avvio: soluzione definitiva (runner impegnato/bloccato dal watchdog) con test integrato
 - Voce: [diario/2026-12-01_1538_avvio-definitivo-impegnato-bloccato.md](diario/2026-12-01_1538_avvio-definitivo-impegnato-bloccato.md).
 - **Causa:** StatusText aggiornato solo a fine tick e letto durante il primo giro, che dura minuti.
