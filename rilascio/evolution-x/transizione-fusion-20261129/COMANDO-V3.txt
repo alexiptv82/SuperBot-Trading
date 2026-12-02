@@ -1,0 +1,19 @@
+# EVOLUTION X V3 SPERIMENTALE (02/12/2026): DA ESEGUIRE SOLO DOPO L'APPROVAZIONE OPERATIVA DEL PROPRIETARIO,
+# DOPO LA FINE DEL COLLAUDO V2 (03/12 15:19:20 UTC) E CON EVX SENZA POSIZIONI APERTE.
+# Sorgente: /root/evx-src-c7d2819 (installata) + patch -> commit 00d4e6c (00d4e6ccffb5fd0263c943161f5fc253fa045f1e), stage superbot-evx-stage-519391a8a4aca979.
+# Fa: controlli (PAPER, pausa, budget zero, 0 posizioni, uscite sane, preflight) -> backup EVX verificato due volte ->
+# stage nuovo -> riavvio delle USCITE (per prime, verificate sane), poi runner, observer, intel, dashboard -> 10 campioni
+# -> SONDA SENZA SPESA con la strategia V3 applicata a una run di laboratorio (scanner 27 mercati, DeepSeek solo sui
+# candidati, prompt V3, uscite con presa parziale) -> attivazione della strategia V3 nella run (evento nel journal,
+# rollback a V2 possibile senza reset). Alla fine EVX resta IN PAUSA con budget AI ZERO.
+# Rischio, leva, margini, capitale, Profit/Credit Guardian, Risk Manager, mercati e modello NON cambiano.
+# Un errore durante l'installazione riporta EVX allo stage della pipeline (uscite per prime, poi il resto).
+# Esito: /var/lib/superbot-transizione-esito/esito.json (lo legge Claude Code).
+sudo install -d -m 700 /root/superbot-transizione-pacchetto/v3 && sudo cp /home/superbot-agent/brain-unico-lab/rilascio/evolution-x/transizione-fusion-20261129/transizione.py /root/superbot-transizione-pacchetto/ && sudo cp /home/superbot-agent/brain-unico-lab/rilascio/evolution-x/transizione-fusion-20261129/v3/evx-v3-20261202.patch /home/superbot-agent/brain-unico-lab/rilascio/evolution-x/transizione-fusion-20261129/v3/messaggio-commit.txt /home/superbot-agent/brain-unico-lab/rilascio/evolution-x/transizione-fusion-20261129/v3/superbot-evx-ops /home/superbot-agent/brain-unico-lab/rilascio/evolution-x/transizione-fusion-20261129/v3/collector.py /home/superbot-agent/brain-unico-lab/rilascio/evolution-x/transizione-fusion-20261129/v3/strategia-v3.json /root/superbot-transizione-pacchetto/v3/ && printf '%s\n' '8bcd2ea2def749585af0fbf5491ee8421dcecf886f8a1d76d53afea4138722f8  transizione.py' '64a70b258f051704954bd1c8e5b123701839c0829b72d7f95ecb74c1197d3b54  v3/evx-v3-20261202.patch' 'f9e8b236e3f8708be9e46642baab1794bc510c75337896709e8757a507e1ade4  v3/messaggio-commit.txt' '15956f311a00282aadafd177e6ce0619fdc515714f2e19f520b3d041dcdf33f9  v3/superbot-evx-ops' '2acab72fb8f9810bbedace37d9c6228b8c78b66b870544ef58e6a323cd10a3d5  v3/collector.py' '5342ed57729b759d4ac19f748cddc28974bb5af876a85215073288b4d771ceec  v3/strategia-v3.json' | sudo sh -c 'cd /root/superbot-transizione-pacchetto && sha256sum -c -' && sudo systemd-run --unit=superbot-transizione-v3 --collect /usr/bin/python3 -I /root/superbot-transizione-pacchetto/transizione.py v3 && sudo journalctl -f -o cat -u superbot-transizione-v3
+#
+# COLLAUDO PAPER DELLA V3 (NUOVA SPESA AI: solo con l'autorizzazione esplicita del proprietario). Stessi tetti del
+# collaudo V2: DeepSeek 1,00 + Claude 0,50 USD al giorno, 48 ore effettive, 3,00 USD complessivi; sonda V3 rifatta prima.
+# sudo systemd-run --unit=superbot-transizione-collaudo-v3 --collect /usr/bin/python3 -I /root/superbot-transizione-pacchetto/transizione.py collaudo-v3 && sudo journalctl -f -o cat -u superbot-transizione-collaudo-v3
+#
+# Ritorno alla strategia V2 (nuove aperture; nessun reset):   sudo /usr/bin/python3 -I /root/superbot-transizione-pacchetto/transizione.py rollback-v3
+# Ritorno anche al codice della pipeline (EVX in pausa):       sudo /usr/bin/python3 -I /root/superbot-transizione-pacchetto/transizione.py rollback-evx

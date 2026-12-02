@@ -1,0 +1,13 @@
+feat(evx): Evolution X V3 sperimentale (02/12) - scanner 27 mercati, DeepSeek sui candidati, selettivita' per esposizione
+
+- scanner quantitativo deterministico su tutti i mercati ogni 15 minuti (CONT_SHORT/LONG, BREAKOUT, RANGE_REVERSION,
+  CONTRARIAN), stop dinamico ATR 1h + struttura (base 1,2 ATR, mai sotto la soglia dei costi), target 1,8-2 R per setup;
+- DeepSeek analizza solo i candidati, i migliori per primi, con la classifica del giro e il prompt operativo V3;
+  attesa configurabile (90 s); Budget Pacing con piu' recupero a portafoglio vuoto;
+- selettivita' per esposizione (0,55 / 0,62 / 0,70; rischio 1 / 0,75 / 0,5; Claude obbligatorio ad alta esposizione),
+  LONG contro trend solo con setup di inversione e rischio dimezzato, Claude non raggiungibile = rischio dimezzato;
+- target del setup nella fotografia della posizione (uscite coerenti), parziale 35 % a 1 R, pareggio, trailing;
+- Ghost per setup (ipotesi dello scanner, esito per setup come aiuto al punteggio), Forecast consultivi;
+- radar: copertura parziale non invalida il lotto Shadow; E8: buco dell'osservatore non e' un guasto delle uscite,
+  invio Telegram con tempo massimo, ritentativo del monitor nello stesso minuto.
+Strategia V3 = versione di Live Evolution (rollback a V2 senza reset). Rischio, leva, Guardian, budget: invariati.

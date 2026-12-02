@@ -2175,19 +2175,20 @@ CICLO_RUNNER_MS = 30 * 60_000
 FINESTRA_SONDA_MS = (45_000, 120_000)
 
 
-def _attendi_finestra_sonda(host, reg):
-    """Attesa (al massimo ~3 minuti) finche' il giro della sonda cade dove il runner analizza davvero."""
-    nel = _ora_ms(host) % CICLO_RUNNER_MS
-    if FINESTRA_SONDA_MS[0] <= nel <= CICLO_RUNNER_MS - FINESTRA_SONDA_MS[1]:
+def _attendi_finestra_sonda(host, reg, ciclo_ms=CICLO_RUNNER_MS):
+    """Attesa (al massimo ~3 minuti) finche' il giro della sonda cade dove il runner analizza davvero.
+    02/12 (V3): con la strategia V3 i giri sono di 15 minuti (``ciclo_ms``)."""
+    nel = _ora_ms(host) % ciclo_ms
+    if FINESTRA_SONDA_MS[0] <= nel <= ciclo_ms - FINESTRA_SONDA_MS[1]:
         return 0
-    attesa = FINESTRA_SONDA_MS[0] - nel if nel < FINESTRA_SONDA_MS[0] else CICLO_RUNNER_MS - nel + FINESTRA_SONDA_MS[0]
+    attesa = FINESTRA_SONDA_MS[0] - nel if nel < FINESTRA_SONDA_MS[0] else ciclo_ms - nel + FINESTRA_SONDA_MS[0]
     reg.log('pipeline', 'attesa della finestra utile del runner prima della sonda', secondi=round(attesa / 1000, 1))
     host.sleep(attesa / 1000)
     return attesa
 VERIFICA_DOPO_MIN = (35, 65, 95, 125)      # controlli dal vivo dopo la ripartenza; all'ultimo: o analizza o si ferma
 
 
-def prova_pipeline(host, reg, *, proposta=None):
+def prova_pipeline(host, reg, *, proposta=None, ciclo_ms=CICLO_RUNNER_MS):
     """CONTROLLO PRE-AVVIO permanente (runner e, da E9, uscite): la sonda dello stage CORRENTE
     (evolution-x/evx_pipeline_probe.py) come
     superbot-evx-brain, in un sandbox: run di laboratorio usa e getta in /tmp privata, dati Bitget reali, contesto
@@ -2206,7 +2207,7 @@ def prova_pipeline(host, reg, *, proposta=None):
         if not host.p(f).is_file():
             raise Errore(f'proposta di Live Evolution inesistente: {proposta}')
         extra = ['--strategy-proposal', f]
-    _attendi_finestra_sonda(host, reg)
+    _attendi_finestra_sonda(host, reg, ciclo_ms)
     cmd = ['systemd-run', '--quiet', '--wait', '--pipe', '--collect', f'--unit={PROVA_UNITA}-{adesso().lower()}',
            '-p', 'User=superbot-evx-brain', '-p', 'Group=superbot-evx-brain', '-p', 'UMask=0077',
            '-p', 'NoNewPrivileges=yes', '-p', 'PrivateTmp=yes', '-p', 'PrivateDevices=yes',
@@ -2230,7 +2231,7 @@ def prova_pipeline(host, reg, *, proposta=None):
                                          'ghost_proposals', 'public_requests', 'network_s', 'tick_s',
                                          'max_watchdog_gap_s', 'ai_calls_intercepted', 'strategy',
                                          'strategy_active', 'exit_rules', 'exit_contracts_s', 'exit_partial',
-                                         'runner_state', 'exit_first', 'elapsed_s', 'error', 'detail')}
+                                         'runner_state', 'exit_first', 'elapsed_s', 'error', 'detail', 'v3')}
     sintesi['stage'] = stage.name
     sintesi['proposta'] = proposta
     reg.salva(prova_pipeline=dict(sintesi, utc=adesso()))
@@ -2311,7 +2312,7 @@ WantedBy=timers.target
     return servizio, timer
 
 
-def riparti_collaudo(host, reg, prova, precedente=None):
+def riparti_collaudo(host, reg, prova, precedente=None, motivo='pipeline corretta e verificata'):
     """48 ore EFFETTIVE dalla verifica della pipeline, senza aumentare il budget complessivo (3,00 USD), conservando la
     spesa gia' registrata (``precedente``: per AI, totale e oggi UTC)."""
     s = reg.stato()
@@ -2346,7 +2347,7 @@ def riparti_collaudo(host, reg, prova, precedente=None):
     col = {'programmato_utc': adesso(), 'avviato_utc': adesso(), 'inizio_ms': inizio, 'fine_ms': fine,
            'inizio': _utc(inizio), 'fine': _utc(fine), 'tetti_giornalieri_usd': piene, 'quote_per_giorno_utc': quote,
            'scadenze_per_giorno_utc': {g: v for g, v in scadenze.items()},
-           'tetto_totale_usd': COLLAUDO['tetto_totale_usd'], 'motivo_ripartenza': 'pipeline corretta e verificata',
+           'tetto_totale_usd': COLLAUDO['tetto_totale_usd'], 'motivo_ripartenza': motivo,
            'spesa_precedente': conto if precedente else None,
            'prova_pipeline_utc': (s.get('prova_pipeline') or {}).get('utc'), 'verificato_dal_vivo': None}
     storia = list(s.get('collaudi_precedenti') or [])
@@ -2580,6 +2581,206 @@ def riparti_dopo_sonda(host, reg):
     return riparti_collaudo(host, reg, prova, precedente=precedente)
 
 
+# ---------------------------------------------------------------- 02/12: Evolution X V3 sperimentale
+# Indirizzo del proprietario del 02/12: un bot completo e intraprendente da collaudare in PAPER. Codice V3 (scanner sui
+# 27 mercati ogni 15 minuti, DeepSeek sui migliori candidati con attesa di 90 s, selettivita' per esposizione, stop ATR,
+# target per setup, Ghost per setup, Forecast consultivi, copertura parziale del radar, correzione E8) sopra la
+# pipeline c7d28192. La STRATEGIA V3 e' una versione di Live Evolution registrata nel journal (genitore V2, rollback
+# a V2 senza reset); rischio, leva, margini, capitale, Guardian, budget AI, mercati e modello NON cambiano.
+# Si riavviano i servizi i cui file cambiano: uscite (per prime, verificate sane), runner, observer, intel, dashboard.
+ATTESI_V3 = {
+    'commit_base': 'c7d28192855df6d846e9d33fce98e7c656290db7',
+    'albero_base': '76b07ddd76381d70c26020fbaf5b59f78bd9b376',
+    'albero_nuovo': 'c038b7d298475530cafe0dae9745a555b4f315b6',
+    'commit_nuovo': '00d4e6ccffb5fd0263c943161f5fc253fa045f1e',
+    'stage_base': 'superbot-evx-stage-85620ed4036602f6',
+    'stage_nuovo': 'superbot-evx-stage-519391a8a4aca979',
+    'data_commit': '1796169600 +0000',
+    'sorgente_base': '/root/evx-src-c7d2819',
+    'sorgente_nuova': '/root/evx-src-00d4e6c',
+    'patch': 'v3/evx-v3-20261202.patch',
+    'messaggio': 'v3/messaggio-commit.txt',
+    'ops': 'v3/superbot-evx-ops',
+    'collector': 'v3/collector.py',
+    'ops_prima': '/root/superbot-transizione/ops-prima-8562',
+    'chiave': False,
+    'registro': 'v3_utc',
+    'mandato_ammesso': True,
+    'riavvia': ('superbot-evx-brain-exit.service', 'superbot-evx-brain-runner.service', 'superbot-evx-observer.service',
+                'superbot-evx-intel.service', 'superbot-evx-dashboard-publisher.service'),
+}
+FILE_V3 = {
+    'v3/evx-v3-20261202.patch': '64a70b258f051704954bd1c8e5b123701839c0829b72d7f95ecb74c1197d3b54',
+    'v3/messaggio-commit.txt': 'f9e8b236e3f8708be9e46642baab1794bc510c75337896709e8757a507e1ade4',
+    'v3/superbot-evx-ops': '15956f311a00282aadafd177e6ce0619fdc515714f2e19f520b3d041dcdf33f9',
+    'v3/collector.py': '2acab72fb8f9810bbedace37d9c6228b8c78b66b870544ef58e6a323cd10a3d5',
+    'v3/strategia-v3.json': '5342ed57729b759d4ac19f748cddc28974bb5af876a85215073288b4d771ceec',
+}
+V3_PROPOSTA = 'e3c0de0302'
+STRATEGIA_ATTESA_S = 120
+CICLO_V3_MS = 15 * 60_000
+
+
+def _proposta_v3():
+    d = json.loads((HERE / 'v3/strategia-v3.json').read_text())
+    if d.get('id') != V3_PROPOSTA or d.get('version') != 'V3' or d.get('parent') != 'V2':
+        raise Errore('proposta V3 del pacchetto inattesa')
+    return d
+
+
+def _scrivi_run(host, nome, obj, mode=0o640):
+    """File nella cartella della run, con proprietario e gruppo della run (il runner lo legge e lo cancella)."""
+    run = host.p(RUN_EVX)
+    st = run.stat()
+    dst = run / nome
+    dst.parent.mkdir(mode=0o750, exist_ok=True)
+    if dst.parent != run:
+        host.chown(dst.parent, st.st_uid, st.st_gid)
+    tmp = dst.with_name('.' + dst.name + '.nuovo')
+    tmp.write_text(json.dumps(obj, sort_keys=True, indent=1))
+    os.chmod(tmp, mode)
+    host.chown(tmp, st.st_uid, st.st_gid)
+    os.replace(tmp, dst)
+    return dst
+
+
+def _richiesta_strategia(host, reg, richiesta, attesa_versione):
+    """Scrive strategy_request.json e attende che il runner lo applichi (fra due tick, anche in pausa)."""
+    run = host.p(RUN_EVX)
+    if (run / 'strategy_request.json').exists():
+        raise Errore('c\'e\' gia\' una richiesta di strategia in attesa del runner')
+    try:
+        (run / 'strategy_result.json').unlink()
+    except FileNotFoundError:
+        pass
+    _scrivi_run(host, 'strategy_request.json', richiesta)
+    ok = _attendi(host, lambda: (run / 'strategy_result.json').exists() and not (run / 'strategy_request.json').exists(),
+                  STRATEGIA_ATTESA_S)
+    if not ok:
+        raise Errore('il runner non ha applicato la richiesta di strategia entro '
+                     f'{STRATEGIA_ATTESA_S} s (runner attivo? vedi superbot-evx-ops stato)')
+    res = json.loads((run / 'strategy_result.json').read_text())
+    if res.get('ok') is not True or res.get('to') != attesa_versione:
+        raise Errore(f'richiesta di strategia rifiutata dal runner: {json.dumps(res)[:300]}')
+    reg.log('v3', 'versione di strategia attiva', da=res.get('from'), a=res.get('to'))
+    return res
+
+
+def _id_richiesta(host):
+    """Identificativo nuovo a ogni richiesta (l'evento strategy_switch del journal ha l'id nel suo nome)."""
+    return os.urandom(5).hex()
+
+
+def _sha_obj(obj):
+    return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def installa_v3(host, reg):
+    """Comando unico (dopo la fine del collaudo V2): installa il codice V3, prova la catena V3 senza spesa con la
+    sonda (versione V3 applicata a una run di laboratorio con il percorso vero) e attiva la strategia V3 nella run.
+    Alla fine EVX resta in PAUSA con budget AI zero: il collaudo V3 parte solo con ``collaudo-v3``."""
+    attesi = ATTESI_V3
+    s = reg.stato()
+    if s.get(attesi['registro']):
+        raise Errore('la V3 risulta gia\' installata')
+    if s.get('evx_stage') != attesi['stage_base'] or not s.get('pipeline_utc'):
+        raise Errore(f'punto di partenza inatteso: serve la pipeline {attesi["stage_base"]} installata')
+    col = dict(s.get('collaudo') or {})
+    if col.get('avviato_utc') and not col.get('terminato_utc'):
+        raise Errore(f'collaudo PAPER V2 in corso (fine {col.get("fine")}): la V3 si installa dopo la fine del collaudo '
+                     '(o dopo collaudo-ferma, se il proprietario decide di fermarlo prima)')
+    if not s.get('protezioni') or show(host, UNITA_GUARDIA, 'ActiveState').get('ActiveState') != 'active':
+        raise Errore('protezioni del laboratorio non attive')
+    for rel, h in FILE_V3.items():
+        if sha256_file(HERE / rel) != h:
+            raise Errore(f'pacchetto alterato: {rel}')
+    prop = _proposta_v3()
+    if _sha_obj(prop['overlay']) != prop.get('overlay_sha'):
+        raise Errore('proposta V3 alterata')
+    installa_evx(host, reg, attesi={**attesi, 'file': FILE_V3})
+    # la proposta nella run: la sonda la applica a una run di LABORATORIO con il vero apply_request
+    _scrivi_run(host, f'strategy_proposals/{V3_PROPOSTA}.json', prop)
+    prova = prova_pipeline(host, reg, proposta=V3_PROPOSTA, ciclo_ms=CICLO_V3_MS)
+    if prova.get('strategy_active') != 'V3' or not prova.get('v3'):
+        raise Errore(f'la sonda non ha provato la V3: {json.dumps({k: prova.get(k) for k in ("strategy_active", "v3")})}')
+    ora = _ora_ms(host)
+    _richiesta_strategia(host, reg, {'proposal': prop, 'approved_by': 'proprietario (transizione v3)',
+                                     'approved_at_ms': ora, 'reason': 'Evolution X V3 sperimentale (02/12/2026)'}, 'V3')
+    if not _attendi(host, lambda: _battito_runner(host).get('state') in ('paused', 'running'), 120):
+        b = _battito_runner(host)
+        raise Errore(f'runner in stato inatteso dopo l\'attivazione della V3: {b.get("state")} {b.get("last_error")}')
+    reg.salva(v3_attiva_utc=adesso(), v3_prova=prova.get('v3'))
+    reg.log('v3', 'V3 INSTALLATA, PROVATA E ATTIVA: EVX in pausa, budget AI zero', stage=attesi['stage_nuovo'],
+            prova=prova.get('v3'))
+    return prova
+
+
+def collaudo_v3(host, reg):
+    """Collaudo PAPER della V3 (richiede l'autorizzazione di spesa del proprietario): controllo pre-avvio V3 rifatto,
+    poi 48 ore effettive con gli stessi tetti giornalieri del collaudo V2 (1,00 + 0,50 USD; 3,00 USD complessivi).
+    La spesa di OGGI gia' registrata resta nel conto della quota di oggi (stesso Credit Guardian)."""
+    s = reg.stato()
+    if not s.get('v3_utc') or not s.get('v3_attiva_utc'):
+        raise Errore('V3 non installata o non attiva: prima il comando v3')
+    corrente = Path(os.readlink(host.p('/opt/superbot-evx-current'))).name
+    if corrente != ATTESI_V3['stage_nuovo']:
+        raise Errore(f'stage corrente {corrente}: non e\' la V3')
+    col = s.get('collaudo') or {}
+    if col.get('avviato_utc') and not col.get('terminato_utc'):
+        raise Errore('collaudo in corso: nessun nuovo avvio')
+    if not s.get('protezioni') or show(host, UNITA_GUARDIA, 'ActiveState').get('ActiveState') != 'active':
+        raise Errore('protezioni del laboratorio non attive')
+    st = evx_stato(host)
+    pm = st.get('pausa_mandato') or {}
+    pb = []
+    if st.get('mode') != 'PAPER' or st.get('execution_authorized') is not False:
+        pb.append('non PAPER')
+    if not (st.get('uscite') or {}).get('exit_service_healthy'):
+        pb.append('uscite non sane')
+    if pm.get('paused') is not True or pm.get('ai_budget_authorized') is not False:
+        pb.append('EVX non in pausa senza autorizzazione di spesa')
+    per, pbs = _spesa_precedente(host, ((st.get('ai') or {}).get('spend_usd') or {}))
+    pb += pbs
+    if pb:
+        raise Errore(f'collaudo V3 rifiutato, nulla toccato: {pb}')
+    # solo la spesa di OGGI (stesso registro giornaliero); i giorni del collaudo V2 non riducono il collaudo V3
+    oggi = {p: {'totale': v['oggi'], 'oggi': v['oggi']} for p, v in per.items() if v['oggi'] > 0}
+    prova = prova_pipeline(host, reg, proposta=V3_PROPOSTA, ciclo_ms=CICLO_V3_MS)     # controllo pre-avvio V3: se fallisce, resta in pausa
+    if prova.get('strategy_active') != 'V3' or not prova.get('v3'):
+        raise Errore('la sonda non ha provato la V3: collaudo non avviato')
+    return riparti_collaudo(host, reg, prova, precedente=oggi or None, motivo='collaudo PAPER della V3')
+
+
+def rollback_v3(host, reg):
+    """Strategia di nuovo V2 per le NUOVE aperture (nessun reset, posizioni aperte con le loro regole). Il codice V3
+    resta (con la V2 attiva si comporta come la V2); per tornare anche al codice: rollback-evx a EVX in pausa."""
+    s = reg.stato()
+    if not s.get('v3_attiva_utc'):
+        raise Errore('V3 non attiva')
+    ora = _ora_ms(host)
+    prop = {'id': _id_richiesta(host), 'text': 'Rollback a V2', 'action': 'activate', 'version': 'V2', 'parent': 'V3',
+            'overlay': {}, 'changes': [], 'rollback': True, 'created_ms': ora, 'overlay_sha': _sha_obj({})}
+    res = _richiesta_strategia(host, reg, {'proposal': prop, 'approved_by': 'proprietario (transizione rollback-v3)',
+                                           'approved_at_ms': ora, 'reason': 'Rollback a V2'}, 'V2')
+    reg.salva(v3_attiva_utc=None, v3_rollback_utc=adesso())
+    return res
+
+
+def riattiva_v3(host, reg):
+    s = reg.stato()
+    if not s.get('v3_utc') or s.get('v3_attiva_utc'):
+        raise Errore('V3 non installata o gia\' attiva')
+    base = _proposta_v3()
+    ora = _ora_ms(host)
+    prop = {'id': _id_richiesta(host), 'text': 'Riattiva V3', 'action': 'activate', 'version': 'V3', 'parent': 'V2',
+            'overlay': base['overlay'], 'changes': [], 'rollback': False, 'created_ms': ora,
+            'overlay_sha': base['overlay_sha']}
+    res = _richiesta_strategia(host, reg, {'proposal': prop, 'approved_by': 'proprietario (transizione riattiva-v3)',
+                                           'approved_at_ms': ora, 'reason': 'Riattiva V3'}, 'V3')
+    reg.salva(v3_attiva_utc=adesso())
+    return res
+
+
 # ---------------------------------------------------------------- copia esterna in streaming (nessuna copia sul disco)
 NOMI_ESPORTA = ('storico.tar.gz', 'MANIFEST.json', 'SHA256SUMS', 'VERIFICATO.json', 'RIPRISTINO.txt')
 
@@ -2701,6 +2902,10 @@ def main(argv=None, host=None):
     ck2.add_argument('impronta')
     sub.add_parser('ripristina-vecchi')
     sub.add_parser('rollback-evx')
+    sub.add_parser('v3')
+    sub.add_parser('collaudo-v3')
+    sub.add_parser('rollback-v3')
+    sub.add_parser('riattiva-v3')
     a = ap.parse_args(argv)
     host = host or Host()
     uscita = None
@@ -2854,8 +3059,35 @@ def _esegui(a, host, reg):
         if a.cmd == 'ripristina-vecchi':
             ripristina_vecchi(host, reg)
             return 0
+        if a.cmd == 'v3':
+            prova = installa_v3(host, reg)
+            v = prova.get('v3') or {}
+            print(f"EVOLUTION X V3 INSTALLATA, PROVATA SENZA SPESA E ATTIVA (strategia V3 nel journal). Sonda: "
+                  f"{v.get('scanned')}/27 mercati scansionati, {v.get('candidates')} candidati, {prova.get('analysed')} "
+                  f"analisi DeepSeek preparate. EVX resta in PAUSA con budget AI zero: il collaudo parte solo con "
+                  f"collaudo-v3 (spesa da autorizzare).")
+            print('FATTO. Claude Code legge l\'esito da ' + ESITO_PUBBLICO)
+            return 0
+        if a.cmd == 'collaudo-v3':
+            col = collaudo_v3(host, reg)
+            print(f"COLLAUDO PAPER V3 AVVIATO: {col['inizio']} -> {col['fine']} (48 ore effettive), quote giornaliere "
+                  f"{col['quote_per_giorno_utc']}, tetto complessivo {col['tetto_totale_usd']} USD.")
+            print('FATTO. Claude Code legge l\'esito da ' + ESITO_PUBBLICO)
+            return 0
+        if a.cmd == 'rollback-v3':
+            rollback_v3(host, reg)
+            print('STRATEGIA V2 DI NUOVO ATTIVA per le nuove aperture (nessun reset; posizioni aperte con le loro regole)')
+            return 0
+        if a.cmd == 'riattiva-v3':
+            riattiva_v3(host, reg)
+            print('STRATEGIA V3 DI NUOVO ATTIVA per le nuove aperture')
+            return 0
         if a.cmd == 'rollback-evx':     # dal Budget Pacing si torna alle correzioni a968, con i loro strumenti
             s = reg.stato()
+            if s.get('evx_stage') == ATTESI_V3['stage_nuovo']:            # dalla V3 si torna alla pipeline
+                rollback_evx(host, reg, attesi=ATTESI_V3)
+                reg.salva(v3_attiva_utc=None)
+                return 0
             if s.get('evx_stage') == ATTESI_PIPELINE['stage_nuovo']:      # dalla pipeline si torna al pacing
                 rollback_evx(host, reg, attesi=ATTESI_PIPELINE)
                 return 0

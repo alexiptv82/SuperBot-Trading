@@ -2715,3 +2715,196 @@ def test_scadenze_giornaliere_fail_safe():
         for g, v in sc.items():
             assert int(g) < v <= min(int(g) + T.GIORNO_MS, fine)
         assert max(sc.values()) == fine
+
+
+# ---------------------------------------------------------------- 02/12: Evolution X V3
+PROVA_V3 = dict(PROVA_OK, analysed=3, deepseek_requests_prepared=3, fusion_in_requests={'ok': 3}, ghost_proposals=9,
+                ai_calls_intercepted={'deepseek': 3}, skipped={'scanner_no_setup': 24}, strategy_active='V3',
+                strategy={'version': 'V3', 'overlay': {'cycle_minutes': 15}, 'changes': []},
+                v3={'scans': 1, 'scanned': 27, 'scan_errors': {}, 'cards': 6, 'candidates': 3, 'admitted': 3,
+                    'scanner_in_requests': 3, 'deepseek_timeout_s': [90], 'v3_prompt': True})
+
+
+@pytest.fixture
+def v3_pronto(pipeline_pronto, monkeypatch):
+    """Dopo il collaudo V2: pipeline installata, collaudo terminato, EVX in pausa con budget zero."""
+    host, att = pipeline_pronto
+    assert T.main(['pipeline'], host=host) == 0
+    assert T.main(['collaudo-termina'], host=host) == 0
+    pk = T.HERE
+    (pk / 'v3').mkdir()
+    prop = {'id': T.V3_PROPOSTA, 'text': 'V3', 'action': 'new_version', 'version': 'V3', 'parent': 'V2',
+            'overlay': {'cycle_minutes': 15}, 'changes': [], 'rollback': False, 'created_ms': 1,
+            'overlay_sha': T._sha_obj({'cycle_minutes': 15})}
+    file_v3 = {}
+    for rel, txt in (('v3/evx-v3-20261202.patch', 'v3p'), ('v3/messaggio-commit.txt', 'v3m'),
+                     ('v3/superbot-evx-ops', 'OPS V3\n'), ('v3/collector.py', 'COLLECTOR V3\n'),
+                     ('v3/strategia-v3.json', json.dumps(prop))):
+        (pk / rel).write_text(txt)
+        file_v3[rel] = T.sha256_file(pk / rel)
+    monkeypatch.setattr(T, 'FILE_V3', file_v3)
+    src = host.p('/root/evx-src-v3')
+    with T._umask(0o077):
+        (src / 'evolution-x/install').mkdir(parents=True)
+        (src / 'evolution-x/evx_exit_service.py').write_text('print("uscite v3")\n')
+        (src / 'evolution-x/evolution_v3.py').write_text('print("v3")\n')
+        (src / 'evolution-x/evx_pipeline_probe.py').write_text('print("sonda v3")\n')
+        (src / 'evolution-x/install/avvio.sh').write_text('#!/bin/sh\n')
+        os.chmod(src / 'evolution-x/install/avvio.sh', 0o700)
+        _git(src, 'init', '-q')
+        _git(src, 'add', '-A')
+        _git(src, 'commit', '-q', '-m', 'v3')
+    a3 = dict(T.ATTESI_V3, stage_base=att['stage_nuovo'], sorgente_nuova='/root/evx-src-v3', commit_nuovo='d' * 40,
+              stage_nuovo=T._hash_stage(src, _git(src, 'ls-files').splitlines()))
+    monkeypatch.setattr(T, 'ATTESI_V3', a3)
+    prima = T.prepara_sorgente
+    monkeypatch.setattr(T, 'prepara_sorgente',
+                        lambda h, r, a=None: src if a and a.get('registro') == 'v3_utc' else prima(h, r, a))
+    vecchio = host._dispatch
+
+    def dispatch(cmd):
+        out = vecchio(cmd)
+        if cmd[0] == '/usr/local/sbin/superbot-evx-ops':          # lo strumento V3 riconosce lo stage V3
+            st = json.loads(out.stdout)
+            if Path(os.readlink(host.root / 'opt/superbot-evx-current')).name == a3['stage_nuovo']:
+                st['versione'] = {'commit': a3['commit_nuovo']}
+            return host._cp(json.dumps(st))
+        return out
+    host._dispatch = dispatch
+    run = host.p(T.RUN_EVX)
+    host.strategie = []
+    host.strategia_rifiutata = False
+    sleep = host.sleep
+
+    def sleep_e_runner(s):
+        """Il runner applica la richiesta di strategia fra due tick (anche in pausa)."""
+        req = run / 'strategy_request.json'
+        if req.exists():
+            r = json.loads(req.read_text())
+            p = r['proposal']
+            host.strategie.append(p)
+            ok = not host.strategia_rifiutata
+            (run / 'strategy_result.json').write_text(json.dumps(
+                {'ok': ok, 'from': p['parent'], 'to': p['version']} if ok else {'ok': False, 'error': 'rifiutata'}))
+            req.unlink()
+        sleep(s)
+    host.sleep = sleep_e_runner
+    host.prova = dict(PROVA_V3)
+    host.calls.clear()
+    return host, a3
+
+
+def test_v3_installa_prova_senza_spesa_e_attiva_la_strategia_restando_in_pausa(v3_pronto):
+    host, a3 = v3_pronto
+    assert T.main(['v3'], host=host) == 0
+    s = reg(host).stato()
+    assert s['evx_stage'] == a3['stage_nuovo'] and s['v3_utc'] and s['v3_attiva_utc']
+    assert host.p('/usr/local/sbin/superbot-evx-ops').read_text() == 'OPS V3\n'
+    restart = [c[2] for c in host.calls if c[:2] == ['systemctl', 'restart']]
+    # uscite per prime e verificate sane, poi runner, observer, intel, dashboard; forecast e close-bridge MAI
+    assert restart[0] == USCITE and set(restart) == set(a3['riavvia'])
+    assert 'superbot-evx-forecast.service' not in restart and 'superbot-evx-close-bridge.service' not in restart
+    _uscite_prima_e_sane(host)
+    # sonda con la proposta V3 salvata nella run, prima dell'attivazione
+    sonda = ' '.join(host.calls_sonda)
+    assert f'--strategy-proposal {T.RUN_EVX}/strategy_proposals/{T.V3_PROPOSTA}.json' in sonda
+    prop = json.loads(host.p(f'{T.RUN_EVX}/strategy_proposals/{T.V3_PROPOSTA}.json').read_text())
+    assert prop['version'] == 'V3' and prop['overlay_sha'] == T._sha_obj(prop['overlay'])
+    assert s['prova_pipeline']['v3']['scanned'] == 27 and s['v3_prova']['admitted'] == 3
+    # attivazione: una richiesta V3 applicata dal runner; EVX resta in pausa senza autorizzazione di spesa
+    assert [p['version'] for p in host.strategie] == ['V3']
+    assert host.p(T.RUN_EVX + '/pause.flag').exists() and not host.p(T.AUTH_EVX).exists()
+    assert T.main(['v3'], host=host) == 1                                           # non si ripete
+
+
+@pytest.mark.parametrize('guasto', ['collaudo_attivo', 'posizione', 'pacchetto', 'proposta'])
+def test_v3_rifiutata_senza_toccare_nulla(v3_pronto, guasto, monkeypatch):
+    host, a3 = v3_pronto
+    if guasto == 'collaudo_attivo':
+        s = reg(host).stato()
+        col = dict(s['collaudo'])
+        col.pop('terminato_utc')
+        reg(host).salva(collaudo=col)
+    elif guasto == 'posizione':
+        host.posizioni = [{'symbol': 'BTCUSDT'}]
+    elif guasto == 'pacchetto':
+        (T.HERE / 'v3/evx-v3-20261202.patch').write_text('alterata')
+    elif guasto == 'proposta':
+        d = json.loads((T.HERE / 'v3/strategia-v3.json').read_text())
+        d['overlay'] = {'cycle_minutes': 30}
+        (T.HERE / 'v3/strategia-v3.json').write_text(json.dumps(d))
+        monkeypatch.setattr(T, 'FILE_V3', dict(T.FILE_V3, **{'v3/strategia-v3.json':
+                                                              T.sha256_file(T.HERE / 'v3/strategia-v3.json')}))
+    prima = Path(os.readlink(host.root / 'opt/superbot-evx-current')).name
+    assert T.main(['v3'], host=host) == 1
+    assert Path(os.readlink(host.root / 'opt/superbot-evx-current')).name == prima
+    assert not [c for c in host.calls if c[:2] == ['systemctl', 'restart']]
+    assert host.strategie == [] and not reg(host).stato().get('v3_utc')
+
+
+def test_v3_sonda_fallita_nessuna_attivazione_e_pausa(v3_pronto):
+    host, a3 = v3_pronto
+    host.prova = dict(PROVA_V3, ok=False, error='soglie')
+    assert T.main(['v3'], host=host) == 1
+    s = reg(host).stato()
+    assert host.strategie == [] and not s.get('v3_attiva_utc')
+    assert host.p(T.RUN_EVX + '/pause.flag').exists() and not host.p(T.AUTH_EVX).exists()
+
+
+def test_v3_strategia_rifiutata_dal_runner_resta_v2(v3_pronto):
+    host, a3 = v3_pronto
+    host.strategia_rifiutata = True
+    assert T.main(['v3'], host=host) == 1
+    assert not reg(host).stato().get('v3_attiva_utc')
+
+
+def test_collaudo_v3_rifa_la_sonda_e_parte_con_i_tetti_del_collaudo(v3_pronto):
+    host, a3 = v3_pronto
+    assert T.main(['collaudo-v3'], host=host) == 1                                  # prima serve la V3
+    assert T.main(['v3'], host=host) == 0
+    host.calls.clear()
+    assert T.main(['collaudo-v3'], host=host) == 0
+    s = reg(host).stato()
+    col = s['collaudo']
+    assert col['motivo_ripartenza'] == 'collaudo PAPER della V3' and col['tetto_totale_usd'] == '3.00'
+    assert col['fine_ms'] - col['inizio_ms'] == 48 * 3600 * 1000
+    assert '--strategy-proposal' in ' '.join(host.calls_sonda)
+    assert not host.p(T.RUN_EVX + '/pause.flag').exists()
+    assert T.main(['collaudo-v3'], host=host) == 1                                  # collaudo in corso
+
+
+def test_collaudo_v3_rifiutato_se_la_sonda_fallisce(v3_pronto):
+    host, a3 = v3_pronto
+    assert T.main(['v3'], host=host) == 0
+    host.prova = dict(PROVA_V3, ok=False)
+    assert T.main(['collaudo-v3'], host=host) == 1
+    assert host.p(T.RUN_EVX + '/pause.flag').exists() and not host.p(T.AUTH_EVX).exists()
+
+
+def test_rollback_v3_e_riattivazione_senza_reset(v3_pronto):
+    host, a3 = v3_pronto
+    assert T.main(['v3'], host=host) == 0
+    assert T.main(['rollback-v3'], host=host) == 0
+    assert T.main(['riattiva-v3'], host=host) == 0
+    vers = [(p['action'], p['version'], p['parent']) for p in host.strategie]
+    assert vers == [('new_version', 'V3', 'V2'), ('activate', 'V2', 'V3'), ('activate', 'V3', 'V2')]
+    ids = [p['id'] for p in host.strategie]
+    assert len(set(ids)) == 3                                                       # id mai ripetuti
+    assert host.strategie[2]['overlay_sha'] == host.strategie[0]['overlay_sha']
+
+
+def test_rollback_evx_dalla_v3_torna_alla_pipeline(v3_pronto):
+    host, a3 = v3_pronto
+    assert T.main(['v3'], host=host) == 0
+    assert T.main(['rollback-evx'], host=host) == 0
+    s = reg(host).stato()
+    assert s['evx_stage'] == a3['stage_base'] and not s.get('v3_attiva_utc')
+    _uscite_prima_e_sane(host)
+
+
+def test_finestra_della_sonda_v3_su_giri_da_15_minuti(v3_pronto):
+    host, a3 = v3_pronto
+    base = host.ora // (30 * 60_000) * (30 * 60_000)
+    host.ora = base + 15 * 60_000 + 5_000          # 5 s dopo l'inizio di un giro da 15 minuti
+    attesa = T._attendi_finestra_sonda(host, reg(host), T.CICLO_V3_MS)
+    assert attesa == 40_000

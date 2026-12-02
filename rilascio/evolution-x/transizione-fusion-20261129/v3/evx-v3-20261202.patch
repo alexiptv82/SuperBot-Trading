@@ -1,0 +1,2669 @@
+diff --git a/backend/tests/test_v3_evolution_v3.py b/backend/tests/test_v3_evolution_v3.py
+new file mode 100644
+index 0000000..95d68a9
+--- /dev/null
++++ b/backend/tests/test_v3_evolution_v3.py
+@@ -0,0 +1,268 @@
++"""Evolution X V3 (02/12/2026): scanner, scala di esposizione, adattamento della proposta, versione di strategia."""
++from __future__ import annotations
++
++import json
++from decimal import Decimal
++from pathlib import Path
++
++import pytest
++
++from backend.v3.evolution_v3 import (
++    Card, EvolutionPolicy, V3Cycle, V3_OVERLAY, adjust_entry, dynamic_stop, evolution_from_config, exit_snapshot_for,
++    exposure_rules, min_stop_bp, scan_symbol, target_for,
++)
++from backend.v3.features.indicators import Bar
++
++BASE = Path(__file__).resolve().parents[1] / "v3/runner/runner_config_brain_unico_2000_paper.json"
++M15, H1 = 900_000, 3_600_000
++
++
++def bars(n, step, start_price, drift, *, vol=100.0, last_vol=None, last_close=None, wick=0.002):
++    out, p = [], start_price
++    for i in range(n):
++        o = p
++        p = p * (1 + drift)
++        c = p
++        v = last_vol if (last_vol is not None and i == n - 1) else vol
++        if last_close is not None and i == n - 1:
++            c = last_close
++        hi, lo = max(o, c) * (1 + wick), min(o, c) * (1 - wick)
++        out.append(Bar(i * step, Decimal(repr(round(o, 6))), Decimal(repr(round(hi, 6))), Decimal(repr(round(lo, 6))),
++                       Decimal(repr(round(c, 6))), Decimal(repr(v))))
++    return out
++
++
++def tf(name, **kw):
++    base = {"tf": name, "status": "ok", "ema_slow_gap_bp": "-50", "ema_cross": -1, "atr_bp": "120", "rsi": "40",
++            "bb_pct_b": "0.2", "adx": "28", "regime": "TREND_DOWN", "macd_hist_bp": "-3", "ema_fast_gap_bp": "-20",
++            "donchian_pos": "0.1"}
++    base.update({k: v for k, v in kw.items()})
++    return base
++
++
++def market(m15=None, m1h=None, m4h=None):
++    return {"base_tf": "15m", "regime": "TREND_DOWN",
++            "timeframes": [tf("15m", **(m15 or {})), tf("1h", **(m1h or {})), tf("4h", **(m4h or {}))]}
++
++
++def down_bars(last_vol=300.0):
++    b15 = bars(40, M15, 100.0, -0.0005, last_vol=last_vol)
++    low = min(float(b.low) for b in b15[-21:-1])
++    b15[-1] = Bar(b15[-1].open_time_ms, b15[-1].open, b15[-1].open, Decimal(repr(round(low * 0.996, 6))),
++                  Decimal(repr(round(low * 0.997, 6))), Decimal(repr(last_vol)))
++    return {"15m": b15, "1h": bars(40, H1, 103.0, -0.001)}
++
++
++# ----------------------------------------------------------------------------- politica e versione di strategia
++def test_evolution_policy_validation():
++    assert evolution_from_config(None) is None
++    p = evolution_from_config({"mode": "v3", "deepseek_timeout_s": 90, "scanner_min_score": 55, "max_ai_per_cycle": 6})
++    assert p.active and p.deepseek_timeout_s == 90
++    for bad in ({"mode": "v4", "deepseek_timeout_s": 90, "scanner_min_score": 55, "max_ai_per_cycle": 6},
++                {"mode": "v3", "deepseek_timeout_s": 10, "scanner_min_score": 55, "max_ai_per_cycle": 6},
++                {"mode": "v3", "deepseek_timeout_s": 90, "scanner_min_score": 55},
++                {"mode": "v3", "deepseek_timeout_s": True, "scanner_min_score": 55, "max_ai_per_cycle": 6}):
++        with pytest.raises(ValueError):
++            evolution_from_config(bad)
++
++
++def test_v3_overlay_applies_on_the_real_base_without_touching_risk():
++    from backend.v3.runner.config import load_runner_config
++    from backend.v3.strategy_versions import apply_overlay, validate_overlay
++    raw = BASE.read_bytes()
++    base = load_runner_config(raw)
++    ov = validate_overlay(V3_OVERLAY)
++    cfg = load_runner_config(apply_overlay(raw, ov))
++    assert cfg.unico.evolution.active and cfg.unico.evolution.deepseek_timeout_s == 90
++    assert cfg.cycle_minutes == 15 and cfg.exit_policy.take_profit_r == Decimal("2")
++    assert cfg.unico.partial.at_r == Decimal("1") and cfg.exit_policy.be_at_r == Decimal("1")
++    assert cfg.unico.entry.long_trend_filter is False and cfg.unico.entry.min_confidence is None
++    assert cfg.unico.entry.max_cost_fraction_r == Decimal("0.3")            # filtro dei costi invariato
++    # rischio, leva, margini, capitale, Guardian, tetti AI, mercati e modello identici alla base
++    for attr in ("risk_policy", "initial_equity", "symbols", "model", "daily_cap_usd", "daily_loss_warn",
++                 "daily_loss_halt", "guardian"):
++        assert getattr(cfg, attr) == getattr(base, attr), attr
++    assert cfg.unico.tiers == base.unico.tiers and cfg.unico.claude == base.unico.claude
++    assert base.unico.evolution is None                                    # la base resta V2
++
++
++def test_v3_registers_as_next_version_and_rolls_back_to_v2(tmp_path):
++    from backend.v3.events import Event, EventJournal
++    from backend.v3.strategy_versions import (
++        REQUEST_FILE, RESULT_FILE, _sha, apply_request, effective, read_registry, validate_overlay)
++    raw = BASE.read_bytes()
++    j = EventJournal(str(tmp_path / "journal.db"))
++    j.init_schema()
++    j.append(Event("genesis", "brain", "r1", "run_prepared", 1, "test", {"x": 1}))
++    reg = read_registry(j, "r1", raw)
++    assert reg.active == "V2" and reg.next_name() == "V3"
++    ov = validate_overlay(V3_OVERLAY)
++    prop = {"id": "0123456789", "text": "Evolution X V3", "action": "new_version", "version": "V3", "parent": "V2",
++            "overlay": ov, "changes": [[k, None, v] for k, v in ov.items()], "rollback": False, "created_ms": 2,
++            "overlay_sha": _sha(ov)}
++    (tmp_path / REQUEST_FILE).write_text(json.dumps({"proposal": prop, "approved_by": "owner", "approved_at_ms": 2,
++                                                     "reason": "test"}))
++    res = apply_request(journal=j, data_dir=tmp_path, run_id="r1", base_bytes=raw, now_ms=3)
++    assert res["ok"] is True and res["to"] == "V3"
++    eff = effective(raw, read_registry(j, "r1", raw))
++    assert eff.version == "V3" and eff.config.unico.evolution.active and eff.config.cycle_minutes == 15
++    back = {"id": "abcdefabcd", "text": "rollback", "action": "activate", "version": "V2", "parent": "V3",
++            "overlay": {}, "changes": [], "rollback": True, "created_ms": 4, "overlay_sha": _sha({})}
++    (tmp_path / REQUEST_FILE).write_text(json.dumps({"proposal": back, "approved_by": "owner", "approved_at_ms": 4}))
++    assert apply_request(journal=j, data_dir=tmp_path, run_id="r1", base_bytes=raw, now_ms=5)["ok"] is True
++    eff = effective(raw, read_registry(j, "r1", raw))
++    assert eff.version == "V2" and eff.config.unico.evolution is None and eff.config.cycle_minutes == 30
++    assert json.loads((tmp_path / RESULT_FILE).read_text())["ok"] is True
++
++
++# ----------------------------------------------------------------------------- scanner
++def test_short_continuation_with_breakdown_and_volume():
++    b = down_bars()
++    price = b["15m"][-1].close
++    card = scan_symbol("ETHUSDT", price=price, bars_by_tf=b, market=market(), btc=-1)
++    assert card is not None and card.setup == "CONT_SHORT" and card.side == -1
++    assert card.target_r == Decimal("2")
++    assert card.stop_price > price and card.stop_bp >= min_stop_bp(16, 0.3)
++    assert card.stop_bp <= 2.2 * 120 + 1                       # mai oltre 2,2 ATR 1h
++    assert "volume_confirms" in card.notes and card.score >= 75
++
++
++def test_rsi_and_low_volatility_penalize_but_do_not_forbid():
++    b = down_bars()
++    price = b["15m"][-1].close
++    normal = scan_symbol("ETHUSDT", price=price, bars_by_tf=b, market=market(), btc=-1)
++    tired = scan_symbol("ETHUSDT", price=price, bars_by_tf=b, market=market(m1h={"rsi": "25", "atr_bp": "60"}), btc=-1)
++    assert tired is not None and tired.setup == "CONT_SHORT"
++    assert tired.score == normal.score - 22
++    assert {"overextended", "volatility_low"} <= set(tired.notes)
++
++
++def test_long_range_reversion_against_trend_has_half_risk():
++    b = {"15m": bars(40, M15, 100.0, 0.0), "1h": bars(40, H1, 100.0, 0.0)}
++    m = market(m15={"bb_pct_b": "0.02", "rsi": "25"},
++               m1h={"regime": "RANGE", "adx": "15", "ema_slow_gap_bp": "5", "ema_cross": -1})   # 1h misto, 4h giu'
++    card = scan_symbol("SOLUSDT", price=b["15m"][-1].close, bars_by_tf=b, market=m)
++    assert card.setup == "RANGE_REVERSION" and card.side == 1 and card.risk_scale == 0.5
++    assert card.target_r == Decimal("1.8") and card.stop_price < b["15m"][-1].close
++
++
++def test_ghost_state_moves_the_score():
++    b = down_bars()
++    price = b["15m"][-1].close
++    base = scan_symbol("ETHUSDT", price=price, bars_by_tf=b, market=market(), btc=-1).score
++    cold = scan_symbol("ETHUSDT", price=price, bars_by_tf=b, market=market(), btc=-1,
++                       setup_stats={"CONT_SHORT": {"state": "cold"}})
++    hot = scan_symbol("ETHUSDT", price=price, bars_by_tf=b, market=market(), btc=-1,
++                      setup_stats={"CONT_SHORT": {"state": "hot"}})
++    assert cold.score == base - 15 and "setup_weak" in cold.notes
++    assert hot.score == min(100, base + 5)
++
++
++def test_no_setup_without_signal_and_insufficient_data():
++    flat = {"15m": bars(40, M15, 100.0, 0.0), "1h": bars(40, H1, 100.0, 0.0)}
++    m = market(m15={"ema_slow_gap_bp": "5", "ema_cross": 1}, m1h={"ema_slow_gap_bp": "5", "ema_cross": 1},
++               m4h={"ema_slow_gap_bp": "-5", "ema_cross": 1})
++    assert scan_symbol("BTCUSDT", price=flat["15m"][-1].close, bars_by_tf=flat, market=m) is None
++    assert scan_symbol("BTCUSDT", price=Decimal("100"), bars_by_tf={"15m": flat["15m"][:5], "1h": flat["1h"]},
++                       market=market()) is None
++
++
++def test_dynamic_stop_respects_the_cost_floor():
++    b = bars(10, M15, 100.0, 0.0, wick=0.0001)
++    stop, bp = dynamic_stop(-1, Decimal("100"), b, atr_1h_bp=20.0, floor_bp=56.0)   # oro: ATR basso
++    assert bp >= 56.0 and stop > Decimal("100")
++
++
++# ----------------------------------------------------------------------------- scala di esposizione
++def test_exposure_ladder():
++    r0 = exposure_rules({"open_risk_pct": "0", "long_risk_pct": "0", "short_risk_pct": "0"},
++                        max_open_risk_fraction=Decimal("0.12"), side=-1)
++    r1 = exposure_rules({"open_risk_pct": "4.3", "long_risk_pct": "0", "short_risk_pct": "4.3"},
++                        max_open_risk_fraction=Decimal("0.12"), side=1)
++    r2 = exposure_rules({"open_risk_pct": "8.6", "long_risk_pct": "0", "short_risk_pct": "8.6"},
++                        max_open_risk_fraction=Decimal("0.12"), side=-1)
++    assert (r0.tier, r0.min_confidence, r0.risk_scale, r0.claude_required) == (0, 0.55, 1.0, False)
++    assert (r1.tier, r1.min_confidence, r1.risk_scale, r1.claude_required) == (1, 0.62, 0.75, False)
++    assert r2.tier == 2 and r2.claude_required and r2.risk_scale == 0.5 and r2.min_confidence == 0.73
++    assert exposure_rules({"open_risk_pct": "x"}, max_open_risk_fraction=Decimal("0.12"), side=1).tier == 2
++
++
++# ----------------------------------------------------------------------------- adattamento della proposta
++def _card(side=-1, setup="CONT_SHORT", stop="101.5", stop_bp=150.0, risk=1.0):
++    return Card("ETHUSDT", setup, side, 80, Decimal(stop), stop_bp, 56.0, Decimal("2"), risk)
++
++
++R0 = exposure_rules({"open_risk_pct": "0"}, max_open_risk_fraction=Decimal("0.12"), side=-1)
++
++
++def test_adjust_entry_rules():
++    p = Decimal("100")
++    low = adjust_entry(side=-1, price=p, stop=Decimal("101"), confidence=0.5, card=_card(), rules=R0,
++                       trend_4h=-1, trend_1h=-1, floor_bp=56.0)
++    assert not low.open and low.code == "v3_confidence_below_exposure_floor"
++    tight = adjust_entry(side=-1, price=p, stop=Decimal("100.3"), confidence=0.6, card=_card(), rules=R0,
++                         trend_4h=-1, trend_1h=-1, floor_bp=56.0)
++    assert tight.open and tight.stop_price == Decimal("101.5") and tight.code == "v3_stop_from_scanner"
++    no_card = adjust_entry(side=-1, price=p, stop=Decimal("100.3"), confidence=0.6, card=None, rules=R0,
++                           trend_4h=-1, trend_1h=-1, floor_bp=56.0)
++    assert no_card.open and no_card.code == "v3_stop_to_floor" and no_card.stop_price >= Decimal("100.56")
++    fine = adjust_entry(side=-1, price=p, stop=Decimal("101.2"), confidence=0.6, card=_card(), rules=R0,
++                        trend_4h=-1, trend_1h=-1, floor_bp=56.0)
++    assert fine.open and fine.stop_price is None and fine.risk_scale is None
++    wrong = adjust_entry(side=-1, price=p, stop=Decimal("99"), confidence=0.6, card=None, rules=R0,
++                         trend_4h=-1, trend_1h=-1, floor_bp=56.0)
++    assert not wrong.open
++
++
++def test_long_against_trend_needs_a_reversal_setup_and_gets_half_risk():
++    p = Decimal("100")
++    r = exposure_rules({"open_risk_pct": "0"}, max_open_risk_fraction=Decimal("0.12"), side=1)
++    blind = adjust_entry(side=1, price=p, stop=Decimal("99"), confidence=0.7, card=None, rules=r,
++                         trend_4h=-1, trend_1h=-1, floor_bp=56.0)
++    assert not blind.open and blind.code == "v3_long_against_trend_no_setup"
++    rev = adjust_entry(side=1, price=p, stop=Decimal("99"), confidence=0.7,
++                       card=_card(1, "RANGE_REVERSION", "98.8", 120.0, 0.5), rules=r, trend_4h=-1, trend_1h=0,
++                       floor_bp=56.0)
++    assert rev.open and rev.risk_scale == 0.5 and rev.counter_trend
++    with_trend = adjust_entry(side=1, price=p, stop=Decimal("99"), confidence=0.7, card=None, rules=r,
++                              trend_4h=1, trend_1h=1, floor_bp=56.0)
++    assert with_trend.open and with_trend.risk_scale is None
++
++
++def test_exit_snapshot_target_per_setup():
++    snap = {"version": "V3", "exit_policy": {"schema_version": 2, "take_profit_r": "2", "be_at_r": "1"},
++            "partial_take_profit": {"fraction": "0.35", "at_r": "1"}}
++    out = exit_snapshot_for(snap, Decimal("1.8"), "RANGE_REVERSION")
++    assert out["exit_policy"]["take_profit_r"] == "1.8" and out["v3"]["setup"] == "RANGE_REVERSION"
++    assert snap["exit_policy"]["take_profit_r"] == "2"                  # la fotografia della versione non cambia
++    assert exit_snapshot_for(snap, Decimal("0.9"), "X") is snap         # mai un target prima della parziale
++    assert target_for(None, 1) == Decimal("2") and target_for(_card(), 1) == Decimal("2")
++
++
++# ----------------------------------------------------------------------------- giro
++def test_cycle_candidates_skip_and_prompt():
++    pol = EvolutionPolicy("v3", 90, 55, 1)
++    cyc = V3Cycle(pol, roundtrip_cost_bp=Decimal("16"), max_cost_fraction_r=Decimal("0.3"),
++                  max_open_risk_fraction=Decimal("0.12"))
++    data = {"ETHUSDT": down_bars(), "SOLUSDT": down_bars(last_vol=100.0),
++            "BTCUSDT": {"15m": bars(40, M15, 100.0, 0.0), "1h": bars(40, H1, 100.0, 0.0)}}
++    mk = {"ETHUSDT": market(), "SOLUSDT": market(),
++          "BTCUSDT": market(m15={"ema_slow_gap_bp": "5", "ema_cross": 1}, m1h={"ema_slow_gap_bp": "5", "ema_cross": 1},
++                            m4h={"ema_slow_gap_bp": "-5", "ema_cross": 1})}
++    ranked = cyc.scan(1, ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], bars_of=lambda s: data[s],
++                      market_of=lambda s, b: mk[s], price_of=lambda s: data[s]["15m"][-1].close)
++    assert [k.symbol for k in ranked] == ["ETHUSDT", "SOLUSDT"]
++    assert cyc.errors == {"XRPUSDT": "scan_data_unavailable"} and cyc.scanned == 3
++    assert cyc.skip_reason("ETHUSDT") is None
++    assert cyc.skip_reason("SOLUSDT") == "scanner_rank_cut"            # max_ai_per_cycle = 1
++    assert cyc.skip_reason("BTCUSDT") == "scanner_no_setup"
++    block = cyc.prompt_block("ETHUSDT")
++    assert block["this_market"]["setup"] == "CONT_SHORT" and block["this_market"]["rank"] == 1
++    assert [r["symbol"] for r in block["cycle_ranking"]] == ["ETHUSDT", "SOLUSDT"]
++    json.dumps(block)
++
++
++def test_inactive_policy_is_refused():
++    with pytest.raises(ValueError):
++        V3Cycle(EvolutionPolicy("off"), roundtrip_cost_bp=Decimal("16"), max_cost_fraction_r=None,
++                max_open_risk_fraction=Decimal("0.12"))
+diff --git a/backend/tests/test_v3_exit_service.py b/backend/tests/test_v3_exit_service.py
+index 1e24c80..4d3564c 100644
+--- a/backend/tests/test_v3_exit_service.py
++++ b/backend/tests/test_v3_exit_service.py
+@@ -148,21 +148,38 @@ def test_monitor_exception_degrades_heartbeats_and_still_runs_commands(d):
+         r=svc.tick(NOW+5000)
+         assert r.state == "degraded"
+         assert not _healthy(d, NOW+5000)
+-    assert calls == ["commands", "monitor", "commands"]
++    # 02/12 (E8): il passaggio fallito si ritenta nello stesso minuto (limitato, vedi test successivo)
++    assert calls == ["commands", "monitor", "commands", "monitor"]
+     assert "secret" not in (d / BEAT_FILE).read_text()
+ 
+ 
+-def test_monitor_report_errors_degrade_until_next_successful_minute(d):
++def test_monitor_report_errors_degrade_until_a_successful_retry(d):
++    # 02/12 (E8): un errore transitorio del monitor non tiene piu' la salute degradata fino al minuto successivo
+     def monitor(t):
+         return MonitorReport(1, (), (("pid", "feed_error"),)) if t == NOW else MonitorReport(1, (), ())
+     with _fake_service(d, mon=monitor) as svc:
+         assert svc.tick(NOW).state == "degraded"
+         assert not _healthy(d)
+-        assert svc.tick(NOW+5000).state == "degraded"
++        assert svc.tick(NOW+5000).state == "healthy"
++        assert _healthy(d, NOW+5000)
+         assert svc.tick(NOW+60000).state == "healthy"
+         assert _healthy(d,NOW+60000)
+ 
+ 
++def test_monitor_retries_are_bounded_within_the_minute(d):
++    calls = []
++
++    def monitor(t):
++        calls.append(t)
++        return MonitorReport(1, (), (("pid", "feed_error"),))
++    with _fake_service(d, mon=monitor) as svc:
++        for k in range(6):                       # 6 tick nello stesso minuto: 1 passaggio + 2 ritentativi
++            assert svc.tick(NOW + k * 5000).state == "degraded"
++        assert not _healthy(d, NOW + 25_000)
++        svc.tick(NOW + 60_000)                   # minuto nuovo: un nuovo passaggio
++    assert calls == [NOW, NOW + 5000, NOW + 10_000, NOW + 60_000]
++
++
+ def test_commands_failure_degrades_even_when_monitor_succeeded(d):
+     called=[]
+     def cmd(t):
+@@ -604,3 +621,37 @@ def test_fifo_paths_fail_closed_without_waiting_for_writer(d):
+         (d / BEAT_FILE).unlink()
+         os.mkfifo(d / BEAT_FILE, 0o600)
+         assert not _healthy(d)
++
++
++def test_beat_is_dated_at_the_end_of_a_long_tick_when_a_clock_is_given(d):
++    # 02/12 (E8): tick di 12 s (rete delle candele con posizioni aperte). Con l'ora di inizio il battito risultava
++    # vecchio oltre 15 s mentre il servizio lavorava: salute "non verificata" e aperture valide rifiutate.
++    t = {"now": NOW}
++
++    def slow_monitor(now):
++        t["now"] = now + 12_000
++        return MonitorReport(1, (), ())
++    old = _fake_service(d, mon=slow_monitor)
++    with old:
++        old.tick(NOW)
++        assert not _healthy(d, NOW + 16_000)            # senza orologio: datato all'inizio (comportamento di prima)
++    svc = ExitService(run_id=RUN, data_dir=d, run_commands=lambda _: None, run_monitor=slow_monitor,
++                      beat_clock_ms=lambda: t["now"])
++    with svc:
++        assert svc.tick(NOW + 60_000).state == "healthy"
++        assert _healthy(d, NOW + 60_000 + 16_000)       # 4 s dopo la fine del lavoro: sano
++        assert not _healthy(d, NOW + 60_000 + 12_000 + 15_001)   # un servizio fermo invecchia come prima
++        beat = json.loads((d / BEAT_FILE).read_text())
++        assert beat["ts_ms"] == NOW + 72_000 and beat["last_monitor_ms"] == NOW + 60_000
++
++
++def test_beat_clock_anomalies_keep_the_tick_start(d):
++    for bad in (lambda: NOW - 1, lambda: NOW + 10 ** 9, lambda: "x", lambda: 1 / 0):
++        svc = ExitService(run_id=RUN, data_dir=d, run_commands=lambda _: None,
++                          run_monitor=lambda _: MonitorReport(0, (), ()), beat_clock_ms=bad)
++        with svc:
++            svc.tick(NOW)
++            assert json.loads((d / BEAT_FILE).read_text())["ts_ms"] == NOW
++    with pytest.raises(ValueError):
++        ExitService(run_id=RUN, data_dir=d, run_commands=lambda _: None,
++                    run_monitor=lambda _: MonitorReport(0, (), ()), beat_clock_ms="no")
+diff --git a/backend/tests/test_v3_live_evolution.py b/backend/tests/test_v3_live_evolution.py
+index 00f8294..4001e39 100644
+--- a/backend/tests/test_v3_live_evolution.py
++++ b/backend/tests/test_v3_live_evolution.py
+@@ -277,7 +277,10 @@ def test_the_real_open_path_records_the_active_version_snapshot(tmp_path):
+     root = CFG.parents[0]
+     wiring_src, serial_src = (root / "wiring.py").read_text(), (root / "open_serial.py").read_text()
+     assert "snapshot = strategy.snapshot() if strategy is not None else None" in wiring_src
+-    assert "strategy=snapshot)   # Brain Live Evolution" in wiring_src
++    # V3 (02/12): la fotografia passa per exit_snapshot_for (target del setup) SOLO con la V3 attiva; senza V3 snap e'
++    # la fotografia della versione, identica a prima
++    assert "snap = snapshot\n        if v3 is not None:" in wiring_src
++    assert "strategy=snap)       # Brain Live Evolution" in wiring_src
+     assert "legs=legs,\n                                strategy=strategy)" in serial_src
+     j = _journal(tmp_path)
+     pid = _long_eth(j, at=T0, strategy=_snapshot(j))
+diff --git a/backend/v3/brain_market/deepseek_l5.py b/backend/v3/brain_market/deepseek_l5.py
+index d6504dc..59daf36 100644
+--- a/backend/v3/brain_market/deepseek_l5.py
++++ b/backend/v3/brain_market/deepseek_l5.py
+@@ -68,7 +68,8 @@ class DeepSeekL5Analyst(Analyst):
+                  bars_source, view_params: ViewParams, market_params: MarketViewParams,
+                  menu: tuple[MenuItem, ...], spending_gate: SpendingGate | None = None,
+                  enabled: bool = False, max_tokens: int = 256, guidance: str | None = None,
+-                 portfolio_state=None, reasons_parser=None, context_of=None):
++                 portfolio_state=None, reasons_parser=None, context_of=None, scanner_of=None,
++                 fusion_guidance=None):
+         if type(max_tokens) is not int or not 1 <= max_tokens <= 65_536:
+             raise ValueError("invalid_max_tokens") from None
+         if type(view_params) is not ViewParams:
+@@ -86,6 +87,9 @@ class DeepSeekL5Analyst(Analyst):
+         self.reasons_parser = reasons_parser
+         # EX-10C: optional Fusion context source (symbol, timestamp_ms) -> dict; None = absent (unchanged payload)
+         self.context_of = context_of if callable(context_of) else None
++        # Evolution X V3 (02/12): scheda dello scanner e classifica del giro; testo Fusion della V3. None = come prima
++        self.scanner_of = scanner_of if callable(scanner_of) else None
++        self.fusion_guidance = fusion_guidance if isinstance(fusion_guidance, str) and fusion_guidance else None
+ 
+     def analyze(self, context: MarketContext, open_positions: list[Mapping]) -> BrainDecision:
+         if (not isinstance(context, MarketContext) or not _safe_str(context.symbol)
+@@ -141,7 +145,13 @@ class DeepSeekL5Analyst(Analyst):
+             except Exception:
+                 fusion = {"status": "unavailable", "reason": "context_error"}
+             info["fusion"] = fusion if isinstance(fusion, dict) else {"status": "unavailable", "reason": "no_context"}
+-        info_json = json.dumps(info, sort_keys=True)
++        if self.scanner_of is not None:
++            try:
++                scan = self.scanner_of(context.symbol)
++            except Exception:
++                scan = None
++            info["scanner"] = scan if isinstance(scan, dict) else {"status": "unavailable"}
++        info_json = json.dumps(info, sort_keys=True, default=str)
+         sources = ["deepseek:analysis"] + [
+             key + ":paper_position_observation" for key in ("falco", "toro")
+             if key in peer_positions]
+@@ -151,7 +161,7 @@ class DeepSeekL5Analyst(Analyst):
+             "messages": [
+                 {"role": "system", "content": (SYSTEM_PROMPT if self.guidance is None
+                                                else SYSTEM_PROMPT + " " + self.guidance)
+-                 + ("" if self.context_of is None else " " + FUSION_GUIDANCE)},
++                 + ("" if self.context_of is None else " " + (self.fusion_guidance or FUSION_GUIDANCE))},
+                 {"role": "user", "content": info_json},
+             ],
+         }
+diff --git a/backend/v3/evolution_v3.py b/backend/v3/evolution_v3.py
+new file mode 100644
+index 0000000..12cc812
+--- /dev/null
++++ b/backend/v3/evolution_v3.py
+@@ -0,0 +1,572 @@
++"""Evolution X V3 (02/12/2026): scanner quantitativo, selettivita' per esposizione, prompt operativo.
++
++Attiva SOLO con la versione di strategia che contiene ``brain_unico.evolution.mode = "v3"`` (sovrapposizione Live
++Evolution, journaled, con rollback a V2). Senza quel blocco il Brain si comporta esattamente come prima.
++
++Principi (indirizzo del proprietario, 02/12):
++* **Ricerca attiva.** Ogni giro (15 minuti) lo scanner deterministico guarda TUTTI i mercati, a costo AI zero, e
++  produce una scheda per ogni setup trovato: lato, punteggio, stop dinamico (ATR 1h e struttura del mercato, base
++  1,2 ATR, mai sotto la soglia dei costi), target in R del setup. DeepSeek analizza i migliori candidati del giro,
++  confrontandoli fra loro (riceve la classifica del giro), non i mercati a turno.
++* **RSI, volatilita' e Ghost aiutano, non vietano.** Sono correzioni del punteggio (con il motivo registrato), non
++  filtri: un setup penalizzato puo' ancora essere analizzato se resta fra i migliori.
++* **Selettivita' per esposizione.** Portafoglio vuoto: soglia bassa e rischio pieno. Piu' rischio aperto: soglia piu'
++  alta, rischio ridotto e, oltre i due terzi del tetto, conferma di Claude obbligatoria. Sempre DENTRO i limiti del
++  RiskManager (mai piu' rischio di quello autorizzato: la scala puo' solo ridurlo).
++* **Nessuna autorita' nuova.** Scanner, Ghost e Forecast sono informazioni; decidono DeepSeek, l'arbitro con Claude e
++  poi RiskManager, Profit Guardian, Credit Guardian e il servizio indipendente delle uscite, come prima.
++
++Funzioni pure (niente rete, niente orologio, niente scritture) salvo ``V3Cycle``, che tiene in memoria le schede del
++giro in corso per il prompt, il filtro di analisi e il target della posizione aperta.
++"""
++from __future__ import annotations
++
++from dataclasses import dataclass, field
++from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation
++import math
++from typing import Callable, Mapping, Optional, Sequence
++
++SETUPS = ("CONT_SHORT", "CONT_LONG", "BREAKOUT", "RANGE_REVERSION", "CONTRARIAN")
++TARGET_R = {"CONT_SHORT": Decimal("2"), "CONT_LONG": Decimal("2"), "BREAKOUT": Decimal("2"),
++            "RANGE_REVERSION": Decimal("1.8"), "CONTRARIAN": Decimal("1.8")}
++DEFAULT_TARGET_R = Decimal("2")
++STOP_ATR = 1.2              # riferimento iniziale: 1,2 ATR 1h oltre l'ingresso
++STOP_ATR_MAX = 2.2          # una struttura piu' lontana non allarga lo stop oltre 2,2 ATR
++STRUCTURE_PAD_ATR = 0.2     # margine oltre il massimo/minimo recente
++STRUCTURE_BARS = 8          # due ore di candele da 15 minuti
++COST_FLOOR_PAD = 1.05       # lo stop minimo resta un 5 % sopra la soglia dei costi del filtro
++LOW_VOL_BP = 90.0           # ATR 1h sotto lo 0,9 %: penalita' (golden: ingressi a bassa volatilita' perdenti)
++COUNTER_TREND_RISK = 0.5    # setup contro il trend 4h: rischio dimezzato (sperimentale)
++SCAN_TOP_IN_PROMPT = 8
++
++
++# ----------------------------------------------------------------------------- politica
++@dataclass(frozen=True)
++class EvolutionPolicy:
++    mode: str = "off"                      # off | v3
++    deepseek_timeout_s: int = 30           # V2: 30 s fissi nel trasporto
++    scanner_min_score: int = 55
++    max_ai_per_cycle: int = 6
++
++    @property
++    def active(self) -> bool:
++        return self.mode == "v3"
++
++
++EVOLUTION_KEYS = {"mode", "deepseek_timeout_s", "scanner_min_score", "max_ai_per_cycle"}
++EVOLUTION_DEFAULTS = {"mode": "v3", "deepseek_timeout_s": 90, "scanner_min_score": 55, "max_ai_per_cycle": 6}
++
++
++def evolution_from_config(raw) -> Optional[EvolutionPolicy]:
++    if raw is None:
++        return None
++    if not isinstance(raw, Mapping) or set(raw) != EVOLUTION_KEYS:
++        raise ValueError("invalid_evolution")
++    if raw["mode"] not in ("off", "v3"):
++        raise ValueError("invalid_evolution")
++    for k, lo, hi in (("deepseek_timeout_s", 30, 180), ("scanner_min_score", 40, 90), ("max_ai_per_cycle", 1, 12)):
++        if type(raw[k]) is not int or not lo <= raw[k] <= hi:
++            raise ValueError("invalid_evolution")
++    return EvolutionPolicy(raw["mode"], raw["deepseek_timeout_s"], raw["scanner_min_score"], raw["max_ai_per_cycle"])
++
++
++# ----------------------------------------------------------------------------- lettura della vista di mercato
++def _tf(market, name: str) -> Optional[Mapping]:
++    for e in (market or {}).get("timeframes", ()) if isinstance(market, Mapping) else ():
++        if isinstance(e, Mapping) and e.get("tf") == name and e.get("status") == "ok":
++            return e
++    return None
++
++
++def _num(e: Optional[Mapping], key: str) -> Optional[float]:
++    if e is None:
++        return None
++    try:
++        v = float(e.get(key))
++    except (TypeError, ValueError):
++        return None
++    return v if math.isfinite(v) else None
++
++
++def trend_of(market, tf: str) -> Optional[int]:
++    e = _tf(market, tf)
++    gap, cross = _num(e, "ema_slow_gap_bp"), _num(e, "ema_cross")
++    if gap is None or cross is None:
++        return None
++    if gap > 0 and cross == 1:
++        return 1
++    if gap < 0 and cross == -1:
++        return -1
++    return 0
++
++
++def btc_bias(market) -> int:
++    """+1 / -1 se BTC ha trend concorde su 1h e 4h, altrimenti 0 (contesto, mai un divieto)."""
++    t1, t4 = trend_of(market, "1h"), trend_of(market, "4h")
++    return t1 if t1 is not None and t1 != 0 and t1 == t4 else 0
++
++
++# ----------------------------------------------------------------------------- scanner
++@dataclass(frozen=True)
++class Card:
++    symbol: str
++    setup: str
++    side: int
++    score: int
++    stop_price: Decimal
++    stop_bp: float
++    min_stop_bp: float
++    target_r: Decimal
++    risk_scale: float                       # 1.0 = rischio pieno; 0.5 per i setup contro il trend 4h
++    notes: tuple = ()
++    features: dict = field(default_factory=dict)
++
++    def payload(self, rank: Optional[int] = None) -> dict:
++        out = {"symbol": self.symbol, "setup": self.setup, "side": self.side, "score": self.score,
++               "stop_price": str(self.stop_price), "stop_bp": round(self.stop_bp, 1),
++               "min_stop_bp": round(self.min_stop_bp, 1), "target_r": str(self.target_r),
++               "risk_scale": self.risk_scale, "notes": list(self.notes), "features": dict(self.features)}
++        if rank is not None:
++            out["rank"] = rank
++        return out
++
++    def row(self, rank: int) -> dict:
++        """Riga compatta della classifica del giro (per il confronto fra mercati)."""
++        f = self.features
++        return {"rank": rank, "symbol": self.symbol, "setup": self.setup, "side": self.side, "score": self.score,
++                "atr_1h_bp": f.get("atr_1h_bp"), "rsi_1h": f.get("rsi_1h"), "vol_ratio_15m": f.get("vol_ratio_15m"),
++                "target_r": str(self.target_r)}
++
++
++def min_stop_bp(roundtrip_cost_bp: float, max_cost_fraction_r: Optional[float]) -> float:
++    if not max_cost_fraction_r:
++        return 0.0
++    return roundtrip_cost_bp / max_cost_fraction_r * COST_FLOOR_PAD
++
++
++def _quantize_like(value: float, price: Decimal) -> Decimal:
++    places = max(-price.as_tuple().exponent, 8)
++    return Decimal(repr(value)).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_EVEN)
++
++
++def dynamic_stop(side: int, price: Decimal, bars15: Sequence, atr_1h_bp: float, floor_bp: float) -> tuple[Decimal, float]:
++    """Stop oltre la struttura recente (massimo/minimo delle ultime 2 ore) e almeno 1,2 ATR 1h; mai oltre 2,2 ATR,
++    mai sotto la soglia dei costi. Ritorna (prezzo dello stop, distanza in bp)."""
++    p = float(price)
++    atr_px = p * atr_1h_bp / 1e4
++    recent = list(bars15[-STRUCTURE_BARS:])
++    if side == -1:
++        struct = max(float(b.high) for b in recent) - p if recent else 0.0
++    else:
++        struct = p - min(float(b.low) for b in recent) if recent else 0.0
++    dist = max(STOP_ATR * atr_px, max(struct, 0.0) + STRUCTURE_PAD_ATR * atr_px)
++    dist = min(dist, STOP_ATR_MAX * atr_px) if atr_px > 0 else dist
++    dist = max(dist, p * floor_bp / 1e4)
++    stop = p - dist if side == 1 else p + dist
++    return _quantize_like(stop, price), dist / p * 1e4
++
++
++def scan_symbol(symbol: str, *, price: Decimal, bars_by_tf: Mapping[str, Sequence], market: Mapping,
++                btc: int = 0, funding: Optional[float] = None, setup_stats: Optional[Mapping] = None,
++                roundtrip_cost_bp: float = 16.0, max_cost_fraction_r: Optional[float] = 0.3) -> Optional[Card]:
++    """La migliore scheda di setup del mercato, o None (nessun setup). Solo candele chiuse gia' validate."""
++    b15 = list(bars_by_tf.get("15m") or ())
++    b1h = list(bars_by_tf.get("1h") or ())
++    e15, e1h = _tf(market, "15m"), _tf(market, "1h")
++    if len(b15) < 22 or len(b1h) < 25 or e15 is None or e1h is None:
++        return None
++    atr1h = _num(e1h, "atr_bp")
++    if not atr1h or atr1h <= 0:
++        return None
++    t1, t4 = trend_of(market, "1h"), trend_of(market, "4h")
++    rsi15, rsi1h = _num(e15, "rsi"), _num(e1h, "rsi")
++    pb15, adx1h = _num(e15, "bb_pct_b"), _num(e1h, "adx")
++    hist15, gap15, dpos15 = _num(e15, "macd_hist_bp"), _num(e15, "ema_fast_gap_bp"), _num(e15, "donchian_pos")
++    regime1h = e1h.get("regime")
++    prior = b15[-21:-1]
++    hi20, lo20 = max(float(b.high) for b in prior), min(float(b.low) for b in prior)
++    last = b15[-1]
++    c = float(last.close)
++    vols = [float(b.volume) for b in prior]
++    mean_vol = sum(vols) / len(vols) if vols else 0.0
++    vol_ratio = float(last.volume) / mean_vol if mean_vol > 0 else None
++    breakdown, breakout = c < lo20, c > hi20
++    ref24 = float(b1h[-25].close)
++    roc24_bp = (c / ref24 - 1) * 1e4 if ref24 > 0 else 0.0
++    features = {"trend_1h": t1, "trend_4h": t4, "atr_1h_bp": round(atr1h, 1),
++                "rsi_15m": None if rsi15 is None else round(rsi15, 1), "rsi_1h": None if rsi1h is None else round(rsi1h, 1),
++                "vol_ratio_15m": None if vol_ratio is None else round(vol_ratio, 2), "roc_24h_bp": round(roc24_bp, 1),
++                "breakout": 1 if breakout else -1 if breakdown else 0, "adx_1h": None if adx1h is None else round(adx1h, 1),
++                "regime_1h": regime1h, "btc_bias": btc,
++                "funding_bp": None if funding is None else round(funding * 1e4, 2)}
++
++    found = []                                            # (setup, side, base, notes)
++    for side, t_ok, brk in ((-1, t4 == -1 and t1 == -1, breakdown), (1, t4 == 1 and t1 == 1, breakout)):
++        if not t_ok:
++            continue
++        pull = (hist15 is not None and gap15 is not None and dpos15 is not None
++                and hist15 * side > 0 and gap15 * side > 0 and (dpos15 <= 0.25 if side == -1 else dpos15 >= 0.75))
++        if brk or pull:
++            found.append(("CONT_SHORT" if side == -1 else "CONT_LONG", side, 62 if brk else 55,
++                          ["breakdown" if side == -1 and brk else "breakout" if brk else "momentum_strong"]))
++    if (breakout or breakdown) and vol_ratio is not None and vol_ratio >= 1.5:
++        side = 1 if breakout else -1
++        if not any(f[1] == side for f in found):
++            found.append(("BREAKOUT", side, 55, ["breakout" if breakout else "breakdown", "volume_confirms"]))
++    if (regime1h == "RANGE" or (adx1h is not None and adx1h < 20)) and pb15 is not None and rsi15 is not None:
++        if pb15 <= 0.05 and rsi15 <= 30:
++            found.append(("RANGE_REVERSION", 1, 52, ["range", "near_support"]))
++        elif pb15 >= 0.95 and rsi15 >= 70:
++            found.append(("RANGE_REVERSION", -1, 52, ["range", "near_resistance"]))
++    if funding is not None and abs(funding) >= 0.0003 and rsi1h is not None:
++        if funding > 0 and roc24_bp >= 300 and rsi1h >= 68:
++            found.append(("CONTRARIAN", -1, 50, ["overextended", "funding_adverse"]))
++        elif funding < 0 and roc24_bp <= -300 and rsi1h <= 32:
++            found.append(("CONTRARIAN", 1, 50, ["overextended", "funding_adverse"]))
++    if not found:
++        return None
++
++    floor = min_stop_bp(roundtrip_cost_bp, max_cost_fraction_r)
++    best = None
++    for setup, side, base, notes in found:
++        score, notes = base, list(notes)
++        if vol_ratio is not None and vol_ratio >= 1.5:
++            score += 10 if vol_ratio < 2.5 else 15
++            if "volume_confirms" not in notes:
++                notes.append("volume_confirms")
++        elif vol_ratio is not None and vol_ratio < 0.7:
++            score -= 5
++            notes.append("volume_weak")
++        if btc != 0:
++            score += 5 if btc == side else -5
++        exhausted = rsi1h is not None and ((side == -1 and rsi1h < 30) or (side == 1 and rsi1h > 70))
++        if exhausted and setup in ("CONT_SHORT", "CONT_LONG", "BREAKOUT"):
++            score -= 12                                   # golden: SHORT in ipervenduto perdenti (aiuto, non divieto)
++            notes.append("overextended")
++        if atr1h < LOW_VOL_BP and setup in ("CONT_SHORT", "CONT_LONG", "BREAKOUT"):
++            score -= 10                                   # golden: continuazione a bassa volatilita' perdente
++            notes.append("volatility_low")
++        counter = t4 is not None and t4 != 0 and t4 != side
++        risk_scale = COUNTER_TREND_RISK if counter else 1.0
++        if counter:
++            notes.append("trend_change" if setup in ("RANGE_REVERSION", "CONTRARIAN") else "conflicting_signals")
++        stat = (setup_stats or {}).get(setup) if isinstance(setup_stats, Mapping) else None
++        if isinstance(stat, Mapping):
++            state = stat.get("state")
++            if state == "cold":
++                score -= 15                               # Ghost: il setup perde nelle ultime prove (in attesa)
++                notes.append("setup_weak")
++            elif state == "hot":
++                score += 5
++                notes.append("setup_strong")
++        score = max(0, min(100, int(score)))
++        stop, stop_bp = dynamic_stop(side, price, b15, atr1h, floor)
++        card = Card(symbol, setup, side, score, stop, stop_bp, floor, TARGET_R[setup], risk_scale,
++                    tuple(dict.fromkeys(notes)), features)
++        if best is None or card.score > best.score:
++            best = card
++    return best
++
++
++def rank_cards(cards: Sequence[Card]) -> list[Card]:
++    return sorted(cards, key=lambda k: (-k.score, k.symbol))
++
++
++# ----------------------------------------------------------------------------- selettivita' per esposizione
++@dataclass(frozen=True)
++class ExposureRules:
++    tier: int
++    min_confidence: float
++    risk_scale: float
++    claude_required: bool
++    utilization: float
++    same_side_penalty: bool = False
++
++
++def exposure_rules(portfolio: Mapping, *, max_open_risk_fraction: float, side: int) -> ExposureRules:
++    """Scala pre-registrata. Esposizione = rischio aperto / tetto del rischio aperto (dal RiskManager).
++    Dati illeggibili = il gradino piu' prudente (mai il contrario)."""
++    try:
++        open_pct = float(portfolio.get("open_risk_pct", 0))
++        side_pct = float(portfolio.get("long_risk_pct" if side == 1 else "short_risk_pct", 0))
++        cap = float(max_open_risk_fraction) * 100
++        if not (math.isfinite(open_pct) and math.isfinite(side_pct) and cap > 0):
++            raise ValueError
++    except (TypeError, ValueError, AttributeError):
++        return ExposureRules(2, 0.70, 0.5, True, 1.0)
++    u = max(0.0, open_pct / cap)
++    if u < 1 / 3:
++        r = ExposureRules(0, 0.55, 1.0, False, u)
++    elif u < 2 / 3:
++        r = ExposureRules(1, 0.62, 0.75, False, u)
++    else:
++        r = ExposureRules(2, 0.70, 0.5, True, u)
++    # concentrazione: se il lato del nuovo ingresso porta gia' il 60 % del rischio aperto (crypto correlate a BTC)
++    if open_pct > 0 and side_pct / open_pct >= 0.6:
++        r = ExposureRules(r.tier, round(r.min_confidence + 0.03, 2), r.risk_scale, r.claude_required, u, True)
++    return r
++
++
++# ----------------------------------------------------------------------------- prompt
++V3_GUIDANCE = (
++    'Operating mission (Evolution X V3, single PAPER Brain, 2000 USDT): an active intraday trader in the spirit of '
++    'the original Falco, Toro and Brain bots. When the portfolio is empty, look actively for the best opportunity; '
++    'you are never obliged to trade, and NO_TRADE stays valid when no setup has an edge after about 16 bp round-trip '
++    'costs. Every 15 minutes a deterministic scanner checks all markets and the optional scanner object gives the '
++    'setup card of THIS market (setup, side, score, a dynamic stop already computed from 1.2 ATR 1h and the recent '
++    'market structure, the minimum stop min_stop_bp and the target in R) and the ranking of the best candidates of '
++    'this cycle across all markets: compare this market with them. Setups: CONT_SHORT / CONT_LONG (trend continuation '
++    'with 1h and 4h aligned, breakout or momentum), BREAKOUT (range break with volume), RANGE_REVERSION (band '
++    'extremes in a range), CONTRARIAN (crowded funding with overextension). Treat LONG and SHORT symmetrically. RSI, '
++    'volatility and Ghost results are already reflected in the score as help, not as prohibitions: you may still open '
++    'a penalized setup if the market data justify it. Prefer the scanner stop; a stop closer than min_stop_bp is '
++    'replaced by the code with the scanner stop (same money at risk, smaller size). Propose a trade only if the first '
++    'target (the card target_r, 1.8 to 2 R) is plausibly reachable within hours. The code sizes the position from '
++    'the stop (at most about 4.3 percent of equity at risk, less when the portfolio already carries risk), picks the '
++    'leverage between 15x and 50x by itself (your leverage field is ignored), banks about 35 percent at 1R, moves the '
++    'stop to break-even and trails the rest toward the target. Selectivity grows with exposure: the portfolio object '
++    'gives open risk, free slots and the guardian mode (NORMAL active, SELECTIVE pickier, PROTECTED only exceptional '
++    'setups). With OPEN you may add "reasons" (up to 6 codes from: trend_up, trend_down, trend_weakening, '
++    'trend_change, breakout, breakdown, pullback, range, momentum_strong, momentum_fading, volume_confirms, '
++    'volume_weak, volatility_high, volatility_low, near_support, near_resistance, overextended, conflicting_signals, '
++    'reversal_risk, costs_high, funding_adverse, liquidity_thin, risk_concentration, setup_strong, setup_weak) and '
++    '"uncertain": true when signals conflict; a senior consultant may then review the trade. Each OPEN is ONE '
++    'position with one entry. Add "scale_in": true only if a second entry at a clearly better price is a realistic '
++    'plan without invalidating the thesis.')
++
++V3_FUSION_GUIDANCE = (
++    'If the optional fusion field is present, it is a read-only advisory synthesis from the Evolution X radar, '
++    'forecast models and memory, built from closed candles only. Forecast models (Kronos, Chronos, LightGBM) are '
++    'research: their consultative direction and 30-minute median, when listed, are one more opinion with a measured '
++    'track record, never a reason by themselves, never orders and never probabilities of profit. Unavailable or '
++    'stale sources carry no evidence. Agreements and divergences are facts. NO_TRADE remains always valid.')
++
++
++# ----------------------------------------------------------------------------- stato del giro
++class V3Cycle:
++    """Schede del giro in corso (in memoria). Scritto solo dal thread del runner, letto dagli analisti dello stesso
++    giro. Un errore di scansione su un mercato lo lascia senza scheda: nessuna analisi AI per lui in questo giro."""
++
++    def __init__(self, policy: EvolutionPolicy, *, roundtrip_cost_bp: Decimal, max_cost_fraction_r: Optional[Decimal],
++                 max_open_risk_fraction: Decimal):
++        if type(policy) is not EvolutionPolicy or not policy.active:
++            raise ValueError("invalid_v3_policy")
++        self.policy = policy
++        self.cost_bp = float(roundtrip_cost_bp)
++        self.max_cost = None if max_cost_fraction_r is None else float(max_cost_fraction_r)
++        self.max_open_risk = float(max_open_risk_fraction)
++        self.slot_ms: Optional[int] = None
++        self.cards: dict[str, Card] = {}
++        self.ranked: list[Card] = []
++        self.errors: dict[str, str] = {}
++        self.analysed: list[str] = []
++        self.scanned = 0
++
++    @property
++    def min_stop_bp(self) -> float:
++        return min_stop_bp(self.cost_bp, self.max_cost)
++
++    def scan(self, slot_ms: int, symbols: Sequence[str], *, bars_of: Callable[[str], Mapping],
++             market_of: Callable[[str, Mapping], Mapping], price_of: Callable[[str], Decimal],
++             funding_of: Optional[Callable[[str], Optional[float]]] = None,
++             setup_stats: Optional[Mapping] = None) -> list[Card]:
++        self.slot_ms, self.cards, self.ranked, self.errors, self.analysed = slot_ms, {}, [], {}, []
++        markets, bars, prices = {}, {}, {}
++        for sym in symbols:
++            try:
++                bars[sym] = bars_of(sym)
++                markets[sym] = market_of(sym, bars[sym])
++                prices[sym] = price_of(sym)
++            except Exception:
++                self.errors[sym] = "scan_data_unavailable"
++        self.scanned = len(markets)
++        btc = btc_bias(markets.get("BTCUSDT")) if "BTCUSDT" in markets else 0
++        for sym in markets:
++            try:
++                funding = None
++                if funding_of is not None and _overextended(markets[sym]):
++                    try:
++                        funding = funding_of(sym)
++                    except Exception:
++                        funding = None
++                card = scan_symbol(sym, price=prices[sym], bars_by_tf=bars[sym], market=markets[sym], btc=btc,
++                                   funding=funding, setup_stats=setup_stats, roundtrip_cost_bp=self.cost_bp,
++                                   max_cost_fraction_r=self.max_cost)
++            except Exception:
++                self.errors[sym] = "scan_error"
++                continue
++            if card is not None:
++                self.cards[sym] = card
++        self.ranked = rank_cards(self.cards.values())
++        return self.ranked
++
++    def candidates(self) -> list[str]:
++        """Mercati da far analizzare all'AI, in ordine di punteggio (solo sopra la soglia)."""
++        return [k.symbol for k in self.ranked if k.score >= self.policy.scanner_min_score]
++
++    def skip_reason(self, symbol: str) -> Optional[str]:
++        """None = analizzare; altrimenti il codice del salto (nessuna spesa AI)."""
++        cands = self.candidates()
++        if symbol not in cands:
++            return "scanner_no_setup"
++        if cands.index(symbol) >= self.policy.max_ai_per_cycle:
++            return "scanner_rank_cut"
++        return None
++
++    def card(self, symbol: str) -> Optional[Card]:
++        return self.cards.get(symbol)
++
++    def prompt_block(self, symbol: str) -> dict:
++        card = self.cards.get(symbol)
++        rank = next((i + 1 for i, k in enumerate(self.ranked) if k.symbol == symbol), None)
++        return {"status": "ok", "slot_ms": self.slot_ms, "markets_scanned": self.scanned,
++                "this_market": None if card is None else card.payload(rank),
++                "cycle_ranking": [k.row(i + 1) for i, k in enumerate(self.ranked[:SCAN_TOP_IN_PROMPT])],
++                "candidates_total": len(self.candidates()), "min_stop_bp": round(self.min_stop_bp, 1)}
++
++
++def _overextended(market) -> bool:
++    e1h = _tf(market, "1h")
++    rsi = _num(e1h, "rsi")
++    return rsi is not None and (rsi >= 68 or rsi <= 32)
++
++
++# ----------------------------------------------------------------------------- adattamento della proposta
++@dataclass(frozen=True)
++class V3Adjustment:
++    open: bool
++    code: str                              # codice registrato (anche quando si apre)
++    stop_price: Optional[Decimal] = None   # stop da usare (None = invariato)
++    risk_scale: Optional[float] = None     # quota del rischio per trade (None = pieno)
++    claude_required: bool = False
++    counter_trend: bool = False
++    rules: Optional[ExposureRules] = None
++
++
++def adjust_entry(*, side: int, price: Decimal, stop: Decimal, confidence: float, card: Optional[Card],
++                 rules: ExposureRules, trend_4h: Optional[int], trend_1h: Optional[int],
++                 floor_bp: float) -> V3Adjustment:
++    """Regole V3 sulla proposta di DeepSeek, prima del filtro dei costi, del consulto e del RiskManager.
++
++    * confidenza sotto la soglia del gradino di esposizione -> nessuna apertura;
++    * LONG contro il trend (1h e 4h non entrambi al rialzo): solo se lo scanner ha un setup LONG di inversione o
++      contrarian su quel mercato (sperimentale, rischio dimezzato), altrimenti nessuna apertura (lezione storica:
++      i LONG contro trend sono stati negativi);
++    * stop piu' vicino del minimo: sostituito dallo stop dello scanner (stesso lato) o portato al minimo. La perdita
++      allo stop resta quella autorizzata: il codice ridimensiona la posizione dallo stop;
++    * rischio = gradino di esposizione x scheda (contro trend 0,5)."""
++    if not isinstance(confidence, (int, float)) or confidence < rules.min_confidence:
++        return V3Adjustment(False, "v3_confidence_below_exposure_floor", rules=rules)
++    counter = False
++    scale = rules.risk_scale
++    same_card = card is not None and card.side == side
++    if side == 1 and not (trend_1h == 1 and trend_4h == 1):
++        if not (same_card and card.setup in ("RANGE_REVERSION", "CONTRARIAN", "BREAKOUT")):
++            return V3Adjustment(False, "v3_long_against_trend_no_setup", rules=rules)
++        counter = True
++    if same_card:
++        scale *= card.risk_scale
++        counter = counter or card.risk_scale < 1
++    if side == 1 and counter:
++        scale = min(scale, COUNTER_TREND_RISK)
++    p = float(price)
++    if p <= 0:
++        return V3Adjustment(False, "v3_price_invalid", rules=rules)
++
++    def dist(s: Decimal) -> float:
++        """Distanza in bp dal prezzo ATTUALE, negativa se lo stop e' dal lato sbagliato."""
++        return side * (p - float(s)) / p * 1e4
++
++    def floor_stop() -> Decimal:
++        d = p * floor_bp * 1.001 / 1e4
++        return _quantize_like(p - d if side == 1 else p + d, price)
++
++    card_ok = same_card and dist(card.stop_price) >= floor_bp
++    new_stop, code = None, "v3_ok"
++    if dist(stop) <= 0:
++        if not same_card:
++            return V3Adjustment(False, "v3_stop_wrong_side", rules=rules)
++        new_stop, code = (card.stop_price, "v3_stop_from_scanner") if card_ok else (floor_stop(), "v3_stop_to_floor")
++    elif dist(stop) < floor_bp:
++        new_stop, code = (card.stop_price, "v3_stop_from_scanner") if card_ok else (floor_stop(), "v3_stop_to_floor")
++    scale = round(min(1.0, max(0.0, scale)), 4)
++    return V3Adjustment(True, code, new_stop, None if scale >= 1 else scale, rules.claude_required, counter, rules)
++
++
++def target_for(card: Optional[Card], side: int) -> Decimal:
++    return card.target_r if card is not None and card.side == side else DEFAULT_TARGET_R
++
++
++def exit_snapshot_for(snapshot: Optional[dict], target_r: Decimal, setup: Optional[str]) -> Optional[dict]:
++    """Fotografia della posizione con il target del setup (il servizio delle uscite gestisce ogni posizione con la
++    SUA fotografia). Il resto delle regole d'uscita resta quello della versione."""
++    if not isinstance(snapshot, dict) or not isinstance(snapshot.get("exit_policy"), dict):
++        return snapshot
++    snap = dict(snapshot)
++    ep = dict(snap["exit_policy"])
++    try:
++        tp = Decimal(str(target_r))
++    except (InvalidOperation, ValueError):
++        return snapshot
++    part = snap.get("partial_take_profit")
++    if isinstance(part, dict):
++        try:
++            if Decimal(str(part.get("at_r"))) >= tp:      # coerenza: la parziale prima del target
++                return snapshot
++        except (InvalidOperation, ValueError):
++            return snapshot
++    ep["take_profit_r"] = str(tp)
++    snap["exit_policy"] = ep
++    snap["v3"] = {"setup": setup, "target_r": str(tp)}
++    return snap
++
++
++# ----------------------------------------------------------------------------- versione di strategia V3
++# Sovrapposizione Live Evolution registrata nel journal come versione "V3" (genitore: la base V2 della run). Solo
++# parametri ammessi da ``strategy_versions.ALLOWED``: rischio, leva, margini, capitale, perdite giornaliere, Guardian,
++# salvadanaio, budget AI, mercati e modello NON sono toccati. Rollback: attivare di nuovo V2 (nessun reset).
++V3_OVERLAY = {
++    "cycle_minutes": 15,
++    "exit_policy.take_profit_r": "2",          # target di base; ogni posizione registra quello del suo setup (1,8-2 R)
++    "exit_policy.be_at_r": "1",                 # pareggio dopo la presa parziale
++    "exit_policy.trail_at_r": "1.5",
++    "exit_policy.trail_dist_r": "0.8",
++    "brain_unico.partial_take_profit.fraction": "0.35",
++    "brain_unico.partial_take_profit.at_r": "1",
++    "brain_unico.entry_policy.long_trend_filter": False,     # sostituito dalla regola LONG legata al setup (V3)
++    "brain_unico.entry_policy.min_confidence": None,         # sostituita dalla scala di esposizione (V3)
++    "brain_unico.entry_policy.consult_limit_fallback": "half_risk",
++    "brain_unico.evolution.mode": "v3",
++    "brain_unico.evolution.deepseek_timeout_s": 90,
++    "brain_unico.evolution.scanner_min_score": 55,
++    "brain_unico.evolution.max_ai_per_cycle": 6,
++}
++
++
++def v3_strategy_request(*, parent: str, request_id: str, approved_by: str, now_ms: int,
++                        reason: str = "Evolution X V3 sperimentale (approvazione del proprietario)") -> dict:
++    """Contenuto di ``strategy_request.json`` che registra e attiva la versione V3 (lo stesso formato di
++    ``strategy_versions.approve``): il runner lo rivalida e lo applica fra un giro e l'altro."""
++    from backend.v3.strategy_versions import LABELS, _ID_RE, _sha, validate_overlay
++    if not _ID_RE.fullmatch(request_id):
++        raise ValueError("invalid_request_id")
++    ov = validate_overlay(V3_OVERLAY)
++    prop = {"id": request_id, "text": "Evolution X V3: scanner su 27 mercati ogni 15 minuti, DeepSeek sui migliori "
++                                      "candidati, selettivita' per esposizione, stop ATR, target 1,8-2 R",
++            "action": "new_version", "version": "V3", "parent": parent, "overlay": ov,
++            "changes": [[k, None, v] for k, v in ov.items()], "rollback": False, "created_ms": now_ms,
++            "overlay_sha": _sha(ov)}
++    assert all(k in LABELS for k in ov)
++    return {"proposal": prop, "approved_by": str(approved_by)[:60], "approved_at_ms": now_ms,
++            "reason": " ".join(reason.split())[:300]}
++
++
++def rollback_request(*, current: str, to: str, request_id: str, approved_by: str, now_ms: int) -> dict:
++    """Richiesta di ritorno a una versione registrata (tipicamente V2): nessun reset, vale per le nuove aperture."""
++    from backend.v3.strategy_versions import _ID_RE, _sha
++    if not _ID_RE.fullmatch(request_id):
++        raise ValueError("invalid_request_id")
++    prop = {"id": request_id, "text": f"Rollback a {to}", "action": "activate", "version": to, "parent": current,
++            "overlay": {}, "changes": [], "rollback": True, "created_ms": now_ms, "overlay_sha": _sha({})}
++    return {"proposal": prop, "approved_by": str(approved_by)[:60], "approved_at_ms": now_ms,
++            "reason": f"Rollback a {to}"}
+diff --git a/backend/v3/runner/consult.py b/backend/v3/runner/consult.py
+index a0cc5f8..6ee6b87 100644
+--- a/backend/v3/runner/consult.py
++++ b/backend/v3/runner/consult.py
+@@ -50,6 +50,13 @@ ENTRY_PROMPT = (
+     'add "confidence" (0 to 1) and "reasons" (up to 6 codes from: ' + _CODES + '). The code sizes the position from '
+     'the stop (about 4.3 percent of equity at risk), picks leverage 15x-50x, takes 35 percent at 2R and manages the '
+     'rest toward 3.5R; round-trip costs about 16 bp. Contest when the edge after costs is unclear. No orders, no tools.')
++# Evolution X V3 (02/12): stesse regole di consulto, geometria d'uscita della V3 e scheda dello scanner
++ENTRY_PROMPT_V3 = ENTRY_PROMPT.replace(
++    'takes 35 percent at 2R and manages the rest toward 3.5R',
++    'takes 35 percent at 1R, moves the stop to break-even and trails the rest toward the setup target (1.8 to 2R); '
++    'the optional scanner_card object is the deterministic setup card of this market (setup, score, ATR stop, '
++    'target), information and not an order; risk per trade is reduced when the portfolio already carries risk')
++assert ENTRY_PROMPT_V3 != ENTRY_PROMPT
+ POSITION_PROMPT = (
+     'You are a senior trading consultant reviewing ONE open PAPER perpetual-futures position. Judge independently from '
+     'the market and position objects: net profit and return on margin, maximum profit reached and how much was given '
+@@ -326,7 +333,8 @@ class CollaborativeAnalyst(Analyst):
+ 
+     def __init__(self, inner: Analyst, consultant: ClaudeConsultant, *, journal, run_id: str,
+                  market_view: Callable[[str, int], dict], portfolio_state: Callable[[], dict],
+-                 policy=None, roundtrip_cost_bp=None, context_of=None, proposal_sink=None):
++                 policy=None, roundtrip_cost_bp=None, context_of=None, proposal_sink=None, v3=None,
++                 max_open_risk_fraction=None):
+         if not isinstance(inner, Analyst):
+             raise ValueError("invalid_analyst")
+         self.inner, self.consultant, self.journal, self.run_id = inner, consultant, journal, run_id
+@@ -336,6 +344,9 @@ class CollaborativeAnalyst(Analyst):
+         self.context_of = context_of if callable(context_of) else None
+         self.proposal_sink = proposal_sink if callable(proposal_sink) else None
+         self.policy, self.cost_bp = policy, roundtrip_cost_bp      # EntryPolicy della versione attiva (o None)
++        # Evolution X V3 (02/12): schede del giro (evolution_v3.V3Cycle) e tetto del rischio aperto. None = V2
++        self.v3 = v3
++        self.max_open_risk = max_open_risk_fraction
+ 
+     def analyze(self, context: MarketContext, open_positions: list) -> BrainDecision:
+         decision = self.inner.analyze(context, open_positions)
+@@ -347,6 +358,8 @@ class CollaborativeAnalyst(Analyst):
+                 pass                                      # observation only: never blocks a decision
+         if decision.kind != DecisionKind.OPEN or not isinstance(prop, OpenProposal):
+             return decision
++        if self.v3 is not None:
++            return self._analyze_v3(context, decision, prop)
+         try:
+             portfolio = self.portfolio_state()
+         except Exception:
+@@ -409,6 +422,137 @@ class CollaborativeAnalyst(Analyst):
+             decision.sources = list(decision.sources) + ["claude:review"]
+         return decision
+ 
++    # ------------------------------------------------------------------------- Evolution X V3
++    def _no_trade(self, decision) -> BrainDecision:
++        return BrainDecision(DecisionKind.NO_TRADE, rationale=decision.rationale, sources=list(decision.sources),
++                             occurred_at_ms=decision.occurred_at_ms)
++
++    def _ask_claude(self, context, prop, portfolio, market, extra=None) -> ClaudeView:
++        self.consultant.start_cycle(context.timestamp_ms // 900_000)
++        info = {"symbol": context.symbol, "price": str(context.price), "regime": context.regime,
++                "timestamp_ms": context.timestamp_ms, "market": market, "portfolio": portfolio,
++                "deepseek": {"side": prop.side, "stop_price": str(prop.stop_price), "confidence": prop.confidence,
++                             "reasons": list(prop.reasons), "uncertain": prop.uncertain}}
++        if extra:
++            info.update(extra)
++        system = ENTRY_PROMPT_V3
++        if self.context_of is not None:
++            try:
++                fusion = self.context_of(context.symbol, context.timestamp_ms)
++            except Exception:
++                fusion = None
++            info["fusion"] = fusion if isinstance(fusion, dict) else {"status": "unavailable"}
++            from backend.v3.evolution_v3 import V3_FUSION_GUIDANCE
++            system = ENTRY_PROMPT_V3 + " " + V3_FUSION_GUIDANCE
++        if market is None:
++            return ClaudeView("invalid")
++        return self.consultant.ask(system, info, key=f"entry:{context.symbol}", now_ms=context.timestamp_ms,
++                                   position=False)
++
++    def _analyze_v3(self, context, decision, prop) -> BrainDecision:
++        """V3: scala di esposizione, LONG solo con trend o con setup di inversione, stop minimo, filtro dei costi,
++        consulto di Claude SOLO sui casi critici; Claude non raggiungibile -> rischio dimezzato (veto solo ad alta
++        esposizione); contestazione di Claude -> nessuna apertura. RiskManager e Guardian decidono comunque dopo."""
++        from backend.v3.entry_policy import entry_block, trend
++        from backend.v3.evolution_v3 import adjust_entry, exposure_rules
++        try:
++            portfolio = self.portfolio_state()
++        except Exception:
++            portfolio = {}
++        try:
++            market = self.market_view(context.symbol, context.timestamp_ms)
++        except Exception:
++            market = None
++        card = self.v3.card(context.symbol)
++        rules = exposure_rules(portfolio if isinstance(portfolio, Mapping) else {},
++                               max_open_risk_fraction=self.max_open_risk or Decimal("0.12"), side=prop.side)
++        price = Decimal(str(context.price))
++        adj = adjust_entry(side=prop.side, price=price, stop=prop.stop_price, confidence=prop.confidence, card=card,
++                           rules=rules, trend_4h=trend(market, "4h"), trend_1h=trend(market, "1h"),
++                           floor_bp=self.v3.min_stop_bp)
++        stop_before = prop.stop_price
++        if adj.open and adj.stop_price is not None:
++            prop = replace(prop, stop_price=adj.stop_price)
++        block = None
++        if adj.open and self.policy is not None:
++            block = entry_block(self.policy, side=prop.side, entry=price, stop=prop.stop_price, market=market,
++                                roundtrip_cost_bp=Decimal(str(self.cost_bp or 16)), confidence=prop.confidence)
++        if not adj.open or block is not None:
++            self._record_v3(context, prop, card, rules, adj.code if not adj.open else block, stop_before, None, False)
++            self._record_filter(context, prop, adj.code if not adj.open else block)
++            return self._no_trade(decision)
++        triggers = []
++        if prop.uncertain:
++            triggers.append("uncertainty")
++        if {"conflicting_signals", "trend_change", "reversal_risk"} & set(prop.reasons):
++            triggers.append("trend_change_or_conflict")
++        if adj.claude_required:
++            triggers.append("exposure_high")
++        if isinstance(portfolio, Mapping) and portfolio.get("guardian_mode") in ("SELECTIVE", "PROTECTED"):
++            triggers.append("guardian_mode")
++        if adj.counter_trend:
++            triggers.append("counter_trend")
++        claude = None
++        if triggers:
++            claude = self._ask_claude(context, prop, portfolio, market,
++                                      {"scanner_card": None if card is None else card.payload()})
++        scale = 1.0 if adj.risk_scale is None else adj.risk_scale
++        if claude is None:
++            verdict = EntryVerdict(True, prop.side, prop.stop_price, "deepseek", "no_consult_needed")
++        elif claude.status != "ok":
++            if adj.claude_required:
++                verdict = EntryVerdict(False, None, None, "none", "claude_unavailable_critical")
++            else:
++                from backend.v3.entry_policy import HALF_RISK
++                verdict = EntryVerdict(True, prop.side, prop.stop_price, "deepseek", "claude_missing_v3_half_risk")
++                scale *= HALF_RISK
++        else:
++            verdict = arbitrate_entry(prop, claude, context.regime, None)
++        if triggers:
++            self._record(context, prop, tuple(triggers), claude, verdict)
++        if not verdict.open:
++            self._record_v3(context, prop, card, rules, verdict.code, stop_before, scale, False)
++            return self._no_trade(decision)
++        if verdict.source == "claude":
++            prop = replace(prop, side=verdict.side, stop_price=verdict.stop,
++                           originating_ai="claude" if verdict.side != prop.side else prop.originating_ai)
++            if self.policy is not None:
++                again = entry_block(self.policy, side=prop.side, entry=price, stop=prop.stop_price, market=market,
++                                    roundtrip_cost_bp=Decimal(str(self.cost_bp or 16)), confidence=prop.confidence)
++                if again is not None:
++                    self._record_v3(context, prop, card, rules, again, stop_before, scale, False)
++                    self._record_filter(context, prop, again)
++                    return self._no_trade(decision)
++        scale = round(min(1.0, scale), 4)
++        if scale < 1:
++            prev = prop.risk_scale
++            prop = replace(prop, risk_scale=scale if prev is None else min(float(prev), scale))
++        decision.proposal = prop
++        if claude is not None and claude.status == "ok":
++            decision.sources = list(decision.sources) + ["claude:review"]
++        self._record_v3(context, prop, card, rules, adj.code if verdict.code == "no_consult_needed" else verdict.code,
++                        stop_before, scale, True)
++        return decision
++
++    def _record_v3(self, context, prop, card, rules, code, stop_before, scale, open_: bool) -> None:
++        try:
++            self.journal.append(Event(
++                event_id=f"v3_entry.{context.symbol}.{context.timestamp_ms}.{time.monotonic_ns() % 1_000_000}",
++                portfolio_id="brain", run_id=self.run_id, kind="v3_entry", occurred_at_ms=context.timestamp_ms,
++                source="runner.evolution_v3",
++                payload={"symbol": context.symbol, "side": prop.side, "confidence": prop.confidence,
++                         "price": str(context.price), "stop_proposed": str(stop_before),
++                         "stop_final": str(prop.stop_price), "risk_scale": scale, "to_risk_manager": open_,
++                         "code": str(code), "card": None if card is None else {
++                             "setup": card.setup, "side": card.side, "score": card.score,
++                             "target_r": str(card.target_r), "stop_bp": round(card.stop_bp, 1)},
++                         "exposure": None if rules is None else {
++                             "tier": rules.tier, "utilization": round(rules.utilization, 3),
++                             "min_confidence": rules.min_confidence, "risk_scale": rules.risk_scale,
++                             "claude_required": rules.claude_required, "same_side_penalty": rules.same_side_penalty}}))
++        except Exception:
++            pass
++
+     def _record_filter(self, context, prop, code: str) -> None:
+         try:
+             self.journal.append(Event(
+diff --git a/backend/v3/runner/cycle.py b/backend/v3/runner/cycle.py
+index d937638..4247f06 100644
+--- a/backend/v3/runner/cycle.py
++++ b/backend/v3/runner/cycle.py
+@@ -145,7 +145,8 @@ def _market_params(rules: Mapping) -> dict:
+     return params
+ 
+ 
+-SKIP_REASONS = ("budget_paced", "budget_pacing_unavailable")   # closed list (evolution-x/budget_pacing.py)
++SKIP_REASONS = ("budget_paced", "budget_pacing_unavailable",   # closed list (evolution-x/budget_pacing.py)
++                "scanner_no_setup", "scanner_rank_cut")         # V3 (backend/v3/evolution_v3.py)
+ 
+ 
+ def run_brain_cycle(*, now_ms: int, journal: EventJournal, run_id: str, symbols: Sequence[str],
+diff --git a/backend/v3/runner/exit_service.py b/backend/v3/runner/exit_service.py
+index a03e158..ac412d4 100644
+--- a/backend/v3/runner/exit_service.py
++++ b/backend/v3/runner/exit_service.py
+@@ -41,6 +41,12 @@ SCHEMA_VERSION = 1
+ MINUTE_MS = 60_000
+ MAX_BEAT_AGE_MS = 15_000
+ MAX_MONITOR_AGE_MS = 65_000
++# 02/12 (E8): un passaggio del monitor fallito (rete, risposta incompleta) si ritenta nello STESSO minuto, al massimo
++# MONITOR_RETRIES volte e ad almeno un tick di distanza (5 s): prima la salute restava degradata fino al minuto
++# successivo (fino a 60 s di aperture bloccate e un avviso "salute uscite non verificata" seguito dal ripristino).
++# Le regole non cambiano: salute solo con un monitor riuscito da meno di 65 s e nessun errore nel tick.
++MONITOR_RETRIES = 2
++MAX_TICK_WORK_MS = 60_000      # oltre: il battito resta datato all'inizio del tick (orologio non credibile)
+ _RUN_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}\Z")
+ _LEASE_RE = re.compile(r"[0-9a-f]{32}\Z")
+ # EX-09G5D3B2 (audit R1 N1/N2): per-session liveness sentinel, separate from
+@@ -416,12 +422,21 @@ class ExitService:
+ 
+     def __init__(self, *, run_id: str, data_dir: Path,
+                  run_commands: Callable[[int], Optional[ManualCloseReport]],
+-                 run_monitor: Callable[[int], MonitorReport]):
++                 run_monitor: Callable[[int], MonitorReport],
++                 beat_clock_ms: Optional[Callable[[], int]] = None):
+         if type(run_id) is not str or _RUN_RE.fullmatch(run_id) is None:
+             raise ValueError("invalid_run_id")
+         _validate_directory(data_dir)
+         if not callable(run_commands) or not callable(run_monitor):
+             raise ValueError("invalid_callbacks")
++        if beat_clock_ms is not None and not callable(beat_clock_ms):
++            raise ValueError("invalid_beat_clock")
++        # 02/12 (E8): orologio facoltativo per l'ora del battito = FINE del lavoro del tick. Con posizioni aperte un
++        # tick scarica le candele (fino a ~12 s di rete): con l'ora di INIZIO il battito risultava piu' vecchio di
++        # 15 s mentre il servizio lavorava regolarmente (salute "non verificata", aperture valide rifiutate, CRITICO
++        # e ripristino su Telegram). Nulla si allenta: monitor e comandi restano datati all'inizio del tick, il
++        # battito non e' mai nel futuro e un servizio fermo invecchia esattamente come prima.
++        self._beat_clock = beat_clock_ms
+         self.run_id = run_id
+         self.data_dir = data_dir
+         self._commands = run_commands
+@@ -438,6 +453,7 @@ class ExitService:
+         self._owner_pid: Optional[int] = None
+         self._tick_lock = threading.Lock()
+         self._last_minute = -1
++        self._monitor_retries = 0
+         self._last_monitor_ms: Optional[int] = None
+         self._last_tick_ms: Optional[int] = None
+ 
+@@ -510,6 +526,7 @@ class ExitService:
+         self._last_tick_ms = None
+         self._last_monitor_ms = None
+         self._last_minute = -1
++        self._monitor_retries = 0
+         return self
+ 
+     def stop(self) -> None:
+@@ -833,8 +850,12 @@ class ExitService:
+         except Exception:
+             errors.append("commands_failed")
+         minute = now_ms // MINUTE_MS
+-        if minute > self._last_minute:
+-            self._last_minute = minute  # no 5s repeated network flood after one failure
++        retry = (minute == self._last_minute and self._last_monitor_ms is None
++                 and self._monitor_retries < MONITOR_RETRIES)
++        if minute > self._last_minute or retry:
++            # una nuova minuto: un passaggio; dopo un fallimento al massimo MONITOR_RETRIES ritentativi nel minuto
++            self._monitor_retries = self._monitor_retries + 1 if retry else 0
++            self._last_minute = minute
+             try:
+                 monitor = self._monitor(now_ms)
+                 if type(monitor) is not MonitorReport:
+@@ -852,11 +873,20 @@ class ExitService:
+                          0 <= now_ms - self._last_monitor_ms <= MAX_MONITOR_AGE_MS)
+         state = "healthy" if not errors and monitor_fresh else "degraded"
+         last_error = errors[0] if errors else (None if monitor_fresh else "monitor_stale")
++        beat_ms = now_ms
++        if self._beat_clock is not None:
++            try:
++                done = self._beat_clock()
++                if type(done) is int and now_ms <= done <= now_ms + MAX_TICK_WORK_MS:
++                    beat_ms = done                 # fine del lavoro; un orologio anomalo lascia l'inizio del tick
++            except Exception:
++                pass
+         proof = self._publish_beat({
+             "schema_version": SCHEMA_VERSION, "run_id": self.run_id,
+-            "lease_token": self._lease_token, "ts_ms": now_ms,
++            "lease_token": self._lease_token, "ts_ms": beat_ms,
+             "state": state, "last_monitor_ms": self._last_monitor_ms,
+-            "last_commands_ms": now_ms if "commands_failed" not in errors else None,
++            # comandi gestiti in QUESTO tick, che si conclude a beat_ms (prima del prossimo poll li rilegge)
++            "last_commands_ms": beat_ms if "commands_failed" not in errors else None,
+             "last_error": last_error,
+         })
+         if proof is not None:                      # work done, health NOT publishable
+diff --git a/backend/v3/runner/exit_worker.py b/backend/v3/runner/exit_worker.py
+index 1312442..ff2af05 100644
+--- a/backend/v3/runner/exit_worker.py
++++ b/backend/v3/runner/exit_worker.py
+@@ -125,7 +125,8 @@ def build_exit_worker(*, data_dir: Path, run_id: str, config: RunnerConfig,
+                       require_existing_run: bool = True,
+                       position_window: bool = False,
+                       recovery_bars: Optional[Callable] = None,
+-                      recovery_recent_bars: Optional[Callable] = None) -> ExitService:
++                      recovery_recent_bars: Optional[Callable] = None,
++                      beat_clock_ms: Optional[Callable[[], int]] = None) -> ExitService:
+     """Wire existing PAPER exits without initializing journal or touching model API."""
+     if type(config) is not RunnerConfig or not callable(get_json) or type(position_window) is not bool:
+         raise ExitWorkerConfigurationError('invalid_exit_config')
+@@ -202,7 +203,7 @@ def build_exit_worker(*, data_dir: Path, run_id: str, config: RunnerConfig,
+                                 fee_bps=config.fee_bps, now_ms=now_ms,
+                                 recent_stop_bars=recovery_recent_bars, **options)
+     return ExitService(run_id=run_id, data_dir=data_dir,
+-                       run_commands=commands, run_monitor=monitor)
++                       run_commands=commands, run_monitor=monitor, beat_clock_ms=beat_clock_ms)
+ 
+ 
+ def acquire_exit_lease(service: ExitService, *, wait_s: float, sleep: Callable[[float], None],
+diff --git a/backend/v3/runner/position_review.py b/backend/v3/runner/position_review.py
+index c9f86f6..42601ee 100644
+--- a/backend/v3/runner/position_review.py
++++ b/backend/v3/runner/position_review.py
+@@ -52,8 +52,9 @@ SYSTEM_PROMPT = (
+     'side (1 long, -1 short), entry, current price, current and initial stop, r_now (profit in multiples of the '
+     'initial risk), net_pnl and roe_pct (net profit after estimated closing fees and return on margin), mfe_r and '
+     'giveback (maximum profit reached and the share of it given back), regime at entry and now, funding rate, '
+-    'minutes open, take-profit levels and which legs are open: tp1 (first take profit at 2R, about 35 percent) and '
+-    'runner (the rest, toward 3.5R). The market object gives indicators on closed candles only. Weigh net profit, '
++    'minutes open, take-profit levels and which legs are open: tp1 (first take profit, about 35 percent, at the R '
++    'level of this position) and runner (the rest, toward the final target of this position). The market object '
++    'gives indicators on closed candles only. Weigh net profit, '
+     'trend strength, probability and edge of continuation, reversal risk and the profit that could be given back, '
+     'volatility, momentum, volume, costs, funding and better uses of the capital. Use CLOSE when the thesis is '
+     'invalidated or the risk of giving back the profit outweighs the expected continuation; PARTIAL_CLOSE to bank the '
+diff --git a/backend/v3/runner/wiring.py b/backend/v3/runner/wiring.py
+index 603b91b..139680d 100644
+--- a/backend/v3/runner/wiring.py
++++ b/backend/v3/runner/wiring.py
+@@ -176,7 +176,7 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
+                  evx_no_spend: bool = False,
+                  evx_research_status: Optional[Callable[[int], dict]] = None,
+                  evx_spend=None, evx_context=None, evx_priority=None, evx_proposal_sink=None,
+-                 evx_selection=None, evx_pacing=None) -> Built:
++                 evx_selection=None, evx_pacing=None, evx_setup_stats=None) -> Built:
+     """Assembla tutto. ``get_json`` e ``inner_transport`` sono iniettabili (prove offline); ``view_params`` serve solo ai test.
+     ``strategy`` (Brain Live Evolution, ``strategy_versions.Effective``): ``config`` resta la BASE della run (verificata
+     contro la run preparata); il runner lavora con la configurazione della versione attiva, aggiunge le sue note al
+@@ -205,7 +205,7 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
+         raise ValueError("invalid_evx_research_scope")
+     # EX-10 Evolution X intelligence hooks (Fusion context, radar priority, Ghost proposal sink): EVX run only,
+     # advisory only. They never bypass the Risk Manager, the Guardian or the commit gates.
+-    if any(h is not None and (not evx_identity or not callable(h)) for h in (evx_context, evx_priority, evx_proposal_sink, evx_selection, evx_pacing)):
++    if any(h is not None and (not evx_identity or not callable(h)) for h in (evx_context, evx_priority, evx_proposal_sink, evx_selection, evx_pacing, evx_setup_stats)):
+         raise ValueError("invalid_evx_intel_scope")
+ 
+     def _cap(provider: str, configured: int) -> int:
+@@ -249,8 +249,12 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
+     ledger = BudgetLedger(str(data_dir / "budget.db"))
+     vp = view_params if view_params is not None else load_market_params()
+     menu = build_menu(load_library())
++    evolution = config.unico.evolution if config.unico is not None else None
++    v3_on = evolution is not None and evolution.active
+     if evx_spend is not None:
+-        ds_inner = evx_spend.transport(PROVIDER)
++        # V3 (02/12): attesa di DeepSeek configurabile (V2: 30 s fissi, ~7 % delle analisi perse col ragionamento alto)
++        ds_inner = (evx_spend.transport(PROVIDER, timeout_s=evolution.deepseek_timeout_s) if v3_on
++                    else evx_spend.transport(PROVIDER))
+     elif evx_no_spend:
+         ds_inner = deny_transport
+     else:
+@@ -266,6 +270,14 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
+     # ------------------------------------------------------------------ Brain unico (schema 3, 24/11)
+     unico = config.unico
+     last_guardian: dict = {"state": "NORMAL"}
++    v3 = None
++    if v3_on:
++        from backend.v3.evolution_v3 import V3Cycle
++        v3 = V3Cycle(evolution, roundtrip_cost_bp=config.risk_policy.estimated_roundtrip_cost_bp,
++                     max_cost_fraction_r=(unico.entry.max_cost_fraction_r if unico.entry is not None else None),
++                     max_open_risk_fraction=config.risk_policy.max_open_risk_fraction)
++        if evx_proposal_sink is not None and hasattr(evx_proposal_sink, "bind_cards"):
++            evx_proposal_sink.bind_cards(v3.card)
+ 
+     def reserve_of(summary, at_ms: int) -> Decimal:
+         """Salvadanaio: profitti accantonati a mezzanotte, esclusi dal capitale che il Brain usa."""
+@@ -333,12 +345,20 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
+         if unico is not None and unico.guidance:
+             from backend.v3.brain_market.deepseek_l5 import UNICO_GUIDANCE
+             from backend.v3.unico import parse_reasons
+-            unico_extra = {"guidance": UNICO_GUIDANCE + (f" Operator strategy notes (version {strategy.version}), "
+-                                                         f"never above the risk limits: {notes}" if notes else ""),
++            if v3 is not None:
++                from backend.v3.evolution_v3 import V3_FUSION_GUIDANCE, V3_GUIDANCE
++                base_guidance = V3_GUIDANCE
++            else:
++                base_guidance = UNICO_GUIDANCE
++            unico_extra = {"guidance": base_guidance + (f" Operator strategy notes (version {strategy.version}), "
++                                                        f"never above the risk limits: {notes}" if notes else ""),
+                            "portfolio_state": portfolio_state,
+                            "reasons_parser": parse_reasons}
+             if evx_context is not None:
+                 unico_extra["context_of"] = evx_context
++            if v3 is not None:
++                unico_extra["scanner_of"] = v3.prompt_block
++                unico_extra["fusion_guidance"] = V3_FUSION_GUIDANCE
+         ds_analyst = DeepSeekL5Analyst(
+             transport=metered, model=config.model,
+             outcomes_source=lambda: archived_outcomes + extract_outcomes(journal, PORTFOLIO_ID, run_id).outcomes,
+@@ -351,7 +371,8 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
+                                               market_view=lambda sym, t: market_view_of(sym, t),
+                                               portfolio_state=portfolio_state, policy=unico.entry,
+                                               roundtrip_cost_bp=config.risk_policy.estimated_roundtrip_cost_bp,
+-                                              context_of=evx_context, proposal_sink=evx_proposal_sink)
++                                              context_of=evx_context, proposal_sink=evx_proposal_sink,
++                                              v3=v3, max_open_risk_fraction=config.risk_policy.max_open_risk_fraction)
+         analyst = MarketEntryAnalyst(ds_analyst)
+     else:
+         raise ValueError("invalid_analyst")
+@@ -391,12 +412,19 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
+                                 clock_ms=clock_ms, guard_inputs=open_guard_inputs(), desk_mode=desk_mode)
+ 
+     def safety_open_commit(decision):
++        snap = snapshot
++        if v3 is not None:
++            # V3: il target del setup entra nella fotografia della posizione (le uscite la gestiscono con la SUA)
++            from backend.v3.evolution_v3 import exit_snapshot_for, target_for
++            card = v3.card(decision.proposal.symbol)
++            snap = exit_snapshot_for(snapshot, target_for(card, decision.proposal.side),
++                                     card.setup if card is not None and card.side == decision.proposal.side else None)
+         return commit_paper_open(
+             journal=journal, data_dir=data_dir, run_id=run_id, decision=decision,
+             clock_ms=clock_ms, guard_inputs=open_guard_inputs(),
+             slippage_bps=config.slippage_bps, desk_mode=desk_mode,
+             partial=None,        # 24/11: una sola posizione all'ingresso (niente quote); il 35 % a 2R e' una riduzione
+-            strategy=snapshot)   # Brain Live Evolution: versione e regole d'uscita con cui la posizione nasce
++            strategy=snap)       # Brain Live Evolution: versione e regole d'uscita con cui la posizione nasce
+ 
+     def open_guard_inputs() -> dict:
+         # Split mode only. The *real* on-disk exit owner is checked again under
+@@ -446,6 +474,8 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
+                                                         else Decimal("0.35")))
+             except Exception:
+                 pass                                        # una revisione fallita non ferma il giro delle aperture
++        if v3 is not None:
++            _v3_scan(now_ms, slot_start)
+         return run_brain_cycle(
+             now_ms=now_ms, journal=journal, run_id=run_id, symbols=config.symbols, store=store,
+             bars_holder=holder, analyst=analyst, view_params=vp, risk_policy=config.risk_policy,
+@@ -466,11 +496,57 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
+             reserve_of=reserve_of if unico is not None and unico.piggy is not None else None,
+             priority=_priority(slot_start), skip=_skip(slot_start))
+ 
++    def _v3_scan(now_ms: int, slot_start_ms: int) -> None:
++        """V3: scansione di TUTTI i mercati (candele chiuse, nessuna AI), poi un evento ``v3_scan`` nel journal con
++        la classifica del giro (dati per imparare dall'esperienza) e le ipotesi per il Ghost."""
++        from backend.v3.brain_market.view import build_market_view
++        from backend.v3.events import Event
++        stats = None
++        if evx_setup_stats is not None:
++            try:
++                stats = evx_setup_stats(now_ms)
++            except Exception:
++                stats = None
++        bars_cache: dict = {}
++
++        def bars_of(sym):
++            bars_cache[sym] = {tf.name: store.refresh(sym, tf.name, now_ms) for tf in vp.timeframes}
++            return bars_cache[sym]
++
++        def funding_safe(sym):
++            try:
++                return float(funding_of(sym))
++            except Exception:
++                return None
++        try:
++            ranked = v3.scan(slot_start_ms, config.symbols, bars_of=bars_of,
++                             market_of=lambda sym, b: build_market_view(b, timestamp_ms=now_ms, params=vp),
++                             price_of=lambda sym: bars_cache[sym][vp.base_timeframe][-1].close,
++                             funding_of=funding_safe, setup_stats=stats if isinstance(stats, dict) else None)
++        except Exception:
++            ranked = []
++        try:
++            journal.append(Event(
++                event_id=f"v3_scan.{slot_start_ms}.{now_ms}", portfolio_id=PORTFOLIO_ID, run_id=run_id,
++                kind="v3_scan", occurred_at_ms=now_ms, source="runner.evolution_v3",
++                payload={"slot_ms": slot_start_ms, "scanned": v3.scanned, "errors": dict(v3.errors),
++                         "min_score": v3.policy.scanner_min_score, "max_ai": v3.policy.max_ai_per_cycle,
++                         "setup_stats": stats if isinstance(stats, dict) else None,
++                         "cards": [k.payload(i + 1) for i, k in enumerate(ranked)]}))
++        except Exception:
++            pass
++        if evx_proposal_sink is not None and hasattr(evx_proposal_sink, "scan"):
++            for k in ranked:
++                try:
++                    evx_proposal_sink.scan(k, slot_start_ms, bars_cache[k.symbol][vp.base_timeframe][-1].close)
++                except Exception:
++                    pass
++
+     def _skip(slot_start_ms):
+         # EX-10E Router OPERATIONAL mode (owner-authorized only): a symbol is skipped only once the plan of THIS
+         # cycle is known and does not select it; before the plan, or without authorization, it is analysed.
+         # 29/11 Budget Pacing (EVX with an authorized budget): then the quota of this cycle (budget_pacing.py).
+-        if evx_selection is None and evx_pacing is None:
++        if evx_selection is None and evx_pacing is None and v3 is None:
+             return None
+         pacer = None
+         if evx_pacing is not None:
+@@ -481,6 +557,12 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
+             pacer = evx_pacing(slot_start_ms, n_open)
+ 
+         def skip(symbol, t):
++            if v3 is not None:
++                # V3: l'AI analizza solo i candidati dello scanner, i migliori per primi (nessuna spesa sugli altri)
++                why = v3.skip_reason(symbol)
++                if why is not None:
++                    return why
++                return pacer(symbol, t) if pacer is not None else False
+             if evx_selection is not None:
+                 chosen = evx_selection(slot_start_ms)
+                 if isinstance(chosen, (list, tuple)) and bool(chosen) and symbol not in chosen:
+@@ -489,6 +571,8 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
+         return skip
+ 
+     def _priority(slot_start_ms):
++        if v3 is not None:
++            return tuple(v3.candidates())                  # V3: ordine per punteggio dello scanner
+         if evx_priority is None:
+             return None
+         try:
+diff --git a/backend/v3/strategy_versions.py b/backend/v3/strategy_versions.py
+index 68f63d9..6eead90 100644
+--- a/backend/v3/strategy_versions.py
++++ b/backend/v3/strategy_versions.py
+@@ -115,8 +115,15 @@ ALLOWED: dict[str, Any] = {
+     "brain_unico.entry_policy.scale_in_min_gap_r": _dec("0.1", "2"),
+     "brain_unico.entry_policy.scale_in_min_stop_room_r": _dec("0.1", "2"),
+     "brain_unico.entry_policy.min_confidence": _dec("0.3", "0.9", nullable=True),
++    # Evolution X V3 (02/12): blocco facoltativo creato dalla sovrapposizione (evolution_v3.py)
++    "brain_unico.evolution.mode": _choice(("off", "v3")),
++    "brain_unico.evolution.deepseek_timeout_s": _int(set(range(30, 181))),
++    "brain_unico.evolution.scanner_min_score": _int(set(range(40, 91))),
++    "brain_unico.evolution.max_ai_per_cycle": _int(set(range(1, 13))),
+     NOTES_KEY: _notes,                                   # fuori dalla configurazione: entra nel prompt di DeepSeek
+ }
++# Blocchi facoltativi che la base puo' non avere: la sovrapposizione li crea con i valori predefiniti, poi li modifica.
++ADDABLE_BLOCKS = {"brain_unico.evolution": "evolution"}
+ LABELS = {
+     "cycle_minutes": "frequenza di analisi (minuti)",
+     "exit_policy.take_profit_r": "take profit finale (R)",
+@@ -141,6 +148,10 @@ LABELS = {
+     "brain_unico.entry_policy.scale_in_min_gap_r": "secondo ingresso: miglioramento minimo (R)",
+     "brain_unico.entry_policy.scale_in_min_stop_room_r": "secondo ingresso: distanza minima dallo stop (R)",
+     "brain_unico.entry_policy.min_confidence": "confidenza minima di DeepSeek per aprire",
++    "brain_unico.evolution.mode": "Evolution X V3 (scanner, selettivita' per esposizione)",
++    "brain_unico.evolution.deepseek_timeout_s": "attesa massima di DeepSeek (secondi)",
++    "brain_unico.evolution.scanner_min_score": "punteggio minimo dello scanner per l'analisi AI",
++    "brain_unico.evolution.max_ai_per_cycle": "analisi AI massime per giro",
+     NOTES_KEY: "note strategiche per DeepSeek",
+ }
+ FORBIDDEN = re.compile(r"\b(leva|leve|leverage|rischi\w*|risk\w*|margin\w*|capitale|perdit\w* giornalier\w*|daily loss"
+@@ -172,6 +183,14 @@ def apply_overlay(base_bytes: bytes, overlay: Mapping) -> bytes:
+         if path == NOTES_KEY:
+             continue
+         node, keys = data, path.split(".")
++        block = ".".join(keys[:-1])
++        if block in ADDABLE_BLOCKS:
++            from backend.v3.evolution_v3 import EVOLUTION_DEFAULTS
++            parent = data
++            for k in keys[:-2]:
++                parent = parent.get(k) if isinstance(parent, dict) else None
++            if isinstance(parent, dict) and keys[-2] not in parent:
++                parent[keys[-2]] = dict(EVOLUTION_DEFAULTS)
+         for k in keys[:-1]:
+             if not isinstance(node.get(k), dict):
+                 raise StrategyError(f"la configurazione di base non ha {path}")
+diff --git a/backend/v3/unico.py b/backend/v3/unico.py
+index 97e864e..e87c1a8 100644
+--- a/backend/v3/unico.py
++++ b/backend/v3/unico.py
+@@ -115,11 +115,12 @@ class UnicoPolicy:
+     claude: Optional[ClaudeConsultPolicy] = None
+     entry: Any = None                    # entry_policy.EntryPolicy (None = predefinita: comportamento di prima)
+     base_version: str = "V1"             # Brain Live Evolution: nome della versione di base della run
++    evolution: Any = None                # Evolution X V3 (02/12): evolution_v3.EvolutionPolicy, None = spenta
+ 
+ 
+ _TOP = {"leverage_selection", "partial_take_profit", "profit_tiers", "piggy_bank", "position_review", "guidance",
+         "claude_consult"}
+-_OPTIONAL = {"entry_policy", "strategy_version"}          # Brain Live Evolution (24/11): facoltativi
++_OPTIONAL = {"entry_policy", "strategy_version", "evolution"}   # Live Evolution (24/11) e Evolution X V3 (02/12)
+ _CLAUDE = {"model", "effort", "max_tokens", "timeout_s", "daily_cap_usd", "input_usd_per_million_tokens",
+            "output_usd_per_million_tokens", "max_per_cycle", "cooldown_minutes"}
+ 
+@@ -195,8 +196,13 @@ def unico_policy_from_config(raw: object) -> UnicoPolicy:
+     base = raw.get("strategy_version", "V1")
+     if type(base) is not str or not re.fullmatch(r"V[1-9][0-9]{0,3}", base):
+         raise ValueError("invalid_unico")
++    from backend.v3.evolution_v3 import evolution_from_config
++    try:
++        evolution = evolution_from_config(raw.get("evolution"))
++    except ValueError:
++        raise UnicoConfigError("invalid_brain_unico") from None
+     return UnicoPolicy(raw["leverage_selection"] == "fit", partial, tiers, piggy, raw["position_review"],
+-                       raw["guidance"], claude, entry, base)
++                       raw["guidance"], claude, entry, base, evolution)
+ 
+ 
+ # ----------------------------------------------------------------------------- quote dell'apertura
+diff --git a/evolution-x/analysis_watch.py b/evolution-x/analysis_watch.py
+index 9805020..d3cb9c2 100644
+--- a/evolution-x/analysis_watch.py
++++ b/evolution-x/analysis_watch.py
+@@ -33,6 +33,9 @@ QUOTA_CYCLES = 6
+ REMINDER_CYCLES = 6
+ NO_CYCLE_GRACE_MS = 5 * 60_000
+ QUOTA_ONLY = frozenset({'budget_paced', 'already_decided_in_slot'})
++# V3 (02/12): lo scanner ha esaminato i mercati senza trovare un setup da far analizzare all'AI: non e' un guasto
++SCANNER_ONLY = frozenset({'scanner_no_setup', 'scanner_rank_cut'})
++QUIET_OK = QUOTA_ONLY | SCANNER_ONLY | {'open_position'}
+ LABEL = 'EVX PAPER'
+ 
+ 
+@@ -117,7 +120,18 @@ class AnalysisWatch:
+                             f'{_hm(now_ms)} (ferma per {n} giri).', 'recovery')
+             self._write(now_ms)
+             return
+-        kind = 'quota' if set(reasons) and set(reasons) <= QUOTA_ONLY else 'fault'
++        if set(reasons) & SCANNER_ONLY and set(reasons) <= QUIET_OK and not set(reasons) & {'budget_paced'}:
++            # V3: mercati esaminati dallo scanner, nessun setup: il Brain e' vivo e sceglie di non spendere
++            was = st['alerted']
++            st.update(status='scanner_no_setup', consecutive_empty=0, empty_kind=None, empty_since_ms=None,
++                      last_ok_ms=now_ms, alerted=None)
++            self._since_alert = 0
++            if was in ('fault', 'quota'):
++                self._alert(f'{LABEL}: analisi dei mercati ripresa: lo scanner ha esaminato i mercati nel giro delle '
++                            f'{_hm(now_ms)} (nessun setup da analizzare).', 'recovery')
++            self._write(now_ms)
++            return
++        kind = 'quota' if set(reasons) and set(reasons) <= QUIET_OK else 'fault'
+         if st['consecutive_empty'] == 0 or st['empty_kind'] != kind:
+             st.update(consecutive_empty=0, empty_since_ms=now_ms, empty_kind=kind)
+             if st['alerted'] in ('fault', 'quota') and st['alerted'] != kind:
+diff --git a/evolution-x/budget_pacing.py b/evolution-x/budget_pacing.py
+index 11ce98c..1bcf019 100644
+--- a/evolution-x/budget_pacing.py
++++ b/evolution-x/budget_pacing.py
+@@ -38,6 +38,7 @@ PACED = 'budget_paced'
+ UNAVAILABLE = 'budget_pacing_unavailable'
+ HISTORY = 96            # ultimi giri conservati per l'osservazione (due giorni)
+ CATCH_UP = 3            # quota massima di un giro, in multipli della quota base
++CATCH_UP_EMPTY = 5      # 02/12 (V3): a portafoglio vuoto il giro puo' recuperare di piu' la quota non usata
+ 
+ 
+ class BudgetPacer:
+@@ -76,7 +77,8 @@ class BudgetPacer:
+                     remaining = max(0, cap - used)
+                     reserve = (open_trades * (self.cost * (left - 1) + self.ceiling)) if open_trades else 0
+                     target = cap * done // per_day
+-                    limit = max(CATCH_UP * cap // per_day, 2 * self.cost, remaining // left)   # a fine giorno: tutto
++                    boost = CATCH_UP_EMPTY if open_trades == 0 else CATCH_UP           # ricerca attiva da vuoto
++                    limit = max(boost * cap // per_day, 2 * self.cost, remaining // left)   # a fine giorno: tutto
+                     st.update(started=True, cap=cap, used_start=used, last=used, slots_left=left,
+                               quota=max(0, min(target - used, remaining - reserve, limit)), cost_start=self.cost)
+                 else:
+diff --git a/evolution-x/evx_exit_service.py b/evolution-x/evx_exit_service.py
+index af0c6a5..9228964 100644
+--- a/evolution-x/evx_exit_service.py
++++ b/evolution-x/evx_exit_service.py
+@@ -38,7 +38,7 @@ BACKFILL_CALLS, BACKFILL_S = 30, 8
+ class ExitRuntime:
+     """Exit worker + recovery bars + per-tick public transport (one process)."""
+ 
+-    def __init__(self, root, *, feed=None):
++    def __init__(self, root, *, feed=None, clock=None):
+         config = inspect_run(root)
+         self.root = root
+         self.feed = ExitTickFeed() if feed is None else feed
+@@ -46,7 +46,8 @@ class ExitRuntime:
+         self.bars = RecoveryBars(self.feed, recent_stop=True, prioritize_recent=True)
+         self.service = build_exit_worker(data_dir=root, run_id=RUN_ID, config=config, get_json=self.feed,
+                                          position_window=True, recovery_bars=self.bars,
+-                                         recovery_recent_bars=self.bars.recent)
++                                         recovery_recent_bars=self.bars.recent,
++                                         beat_clock_ms=clock)    # 02/12 (E8): battito = fine del lavoro del tick
+ 
+     def tick(self, now_ms):
+         """One exit tick with its own bounded public transport (as RecoveryRehearsal)."""
+@@ -78,7 +79,7 @@ def main(argv=None, *, environ=None, clock=None, lab_fixture=None):
+             require(is_lab_root(args.root), 'lab fixture scope')
+             from evx_lab_fixtures import install_market
+             install_market(args.lab_fixture if lab_fixture is None else lab_fixture)
+-        runtime = ExitRuntime(args.root)
++        runtime = ExitRuntime(args.root, clock=clock)
+         if foreign_exit_owner(args.root, clock()) is not None:
+             print('EVX_EXIT_FOREIGN_OWNER', file=sys.stderr)
+             return 3
+diff --git a/evolution-x/evx_intel_service.py b/evolution-x/evx_intel_service.py
+index 46b43b7..6fee8bc 100644
+--- a/evolution-x/evx_intel_service.py
++++ b/evolution-x/evx_intel_service.py
+@@ -53,6 +53,7 @@ import adaptive_selectivity as asel
+ FORECAST_WAIT_S = 240
+ POLL_S = 15
+ PRIORITY_TOP = 12
++MAX_MISSING = 4             # mercati del radar che possono mancare senza invalidare il lotto Shadow
+ 
+ 
+ class IntelTransport(PublicHistoryTransport):
+@@ -120,6 +121,7 @@ class IntelService:
+         self.ghost.ingest_sink(self.state / 'ghost' / 'proposals.jsonl')
+         known_opened = {r[0] for r in self.memory.db.execute('SELECT event_id FROM decisions WHERE opened=1')}
+         self.ghost.resolve(decisions, known_opened | opened)
++        self.ghost.open_scans()                                    # V3: ipotesi dello scanner (setup)
+ 
+     # ------------------------------------------------------------------ 2-3. windows, radar, memory, Ghost
+     def market_step(self, slot):
+@@ -174,10 +176,22 @@ class IntelService:
+ 
+     # ------------------------------------------------------------------ 5. router / discovery / selectivity (SHADOW)
+     def _batch(self, slot, started, finished):
+-        sigs = tuple(self.readings[s].radar for s in UNIVERSE
+-                     if s in self.readings and self.readings[s].radar is not None)
+-        if len(sigs) != len(UNIVERSE):
++        # 02/12: copertura parziale del radar. Un mercato senza lettura (finestra non scaricata, dati incompleti)
++        # entra nel lotto come NO_TRADE con motivo ``coverage_missing``: mai candidato, mai priorita'. Il lotto resta
++        # valido per Router e Discovery (Shadow) finche' manca al massimo MAX_MISSING mercati; oltre, come prima.
++        from signal_radar import Signal
++        sigs, missing = [], []
++        for s in UNIVERSE:
++            r = self.readings.get(s)
++            if r is not None and r.radar is not None:
++                sigs.append(r.radar)
++            else:
++                missing.append(s)
++                sigs.append(Signal(s, slot, 'NO_TRADE', 0, 'coverage_missing'))
++        self.coverage = {'missing': missing, 'ok': len(UNIVERSE) - len(missing)}
++        if len(missing) > MAX_MISSING:
+             return None
++        sigs = tuple(sigs)
+         return ShadowBatch(slot, started, finished, 'bitget_public_usdt_futures', sigs, rank(sigs))
+ 
+     def _portfolio_view(self, slot, now):
+@@ -316,7 +330,12 @@ class IntelService:
+         router = (shadow or {}).get('router') or {}
+         plan = ({'cutoff_ms': router['cutoff_ms'], 'selected': router['selected'], 'reason': router['reason']}
+                 if 'selected' in router else None)
++        try:
++            setups = self.ghost.setup_stats()                       # V3: esito recente per setup (aiuto, mai divieto)
++        except Exception:
++            setups = None
+         doc = {'schema': SCHEMA, 'run_id': RUN_ID, 'slot_ms': slot, 'published_ms': now, 'priority': priority,
++               'setups': setups,
+                'router_plan': plan, 'router_mode_default': 'shadow',
+                'forecast_issued_ms': None if fc is None else fc.get('issued_ms'),
+                'symbols': symbols, 'symbols_sha256': hashlib.sha256(canonical(symbols)).hexdigest()}
+@@ -334,7 +353,7 @@ class IntelService:
+         slot, fc, shadow, priority = self._last_publish
+         status = {'slot_ms': slot, 'published_ms': now,
+                   'radar': {'ok': sum(r.status == 'ok' for r in self.readings.values()), 'symbols': len(UNIVERSE),
+-                            'top': priority[:5]},
++                            'top': priority[:5], 'coverage': getattr(self, 'coverage', None)},
+                   'windows': self.window_status,
+                   'forecast': None if fc is None else {
+                       'issued_ms': fc['issued_ms'], 'stale': fc.get('stale'), 'elapsed_s': fc.get('elapsed_s'),
+diff --git a/evolution-x/evx_lab_fixtures.py b/evolution-x/evx_lab_fixtures.py
+index d429023..a5b744a 100644
+--- a/evolution-x/evx_lab_fixtures.py
++++ b/evolution-x/evx_lab_fixtures.py
+@@ -151,6 +151,7 @@ def _claude_reply(_payload):
+ 
+ 
+ CAPTURED = []          # (provider, request payload) of every synthetic provider call, lab only
++TIMEOUTS = []          # (provider, timeout passed to the final POST), lab only (V3: configurable DeepSeek timeout)
+ 
+ 
+ def install_providers(path, *, patch=setattr):
+@@ -167,6 +168,7 @@ def install_providers(path, *, patch=setattr):
+             raise ProviderUnavailable('provider_unavailable')
+         calls.append(provider)
+         CAPTURED.append((provider, payload))                    # EX-10C e2e: the REAL request as sent
++        TIMEOUTS.append((provider, timeout))
+         if sc.get('capture'):                                    # systemd lab: request evidence on disk (lab only)
+             try:
+                 with open(sc['capture'], 'a') as f:
+diff --git a/evolution-x/evx_observer_service.py b/evolution-x/evx_observer_service.py
+index b6273ad..621aaa7 100644
+--- a/evolution-x/evx_observer_service.py
++++ b/evolution-x/evx_observer_service.py
+@@ -21,7 +21,7 @@ import threading
+ import time
+ 
+ from evx_runtime import ROOT, inspect_run, is_lab_root
+-from exit_alerts import PersistentAlerts, evx_telegram_sender
++from exit_alerts import SLOW_REASONS, PersistentAlerts, evx_telegram_sender
+ from exit_observer_service import Notify, serve
+ from sidecar_observer import observe_sidecar
+ 
+@@ -58,8 +58,9 @@ def main(argv=None, *, environ=None):
+         args.state.mkdir(mode=0o700, exist_ok=True)
+         PersistentAlerts(args.state, sender).initialize()
+         return 0
++    # 02/12 (E8): un proprietario delle uscite vivo che si riprende da solo ha la tolleranza di busy_grace
+     alerts = PersistentAlerts(args.state, sender, busy_grace=BUSY_GRACE, episode_recovery=2 * BUSY_GRACE,
+-                              label='EVX PAPER')
++                              label='EVX PAPER', slow_reasons=SLOW_REASONS)
+     notify = Notify(env.get('NOTIFY_SOCKET'))
+     stop = threading.Event()
+     for sig in (signal.SIGTERM, signal.SIGINT):
+diff --git a/evolution-x/evx_pipeline_probe.py b/evolution-x/evx_pipeline_probe.py
+index 218c8a6..62e0e5d 100644
+--- a/evolution-x/evx_pipeline_probe.py
++++ b/evolution-x/evx_pipeline_probe.py
+@@ -264,16 +264,44 @@ def probe(intel_dir, *, clock=_now, strategy_proposal=None, strategy_text=None,
+                                                   if r.event.kind == 'paper_open'})
+         sink = root / 'intel' / 'ghost' / 'proposals.jsonl'
+         out['ghost_proposals'] = sink.read_text().count('\n') if sink.exists() else 0
++        # V3 (02/12): scanner su tutti i mercati, AI solo sui candidati ammessi del giro
++        evo = getattr(getattr(strategy, 'config', None), 'unico', None)
++        evo = getattr(evo, 'evolution', None)
++        out['v3'] = None
++        if evo is not None and evo.active:
++            scans = [r.event.payload for r in built.journal.list_run('brain', RUN_ID) if r.event.kind == 'v3_scan']
++            sc = scans[-1] if scans else {}
++            cards = sc.get('cards') or []
++            cands = [k for k in cards if k.get('score', 0) >= sc.get('min_score', 101)]
++            out['v3'] = {'scans': len(scans), 'scanned': sc.get('scanned'), 'scan_errors': sc.get('errors'),
++                         'cards': len(cards), 'candidates': len(cands), 'admitted': min(len(cands), evo.max_ai_per_cycle),
++                         'setups': dict(collections.Counter(k.get('setup') for k in cards)),
++                         'scanner_in_requests': sum(1 for p in reqs if 'scanner' in json.loads(p['messages'][1]['content'])),
++                         'deepseek_timeout_s': sorted({t for prov, t in fx.TIMEOUTS if prov == 'deepseek'}),
++                         'v3_prompt': all('Evolution X V3' in p['messages'][0]['content'] for p in reqs)}
+         built.ledger.close()
+         ex.service.stop()
+         out.update(probe_exits(clock=clock))             # run di laboratorio separata (annidata), stesso processo
+     out['elapsed_s'] = round((clock() - t0) / 1000, 1)
+-    out['ok'] = bool(out['missing_rules'] == 0 and out['analysed'] >= MIN_ANALYSED
+-                     and out['deepseek_requests_prepared'] == out['analysed']
+-                     and out['fusion_in_requests'].get('ok', 0) >= MIN_ANALYSED
+-                     and out['ghost_proposals'] >= out['analysed'] and out['exit_first'] == 'healthy'
+-                     and ('strategy' not in out or out.get('strategy_active') == out['strategy']['version'])
+-                     and out['exit_rules'] == len(cfg.symbols) and out['exit_partial'].get('ok') is True)
++    common = bool(out['missing_rules'] == 0 and out['deepseek_requests_prepared'] == out['analysed']
++                  and out['exit_first'] == 'healthy'
++                  and ('strategy' not in out or out.get('strategy_active') == out['strategy']['version'])
++                  and out['exit_rules'] == len(cfg.symbols) and out['exit_partial'].get('ok') is True)
++    v3 = out.get('v3')
++    if v3 is None:
++        out['ok'] = bool(common and out['analysed'] >= MIN_ANALYSED
++                         and out['fusion_in_requests'].get('ok', 0) >= MIN_ANALYSED
++                         and out['ghost_proposals'] >= out['analysed'])
++    else:
++        # V3: la catena e' provata se lo scanner ha letto i mercati e l'AI ha analizzato ESATTAMENTE i candidati
++        # ammessi (con scheda, classifica, prompt V3, attesa configurata); zero candidati e' un esito valido
++        out['ok'] = bool(common and v3['scans'] == 1 and (v3['scanned'] or 0) >= MIN_ANALYSED
++                         and len(v3['scan_errors'] or {}) <= len(cfg.symbols) - MIN_ANALYSED
++                         and out['analysed'] == v3['admitted'] and v3['scanner_in_requests'] == out['analysed']
++                         and (out['analysed'] == 0 or (v3['v3_prompt'] and v3['deepseek_timeout_s'] == [
++                             strategy.config.unico.evolution.deepseek_timeout_s]))
++                         and out['fusion_in_requests'].get('ok', 0) >= out['analysed']
++                         and out['ghost_proposals'] >= v3['cards'] + out['analysed'])
+     return out
+ 
+ 
+diff --git a/evolution-x/evx_runner_service.py b/evolution-x/evx_runner_service.py
+index e734e38..bbef8b1 100644
+--- a/evolution-x/evx_runner_service.py
++++ b/evolution-x/evx_runner_service.py
+@@ -58,7 +58,9 @@ def build(root, *, clock, spend=None, feed=None, fusion_mailbox=None, intel=True
+         spend = dataclasses.replace(spend, progress=progress)
+     require(type(feed) is RunnerTickFeed, 'runner public feed')
+     reader = IntelReader(root, clock=clock) if intel else None
+-    built = build_runner(evx_pacing=None if spend is None else pacer_for(spend, config),
++    # V3: il pacer conta i giri della versione ATTIVA (15 minuti), non quelli della base
++    built = build_runner(evx_pacing=None if spend is None else pacer_for(
++                             spend, strategy.config if strategy is not None else config),
+                          data_dir=root, run_id=RUN_ID, config=config, get_json=feed, clock_ms=clock,
+                          desk_mode='paper', exit_mode='sidecar', evx_no_spend=spend is None,
+                          evx_spend=spend,
+@@ -67,6 +69,7 @@ def build(root, *, clock, spend=None, feed=None, fusion_mailbox=None, intel=True
+                          evx_priority=None if reader is None else reader.priority_of,
+                          evx_proposal_sink=ProposalSink(root) if intel else None,
+                          evx_selection=None if reader is None else reader.selection_of,
++                         evx_setup_stats=None if reader is None else reader.setup_stats_of,
+                          strategy=strategy, alert_send=alert_send)
+     return built, feed
+ 
+@@ -156,7 +159,8 @@ def serve(root, *, clock, stop, notify, spend=None, socket_path=FUSION_SOCKET, l
+                             alert_send=alert_send, progress=progress)
+         # 01/12/2026: never again hours without analysis and without a warning (analysis_watch.py)
+         from analysis_watch import AnalysisWatch
+-        watch = AnalysisWatch(root, cycle_ms=inspect_run(root).cycle_ms, send=alert_send, clock=clock)
++        watch = AnalysisWatch(root, cycle_ms=(strategy.config if strategy is not None else inspect_run(root)).cycle_ms,
++                              send=alert_send, clock=clock)
+         if alert_send is not None:
+             # trading notifications from the journal, informative only, own thread (never blocking)
+             from backend.v3.events import EventJournal
+diff --git a/evolution-x/exit_alerts.py b/evolution-x/exit_alerts.py
+index cc8be76..88bdcc8 100644
+--- a/evolution-x/exit_alerts.py
++++ b/evolution-x/exit_alerts.py
+@@ -16,6 +16,14 @@ from contextlib import contextmanager
+ STATE = 'exit-alert-state.json'
+ LOCK = '.exit-alert.lock'
+ MAX_BYTES = 4096
++# 02/12 (E8): tempo massimo di un invio dentro un poll. L'invio Telegram (DNS + HTTPS) poteva superare il
++# WatchdogSec=30 s dell'observer: systemd lo uccideva, al riavvio il buco di osservazione veniva contato come guasto
++# delle uscite ("salute uscite non verificata") e 50 s dopo arrivava il ripristino, con le uscite sempre sane.
++SEND_DEADLINE_S = 12
++# Motivi con un proprietario delle uscite VIVO che si sta riprendendo da solo (battito invecchiato o degradato da un
++# passaggio del monitor fallito, ritentato entro 5 s dal servizio delle uscite): stessa tolleranza dello scrittore
++# occupato (busy_grace). Il proprietario assente o non verificabile resta a ``grace``.
++SLOW_REASONS = frozenset({'writer_busy', 'exit_health_unverified'})
+ 
+ 
+ def evx_telegram_sender(env, *, opener=None):
+@@ -32,7 +40,8 @@ def _boot():
+ 
+ class PersistentAlerts:
+     def __init__(self, root, sender, *, grace=5, busy_grace=25, recovery=5,
+-                 retry=30, reminder=900, max_gap=15, episode_recovery=None, label='EVX PAPER LAB'):
++                 retry=30, reminder=900, max_gap=15, episode_recovery=None, label='EVX PAPER LAB',
++                 slow_reasons=frozenset({'writer_busy'})):
+         self.root = Path(root)
+         p = self.root
+         if not p.is_absolute() or p.resolve() != p or not p.is_dir():
+@@ -57,6 +66,9 @@ class PersistentAlerts:
+         if label not in ('EVX PAPER LAB', 'EVX PAPER'):
+             raise ValueError('alert_policy')
+         self.label = label
++        if not isinstance(slow_reasons, frozenset) or not slow_reasons <= SLOW_REASONS:
++            raise ValueError('alert_policy')
++        self.slow_reasons = slow_reasons
+         self.sender = sender
+         self.grace, self.busy_grace, self.recovery, self.retry, self.reminder, self.max_gap = limits
+ 
+@@ -150,10 +162,12 @@ class PersistentAlerts:
+                 if now < r['last']:
+                     raise ValueError('alert_clock')
+                 if now - r['last'] > self.max_gap:
+-                    # A blind interval is itself a fault, even if the first
+-                    # sample after it is healthy. Never infer continuity.
+-                    ready, reason = False, 'observation_unavailable'
+-                    r.update(bad=max(0, now-self.grace), good=None, busy=False)
++                    # 02/12 (E8): un intervallo cieco e' un guasto dell'OSSERVATORE (riavvio, poll lento), non la
++                    # prova di un guasto delle uscite: prima diventava subito "salute uscite non verificata" anche
++                    # con le uscite sane. Ora la continuita' non si inferisce in nessuna direzione: l'osservazione
++                    # riparte da zero e il campione attuale vale con la tolleranza normale. Un'osservazione ferma
++                    # oltre 120 s la segnala il dead-man, che controlla anche la salute delle uscite da solo.
++                    r.update(bad=None, good=None, busy=False)
+             r['last'] = now
+             event = None
+             if ready:
+@@ -164,7 +178,7 @@ class PersistentAlerts:
+                     event = 'recovery'
+             else:
+                 r['good'] = None
+-                busy = reason == 'writer_busy'
++                busy = reason in self.slow_reasons
+                 if r['bad'] is None:
+                     r.update(bad=now, busy=busy)
+                 else:
+@@ -183,10 +197,7 @@ class PersistentAlerts:
+                        'reminder':'guasto uscite ancora osservato',
+                        'recovery':'salute uscite nuovamente osservata (avviso precedente anche non confermato)'}[event]
+                        + '. Aperture disabilitate. Episodio ' + r['episode'])
+-            try:
+-                accepted = self.sender(message) is True
+-            except Exception:
+-                accepted = False
++            accepted = _send_bounded(self.sender, message)
+             if not accepted:
+                 return 'delivery_unconfirmed'
+             if event == 'recovery':
+@@ -195,3 +206,21 @@ class PersistentAlerts:
+                 r.update(ack=True, remind=now+self.reminder)
+             self._save(r)
+             return event
++
++
++def _send_bounded(sender, message, deadline_s=None):
++    """L'invio in un thread con tempo massimo: oltre, l'esito e' "non confermato" (ritentato dopo ``retry``), cosi'
++    un poll non supera mai il watchdog. Un invio tardivo riuscito puo' duplicare il messaggio: l'identificativo
++    dell'episodio lo rende visibile, come per l'ambiguita' gia' documentata sopra."""
++    import threading
++    box = []
++
++    def run():
++        try:
++            box.append(sender(message) is True)
++        except Exception:
++            box.append(False)
++    t = threading.Thread(target=run, name='evx-alert-send', daemon=True)
++    t.start()
++    t.join(SEND_DEADLINE_S if deadline_s is None else deadline_s)
++    return bool(box and box[0])
+diff --git a/evolution-x/fusion_context.py b/evolution-x/fusion_context.py
+index 7ec64ec..7df39d0 100644
+--- a/evolution-x/fusion_context.py
++++ b/evolution-x/fusion_context.py
+@@ -74,6 +74,17 @@ def build(symbol, *, slot_ms, reading, forecasts, memory, ghost, window_status):
+                 fc['research'][name] = {'status': status or 'research', 'matured_15m': m.get('matured', 0),
+                                         'interval_score_ratio_vs_empirical': None if m.get('interval_score_ratio_vs_baseline') is None
+                                         else round(m['interval_score_ratio_vs_baseline'], 3)}
++                # 02/12 (V3): opinione CONSULTIVA del modello di ricerca (Kronos, Chronos, LightGBM): direzione e
++                # mediana a 30 minuti, accanto al suo track record. Nessuna autorita', mai nel voto 'validated'.
++                if not forecasts.get('stale'):
++                    try:
++                        q50 = _band(r, r['ref_price']).get('30m', {}).get('q50_bps')
++                    except (KeyError, TypeError, ValueError, ZeroDivisionError):
++                        q50 = None
++                    if q50 is not None:
++                        fc['research'][name]['consultative'] = {
++                            'direction': 'LONG' if q50 > 0 else 'SHORT' if q50 < 0 else 'FLAT',
++                            'q50_30m_bps': q50, 'authority': 'none_advisory_research'}
+         fc.setdefault('status', 'ok')
+     ctx['forecasts'] = fc
+     ctx['uncertainty'] = ({'method': 'empirical_10_90_past_returns_512_bars', 'bands': band} if band
+diff --git a/evolution-x/ghost_live.py b/evolution-x/ghost_live.py
+index 6e36f74..0a7391c 100644
+--- a/evolution-x/ghost_live.py
++++ b/evolution-x/ghost_live.py
+@@ -46,6 +46,12 @@ class GhostBook:
+             CREATE TABLE IF NOT EXISTS no_trades(symbol TEXT, decided_ms INTEGER, ref REAL, move_bps REAL, label TEXT,
+                 PRIMARY KEY(symbol, decided_ms));
+             CREATE TABLE IF NOT EXISTS sink_offset(id INTEGER PRIMARY KEY CHECK(id=1), offset INTEGER);''')
++        # V3 (02/12): setup e target delle ipotesi; colonne aggiunte a un registro esistente (mai ricreato)
++        for table, column, kind in (('proposals', 'setup', 'TEXT'), ('proposals', 'target_r', 'REAL'),
++                                    ('ghost_trades', 'setup', 'TEXT'), ('ghost_trades', 'source', 'TEXT')):
++            have = {r[1] for r in self.db.execute(f'PRAGMA table_info({table})')}
++            if column not in have:
++                self.db.execute(f'ALTER TABLE {table} ADD COLUMN {column} {kind}')
+ 
+     def close(self):
+         self.db.close()
+@@ -69,10 +75,13 @@ class GhostBook:
+             for line in raw[:end].splitlines():
+                 try:
+                     d = json.loads(line)
++                    tr = d.get('target_r')
+                     self.db.execute('INSERT OR IGNORE INTO proposals(symbol, at_ms, kind, side, price, entry, stop, '
+-                                    'confidence, strategy_id) VALUES(?,?,?,?,?,?,?,?,?)',
++                                    'confidence, strategy_id, setup, target_r) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
+                                     (str(d['symbol']), int(d['at_ms']), str(d['kind']), d.get('side'), float(d['price']),
+-                                     d.get('entry'), d.get('stop'), d.get('confidence'), d.get('strategy_id')))
++                                     d.get('entry'), d.get('stop'), d.get('confidence'), d.get('strategy_id'),
++                                     None if d.get('setup') is None else str(d['setup'])[:32],
++                                     None if tr is None else float(tr)))
+                     n += 1
+                 except (ValueError, KeyError, TypeError):
+                     continue
+@@ -84,11 +93,11 @@ class GhostBook:
+         with self.db:
+             for seq, event_id, at_ms, p in decisions:
+                 sym = p.get('symbol')
+-                prop = self.db.execute('SELECT kind, side, price, entry, stop FROM proposals WHERE symbol=? AND at_ms=? '
+-                                       'AND resolved=0', (sym, at_ms)).fetchone()
++                prop = self.db.execute('SELECT kind, side, price, entry, stop, setup, target_r FROM proposals WHERE '
++                                       'symbol=? AND at_ms=? AND resolved=0', (sym, at_ms)).fetchone()
+                 if prop is None:
+                     continue
+-                kind, side, price, entry, stop = prop
++                kind, side, price, entry, stop, setup, target_r = prop
+                 self.db.execute('UPDATE proposals SET resolved=1 WHERE symbol=? AND at_ms=?', (sym, at_ms))
+                 if event_id in opened_decision_ids:
+                     continue                                   # really opened: the PAPER book follows it
+@@ -96,15 +105,56 @@ class GhostBook:
+                     risk = abs(price - stop)
+                     if risk <= 0 or (side == 1 and stop >= price) or (side == -1 and stop <= price):
+                         continue
+-                    target = price + side * self.tp_r * risk
++                    target = price + side * (target_r or self.tp_r) * risk
+                     why = '|'.join(str(x) for x in (p.get('kind'), p.get('status'), p.get('rationale'),
+                                                      p.get('risk_reason')) if x)
+                     self.db.execute('INSERT OR IGNORE INTO ghost_trades(symbol, side, decided_ms, entry, stop, target, why, '
+-                                    'status, last_bar_ms, bars) VALUES(?,?,?,?,?,?,?,?,?,0)',
+-                                    (sym, side, at_ms, price, stop, target, why[:160], 'open', at_ms // M15 * M15))
++                                    'status, last_bar_ms, bars, setup, source) VALUES(?,?,?,?,?,?,?,?,?,0,?,?)',
++                                    (sym, side, at_ms, price, stop, target, why[:160], 'open', at_ms // M15 * M15,
++                                     setup, 'refused'))
+                 elif kind == 'NO_TRADE':
+                     self.db.execute('INSERT OR IGNORE INTO no_trades(symbol, decided_ms, ref) VALUES(?,?,?)', (sym, at_ms, price))
+ 
++    def open_scans(self):
++        """V3: le schede dello scanner diventano ipotesi del Ghost (una sola aperta per mercato, setup e lato)."""
++        n = 0
++        with self.db:
++            for sym, at_ms, side, price, stop, setup, target_r in self.db.execute(
++                    "SELECT symbol, at_ms, side, price, stop, setup, target_r FROM proposals WHERE kind='SCAN' "
++                    "AND resolved=0").fetchall():
++                self.db.execute('UPDATE proposals SET resolved=1 WHERE symbol=? AND at_ms=?', (sym, at_ms))
++                if side not in (1, -1) or not stop or not price or not target_r:
++                    continue
++                risk = abs(price - stop)
++                if risk <= 0 or (side == 1 and stop >= price) or (side == -1 and stop <= price):
++                    continue
++                busy = self.db.execute("SELECT 1 FROM ghost_trades WHERE symbol=? AND setup=? AND side=? AND "
++                                       "status='open' AND source='scan'", (sym, setup, side)).fetchone()
++                if busy:
++                    continue
++                self.db.execute('INSERT OR IGNORE INTO ghost_trades(symbol, side, decided_ms, entry, stop, target, why, '
++                                'status, last_bar_ms, bars, setup, source) VALUES(?,?,?,?,?,?,?,?,?,0,?,?)',
++                                (sym, side, at_ms, price, stop, price + side * target_r * risk, 'scan', 'open',
++                                 at_ms // M15 * M15, setup, 'scan'))
++                n += 1
++        return n
++
++    def setup_stats(self, *, last_n=20, min_n=8, cold_r=-0.2, hot_r=0.3):
++        """V3: esito delle ultime ``last_n`` ipotesi CONCLUSE per setup (stop/target reali, costi stimati).
++        ``cold`` = in attesa (punteggio ridotto), ``hot`` = in forma; mai un divieto."""
++        out = {}
++        for (setup,) in self.db.execute("SELECT DISTINCT setup FROM ghost_trades WHERE setup IS NOT NULL").fetchall():
++            rows = self.db.execute("SELECT r_multiple, net_bps FROM ghost_trades WHERE setup=? AND status='closed' "
++                                   "ORDER BY exit_ms DESC LIMIT ?", (setup, last_n)).fetchall()
++            rs = [r for r, _ in rows if r is not None]
++            avg = sum(rs) / len(rs) if rs else None
++            state = ('learning' if len(rs) < min_n else 'cold' if avg <= cold_r else 'hot' if avg >= hot_r
++                     else 'neutral')
++            out[str(setup)] = {'n': len(rs), 'avg_r': None if avg is None else round(avg, 3), 'state': state,
++                               'open': self.db.execute("SELECT count(*) FROM ghost_trades WHERE setup=? AND "
++                                                       "status='open'", (setup,)).fetchone()[0]}
++        return out
++
+     def advance(self, symbol, bars, *, known_at_ms):
+         """``bars``: (open_ms, high, low, close) of CLOSED 15m bars; follow open ghost trades and NO_TRADE watches."""
+         bars = [b for b in bars if b[0] + M15 <= known_at_ms]
+diff --git a/evolution-x/intel_reader.py b/evolution-x/intel_reader.py
+index 2d1ed17..87063bc 100644
+--- a/evolution-x/intel_reader.py
++++ b/evolution-x/intel_reader.py
+@@ -110,6 +110,12 @@ class IntelReader:
+             return None                                     # no plan for THIS cycle: never skip on old data
+         return tuple(x for x in plan['selected'] if type(x) is str)
+ 
++    def setup_stats_of(self, t):
++        """V3 (02/12): esito recente per setup dal Ghost (pubblicato dal servizio intel); None se non fresco."""
++        doc, _ = self._fresh(t)
++        stats = None if doc is None else doc.get('setups')
++        return stats if isinstance(stats, dict) else None
++
+     def priority_of(self, slot_start_ms):
+         doc, _ = self._fresh(slot_start_ms)
+         if doc is None:
+@@ -122,6 +128,11 @@ class ProposalSink:
+     def __init__(self, root):
+         self.path = Path(root) / 'intel' / 'ghost' / 'proposals.jsonl'
+         self._lock = threading.Lock()
++        self._card_of = None
++
++    def bind_cards(self, card_of):
++        """V3: schede dello scanner del giro (setup e target della proposta, per il Ghost per setup)."""
++        self._card_of = card_of if callable(card_of) else None
+ 
+     def __call__(self, context, decision):
+         prop = getattr(decision, 'proposal', None)
+@@ -130,6 +141,24 @@ class ProposalSink:
+         if prop is not None and kind == 'OPEN':
+             row.update(side=prop.side, entry=float(prop.entry_price), stop=float(prop.stop_price),
+                        confidence=prop.confidence, strategy_id=getattr(prop, 'strategy_id', None))
++            card = None
++            if self._card_of is not None:
++                try:
++                    card = self._card_of(context.symbol)
++                except Exception:
++                    card = None
++            if card is not None and getattr(card, 'side', None) == prop.side:
++                row.update(setup=card.setup, target_r=float(card.target_r))
++        self._append(row)
++
++    def scan(self, card, slot_ms, price):
++        """V3: ogni scheda dello scanner e' un'ipotesi del Ghost (stop e target del setup), analizzata o no."""
++        self._append({'symbol': card.symbol, 'at_ms': int(slot_ms), 'price': str(price), 'kind': 'SCAN',
++                      'side': card.side, 'entry': float(price), 'stop': float(card.stop_price),
++                      'setup': card.setup, 'target_r': float(card.target_r), 'confidence': None,
++                      'strategy_id': None, 'score': card.score})
++
++    def _append(self, row):
+         line = json.dumps(row, sort_keys=True, default=str) + '\n'
+         with self._lock:
+             self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+diff --git a/evolution-x/smart_ai_router.py b/evolution-x/smart_ai_router.py
+index acf5e1b..a4e0697 100644
+--- a/evolution-x/smart_ai_router.py
++++ b/evolution-x/smart_ai_router.py
+@@ -14,7 +14,7 @@ CYCLE = 1_800_000
+ SWEEP_EVERY = 8
+ PRIORITY = 3
+ EXPLORE = 2
+-VALID_HOLD = frozenset(('shock_range','low_relative_volume','no_aligned_breakout'))
++VALID_HOLD = frozenset(('shock_range','low_relative_volume','no_aligned_breakout','coverage_missing'))
+ VERSION = 'evx-router-shadow-v1'
+ 
+ 
+diff --git a/evolution-x/test_budget_pacing.py b/evolution-x/test_budget_pacing.py
+index 8171768..465f954 100644
+--- a/evolution-x/test_budget_pacing.py
++++ b/evolution-x/test_budget_pacing.py
+@@ -107,8 +107,11 @@ def test_quota_residua_e_ricalcolata_ogni_giro():
+     out = [skip(s, DAY0 + 47 * CYCLE) for s in 'ABCDEFGHIJK']
+     assert out.count(False) == 10 and out[-1] == PACED                    # 100.000 / 10.000
+     used[0] = 0                                                           # nulla speso fino a meta' giornata:
+-    skip = p.cycle(DAY0 + 23 * CYCLE)                                     # si recupera, ma al massimo 3 quote base
++    skip = p.cycle(DAY0 + 23 * CYCLE, 1)                                  # si recupera, ma al massimo 3 quote base
+     assert [skip(s, DAY0 + 23 * CYCLE) for s in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].count(False) == 6   # 62.500 / 10.000
++    # 02/12 (V3): a portafoglio vuoto la ricerca e' piu' attiva: fino a 5 quote base (104.166 / 10.000)
++    skip = p.cycle(DAY0 + 23 * CYCLE + 1)
++    assert [skip(s, DAY0 + 23 * CYCLE) for s in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].count(False) == 10
+ 
+ 
+ def test_autorizzazione_a_meta_giornata_recupera_senza_raffica():
+diff --git a/evolution-x/test_evx_pipeline_probe.py b/evolution-x/test_evx_pipeline_probe.py
+index 59a0212..d1b067a 100644
+--- a/evolution-x/test_evx_pipeline_probe.py
++++ b/evolution-x/test_evx_pipeline_probe.py
+@@ -117,3 +117,14 @@ def test_live_evolution_candidate_from_a_saved_proposal_file():
+ def test_forbidden_or_invalid_change_is_refused_before_any_cycle():
+     out = _run(True, 'real', {'strategy_text': 'leva massima 100'})
+     assert out['ok'] is False and out['error'] in ('StrategyError', 'ValueError')
++
++
++def test_v3_proposal_passes_the_pre_start_probe_with_scanner_criteria():
++    """02/12 (V3): la proposta V3 dell'installazione, provata dalla sonda con il percorso vero di Live Evolution."""
++    from backend.v3.evolution_v3 import v3_strategy_request
++    prop = v3_strategy_request(parent='V2', request_id='0a1b2c3d4e', approved_by='prova', now_ms=G)['proposal']
++    out = _run(True, 'real', {'strategy_proposal': prop})
++    assert out['ok'] is True, out
++    assert out['strategy_active'] == 'V3' and out['v3']['scans'] == 1 and out['v3']['scanned'] == 27
++    assert out['analysed'] == out['v3']['admitted'] == out['v3']['scanner_in_requests']
++    assert set(out['skipped']) <= {'scanner_no_setup', 'scanner_rank_cut'}
+diff --git a/evolution-x/test_evx_v3_intel.py b/evolution-x/test_evx_v3_intel.py
+new file mode 100644
+index 0000000..32d5be2
+--- /dev/null
++++ b/evolution-x/test_evx_v3_intel.py
+@@ -0,0 +1,136 @@
++"""V3 (02/12/2026): Ghost per setup, copertura parziale del radar, pacing a portafoglio vuoto, sorveglianza
++dell'analisi con lo scanner, Forecast consultivi. Solo funzioni e file temporanei: nessuna rete."""
++import json
++import sqlite3
++from types import SimpleNamespace
++
++M15 = 900_000
++T0 = 1_800_000_000_000 // M15 * M15
++
++
++def _sink_rows(path, rows):
++    path.parent.mkdir(parents=True, exist_ok=True)
++    with open(path, 'a') as f:
++        for r in rows:
++            f.write(json.dumps(r) + '\n')
++
++
++def test_ghost_scans_become_setup_hypotheses_and_feed_setup_stats(tmp_path):
++    from ghost_live import GhostBook
++    g = GhostBook(tmp_path / 'ghost.db')
++    sink = tmp_path / 'ghost' / 'proposals.jsonl'
++    rows = []
++    for k in range(10):                       # 10 ipotesi CONT_SHORT su mercati diversi, tutte perdenti
++        rows.append({'symbol': f'S{k}USDT', 'at_ms': T0, 'price': '100', 'kind': 'SCAN', 'side': -1, 'entry': 100.0,
++                     'stop': 101.0, 'setup': 'CONT_SHORT', 'target_r': 2.0})
++    rows.append({'symbol': 'S0USDT', 'at_ms': T0 + M15, 'price': '100', 'kind': 'SCAN', 'side': -1, 'entry': 100.0,
++                 'stop': 101.0, 'setup': 'CONT_SHORT', 'target_r': 2.0})       # stesso mercato/setup gia' aperto
++    _sink_rows(sink, rows)
++    assert g.ingest_sink(sink) == 11
++    assert g.open_scans() == 10                                              # una sola ipotesi aperta per mercato
++    tr = g.db.execute("SELECT target, setup, source FROM ghost_trades WHERE symbol='S1USDT'").fetchone()
++    assert tr == (98.0, 'CONT_SHORT', 'scan')
++    for k in range(10):                      # il prezzo sale: tutte allo stop
++        g.advance(f'S{k}USDT', [(T0 + M15, 101.5, 99.9, 101.2)], known_at_ms=T0 + 3 * M15)
++    st = g.setup_stats()
++    assert st['CONT_SHORT']['n'] == 10 and st['CONT_SHORT']['state'] == 'cold' and st['CONT_SHORT']['avg_r'] == -1.0
++    g.close()
++
++
++def test_ghost_registry_from_before_v3_is_migrated_in_place(tmp_path):
++    db = tmp_path / 'ghost.db'
++    con = sqlite3.connect(db)
++    con.executescript('''
++        CREATE TABLE proposals(symbol TEXT, at_ms INTEGER, kind TEXT, side INTEGER, price REAL, entry REAL, stop REAL,
++            confidence REAL, strategy_id TEXT, resolved INTEGER DEFAULT 0, PRIMARY KEY(symbol, at_ms));
++        CREATE TABLE ghost_trades(id INTEGER PRIMARY KEY, symbol TEXT, side INTEGER, decided_ms INTEGER, entry REAL,
++            stop REAL, target REAL, why TEXT, status TEXT, last_bar_ms INTEGER, bars INTEGER, exit_ms INTEGER,
++            exit_price REAL, r_multiple REAL, net_bps REAL, UNIQUE(symbol, decided_ms));
++        INSERT INTO ghost_trades(symbol, side, decided_ms, entry, stop, target, why, status, last_bar_ms, bars)
++            VALUES('BTCUSDT', -1, 1, 100, 101, 96.5, 'old', 'open', 0, 0);''')
++    con.commit()
++    con.close()
++    from ghost_live import GhostBook
++    g = GhostBook(db)
++    cols = {r[1] for r in g.db.execute('PRAGMA table_info(ghost_trades)')}
++    assert {'setup', 'source'} <= cols
++    assert g.db.execute('SELECT count(*) FROM ghost_trades').fetchone()[0] == 1       # storia conservata
++    assert g.setup_stats() == {}
++    g.close()
++
++
++def test_refused_proposal_uses_the_setup_target(tmp_path):
++    from ghost_live import GhostBook
++    g = GhostBook(tmp_path / 'ghost.db', take_profit_r=3.5)
++    sink = tmp_path / 'ghost' / 'proposals.jsonl'
++    _sink_rows(sink, [{'symbol': 'ETHUSDT', 'at_ms': T0 + 5, 'price': '100', 'kind': 'OPEN', 'side': 1,
++                       'entry': 100.0, 'stop': 99.0, 'setup': 'RANGE_REVERSION', 'target_r': 1.8}])
++    g.ingest_sink(sink)
++    g.resolve([(1, 'd1', T0 + 5, {'symbol': 'ETHUSDT', 'kind': 'NO_TRADE'})], set())
++    assert g.db.execute('SELECT target, setup, source FROM ghost_trades').fetchone() == (101.8, 'RANGE_REVERSION',
++                                                                                         'refused')
++    g.close()
++
++
++def test_partial_radar_coverage_keeps_the_shadow_batch_valid():
++    from evx_intel_service import IntelService, MAX_MISSING
++    from shadow_feed import UNIVERSE
++    from signal_radar import Signal
++    import smart_ai_router as sar
++    svc = IntelService.__new__(IntelService)
++    slot = T0 // sar.CYCLE * sar.CYCLE
++    ok = {s: SimpleNamespace(radar=Signal(s, slot, 'NO_TRADE', 0, 'low_relative_volume'), status='ok')
++          for s in UNIVERSE}
++    svc.readings = dict(ok)
++    for s in UNIVERSE[:2]:                    # due mercati senza lettura (come il 26/27 del collaudo)
++        svc.readings.pop(s)
++    started = slot + sar.SETTLE_MS
++    batch = svc._batch(slot, started, started + 1000)
++    assert batch is not None and svc.coverage['missing'] == list(UNIVERSE[:2])
++    assert sar._candidates(batch, slot, started + 2000) is not None            # Router/Discovery: lotto valido
++    svc.readings = {s: v for s, v in ok.items() if s not in UNIVERSE[:MAX_MISSING + 1]}
++    assert svc._batch(slot, started, started + 1000) is None                   # troppi mancanti: come prima
++
++
++def test_pacer_allows_more_catch_up_with_an_empty_portfolio():
++    from budget_pacing import BudgetPacer
++    cap, used = [10_000_000], [0]
++    mk = lambda: BudgetPacer(cap_of=lambda t: cap[0], used_of=lambda t: used[0], cycle_ms=900_000,
++                             initial_cost_units=10_000)
++    noon = 1_800_000_000_000 // 86_400_000 * 86_400_000 + 43_200_000       # meta' giornata, niente speso
++    empty, busy = mk().cycle(noon, 0), mk().cycle(noon, 3)
++
++    def admitted(skip):
++        n = 0
++        while skip(f'S{n}', noon) is False and n < 200:
++            n += 1
++        return n
++    assert admitted(empty) > admitted(busy) > 0
++
++
++def test_analysis_watch_scanner_only_cycles_are_healthy(tmp_path):
++    from analysis_watch import AnalysisWatch
++    sent = []
++    w = AnalysisWatch(tmp_path, cycle_ms=900_000, send=lambda m: sent.append(m) or True, clock=lambda: T0,
++                      background=False)
++    cyc = SimpleNamespace(decisions=(), errors=tuple((f'S{k}', 'scanner_no_setup') for k in range(27)),
++                          skipped_open=())
++    for k in range(8):
++        w.observe(T0 + k * 900_000, SimpleNamespace(cycle=cyc, last_error=None, state='running'))
++    assert sent == [] and json.loads((tmp_path / 'analysis_health.json').read_text())['status'] == 'scanner_no_setup'
++    paced = SimpleNamespace(decisions=(), errors=(('A', 'budget_paced'), ('B', 'scanner_no_setup')), skipped_open=())
++    for k in range(8, 16):
++        w.observe(T0 + k * 900_000, SimpleNamespace(cycle=paced, last_error=None, state='running'))
++    assert len(sent) == 1 and 'budget' in sent[0]                            # quota esaurita: avviso informativo
++
++
++def test_research_forecasts_are_listed_as_consultative_opinions():
++    from fusion_context import build
++    fc = {'issued_ms': T0, 'models': {'kronos': {'status': 'research', 'metrics': {'h1': {'matured': 40}},
++                                                 'results': {'BTCUSDT': {'status': 'ok', 'ref_price': 100.0,
++                                                                         'horizons': [{'minutes': 30, 'q10': 99.0,
++                                                                                       'q50': 100.2, 'q90': 101.0}]}}}}}
++    ctx = build('BTCUSDT', slot_ms=T0, reading=None, forecasts=fc, memory=None, ghost=None, window_status='ok')
++    c = ctx['forecasts']['research']['kronos']['consultative']
++    assert c['direction'] == 'LONG' and c['q50_30m_bps'] == 20.0 and c['authority'] == 'none_advisory_research'
++    assert ctx['forecasts']['validated'] == {} and ctx['agreement']['validated_forecast_bias'] == []
+diff --git a/evolution-x/test_evx_v3_runtime.py b/evolution-x/test_evx_v3_runtime.py
+new file mode 100644
+index 0000000..c48807c
+--- /dev/null
++++ b/evolution-x/test_evx_v3_runtime.py
+@@ -0,0 +1,196 @@
++"""Evolution X V3 (02/12/2026) end to end sul runner operativo VERO del laboratorio.
++
++La V3 si attiva con la stessa richiesta di strategia che usera' l'installazione (``strategy_request.json``), poi:
++scanner su tutti i mercati, AI solo sui candidati (i migliori per primi), prompt V3 con la classifica del giro,
++attesa di DeepSeek a 90 s, scala di esposizione, aperture con il target del setup nella fotografia della posizione,
++ipotesi per il Ghost. Mercato e provider sintetici (evx_lab_fixtures): nessuna rete, nessuna spesa vera.
++"""
++import json
++import multiprocessing as mp
++from decimal import Decimal
++
++from test_evx_paper_runtime import G, _lab
++
++CTX = mp.get_context('spawn')
++M = 60_000
++
++
++def _activate_v3(root):
++    from backend.v3.evolution_v3 import v3_strategy_request
++    from backend.v3.events import EventJournal
++    from backend.v3.strategy_versions import REQUEST_FILE, apply_request
++    from isolation import RUN_ID
++    req = v3_strategy_request(parent='V2', request_id='0a1b2c3d4e', approved_by='lab', now_ms=G)
++    (root / REQUEST_FILE).write_text(json.dumps(req))
++    res = apply_request(journal=EventJournal(str(root / 'journal.db')), data_dir=root, run_id=RUN_ID,
++                        base_bytes=(root / 'runner_config.json').read_bytes(), now_ms=G + 1000)
++    assert res['ok'] is True, res
++
++
++def _build(root, creds, now, pacing=False):
++    import evx_runner_service as rs
++    import evx_spend
++    if not pacing:
++        rs.pacer_for = lambda spend, config: None
++    clock = [now]
++    auth = evx_spend.load_authorization(root=root, credentials=str(creds), lab=True, now_ms=now, clock=lambda: clock[0])
++    strategy = rs.active_strategy(root)
++    built, feed = rs.build(root, clock=lambda: clock[0], spend=auth, strategy=strategy)
++    return built, feed, clock, strategy
++
++
++def _cards(monkey_cards):
++    """Schede deterministiche (la logica dello scanner ha i suoi test): solo i mercati indicati."""
++    import backend.v3.evolution_v3 as ev
++    real = ev.scan_symbol
++
++    def fake(symbol, *, price, bars_by_tf, market, **kw):
++        real(symbol, price=price, bars_by_tf=bars_by_tf, market=market, **kw)   # esercita i dati veri del giro
++        spec = monkey_cards.get(symbol)
++        if spec is None:
++            return None
++        setup, side, score, stop_mult, risk = spec
++        stop = (price * Decimal(stop_mult)).quantize(Decimal('0.00000001'))
++        tr = ev.TARGET_R[setup]
++        return ev.Card(symbol, setup, side, score, stop, abs(float(stop / price) - 1) * 1e4, 56.0, tr, risk,
++                       ('test',), {})
++    ev.scan_symbol = fake
++
++
++def child_v3_cycle(q):
++    from contextlib import ExitStack
++    from evx_exit_service import ExitRuntime
++    import evx_lab_fixtures as fx
++    from backend.v3.dashboard import build_summary
++    from isolation import RUN_ID
++    out = {}
++    with ExitStack() as st:
++        root, scp, creds, calls = _lab(st, scenario={'open': {'BTCUSDT': -1, 'ETHUSDT': 1, 'XRPUSDT': -1}},
++                                       budget={'deepseek': '1', 'claude': '0.5'})
++        _activate_v3(root)
++        _cards({'BTCUSDT': ('CONT_SHORT', -1, 80, '1.012', 1.0),
++                'ETHUSDT': ('RANGE_REVERSION', 1, 70, '0.988', 0.5)})
++        ex = ExitRuntime(root)
++        ex.service.start()
++        now = G + 25_000
++        ex.tick(now)
++        built, feed, clock, strategy = _build(root, creds, now)
++        out['version'] = strategy.version
++        out['cycle_ms'] = built.runner._cycle_ms
++        with feed.cycle(now):
++            t = built.runner.tick(now)
++        out['state'] = t.state
++        out['opened'] = sorted(s for s, _ in t.cycle.opened)
++        out['errors'] = sorted({c for _, c in t.cycle.errors})
++        out['no_setup'] = sum(1 for _, c in t.cycle.errors if c == 'scanner_no_setup')
++        out['deepseek_calls'] = calls.count('deepseek')
++        ds = [p for prov, p in fx.CAPTURED if prov == 'deepseek']
++        first = json.loads(ds[0]['messages'][1]['content'])
++        out['first_symbol'] = first['symbol']
++        out['scanner'] = first.get('scanner')
++        out['system_v3'] = 'Evolution X V3' in ds[0]['messages'][0]['content']
++        out['timeouts'] = sorted({t_ for p, t_ in fx.TIMEOUTS if p == 'deepseek'})
++        rows = [r.event for r in built.journal.list_run('brain', RUN_ID)]
++        out['kinds'] = sorted({e.kind for e in rows})
++        scan = [e.payload for e in rows if e.kind == 'v3_scan']
++        out['scan'] = {'scanned': scan[0]['scanned'], 'errors': scan[0]['errors'],
++                       'cards': [c['symbol'] for c in scan[0]['cards']]}
++        out['v3_entry'] = {e.payload['symbol']: (e.payload['code'], e.payload['risk_scale'],
++                                                 e.payload['to_risk_manager'], e.payload['exposure']['tier'])
++                           for e in rows if e.kind == 'v3_entry'}
++        opens = {e.payload['symbol']: e.payload for e in rows if e.kind == 'paper_open'}
++        out['tp'] = {s: p['strategy']['exit_policy']['take_profit_r'] for s, p in opens.items()}
++        out['setup'] = {s: p['strategy'].get('v3', {}).get('setup') for s, p in opens.items()}
++        out['version_open'] = sorted({p['strategy']['version'] for p in opens.values()})
++        pos = {p.symbol: p for p in build_summary(built.journal, 'brain', RUN_ID).open_positions}
++        out['exit_tp'] = {s: str(p.exit_snapshot.take_profit_r) for s, p in pos.items()}
++        out['risk_usd'] = {s: float(abs(p.fill_price - p.stop_price) * p.quantity) for s, p in pos.items()}
++        sink = (root / 'intel' / 'ghost' / 'proposals.jsonl').read_text().splitlines()
++        rows_sink = [json.loads(x) for x in sink]
++        out['sink_scan'] = sorted(r['symbol'] for r in rows_sink if r['kind'] == 'SCAN')
++        out['sink_open_setup'] = {r['symbol']: r.get('setup') for r in rows_sink if r['kind'] == 'OPEN'}
++        # le uscite gestiscono le posizioni nate in V3 (servizio indipendente, stessa run)
++        out['exit_state'] = ex.tick(now + M).state
++        built.ledger.close()
++    q.put(out)
++
++
++def child_v3_real_scanner_no_candidates(q):
++    """Scanner VERO sul mercato sintetico (onda lenta, nessun setup): nessuna spesa AI, nessun guasto segnalato."""
++    from contextlib import ExitStack
++    from evx_exit_service import ExitRuntime
++    from analysis_watch import AnalysisWatch
++    from isolation import RUN_ID
++    out = {}
++    with ExitStack() as st:
++        root, scp, creds, calls = _lab(st, scenario={'open': {'BTCUSDT': -1}}, budget={'deepseek': '1',
++                                                                                      'claude': '0.5'})
++        _activate_v3(root)
++        ex = ExitRuntime(root)
++        ex.service.start()
++        sent = []
++        watch = AnalysisWatch(root, cycle_ms=900_000, send=lambda m: sent.append(m) or True, clock=lambda: G,
++                              background=False)
++        built, feed, clock, strategy = _build(root, creds, G + 25_000, pacing=True)
++        for k in (0, 15, 30):
++            now = G + k * M + 25_000
++            clock[0] = now
++            ex.tick(now)
++            with feed.cycle(now):
++                t = built.runner.tick(now)
++            watch.observe(now, t)
++        rows = [r.event for r in built.journal.list_run('brain', RUN_ID)]
++        scans = [e.payload for e in rows if e.kind == 'v3_scan']
++        out['scans'] = len(scans)
++        out['scanned'] = [s['scanned'] for s in scans]
++        out['scan_errors'] = [s['errors'] for s in scans]
++        out['cards'] = [len(s['cards']) for s in scans]
++        out['deepseek_calls'] = calls.count('deepseek')
++        out['candidates'] = [sum(1 for c in s['cards'] if c['score'] >= s['min_score']) for s in scans]
++        out['sent'] = sent
++        out['status'] = json.loads((root / 'analysis_health.json').read_text())['status']
++        built.ledger.close()
++    q.put(out)
++
++
++def _run(fn, timeout=600):
++    q = CTX.Queue()
++    p = CTX.Process(target=fn, args=(q,))
++    p.start()
++    p.join(timeout)
++    assert p.exitcode == 0, p.exitcode
++    return q.get(timeout=5)
++
++
++def test_v3_cycle_end_to_end():
++    out = _run(child_v3_cycle)
++    assert out['version'] == 'V3' and out['cycle_ms'] == 900_000 and out['state'] == 'running'
++    # AI solo sui due candidati, il migliore per primo; gli altri 25 mercati senza spesa
++    assert out['deepseek_calls'] == 2 and out['first_symbol'] == 'BTCUSDT'
++    assert out['no_setup'] == 25 and 'XRPUSDT' not in out['opened']
++    assert out['scanner']['this_market']['setup'] == 'CONT_SHORT' and out['scanner']['this_market']['rank'] == 1
++    assert [r['symbol'] for r in out['scanner']['cycle_ranking']] == ['BTCUSDT', 'ETHUSDT']
++    assert out['system_v3'] is True and out['timeouts'] == [90]
++    assert out['scan']['scanned'] == 27 and out['scan']['errors'] == {}
++    assert out['scan']['cards'] == ['BTCUSDT', 'ETHUSDT']
++    # aperture con il target del setup nella fotografia; versione V3
++    assert out['opened'] == ['BTCUSDT', 'ETHUSDT'] and out['version_open'] == ['V3']
++    assert out['tp'] == {'BTCUSDT': '2', 'ETHUSDT': '1.8'} and out['exit_tp'] == {'BTCUSDT': '2', 'ETHUSDT': '1.8'}
++    assert out['setup'] == {'BTCUSDT': 'CONT_SHORT', 'ETHUSDT': 'RANGE_REVERSION'}
++    # scala di esposizione: primo ingresso a rischio pieno, il secondo al gradino 1 (0,75); ETH inversione 0,5
++    assert out['v3_entry']['BTCUSDT'][2] is True and out['v3_entry']['BTCUSDT'][1] == 1.0
++    assert out['v3_entry']['ETHUSDT'][2] is True and out['v3_entry']['ETHUSDT'][1] <= 0.5
++    assert out['risk_usd']['ETHUSDT'] < out['risk_usd']['BTCUSDT'] * 0.6
++    assert out['risk_usd']['BTCUSDT'] <= 2000 * 0.043 + 1e-6                 # mai oltre il rischio autorizzato
++    # Ghost: le schede come ipotesi, le proposte con il setup
++    assert out['sink_scan'] == ['BTCUSDT', 'ETHUSDT']
++    assert out['sink_open_setup'] == {'BTCUSDT': 'CONT_SHORT', 'ETHUSDT': 'RANGE_REVERSION'}
++    assert out['exit_state'] == 'healthy'
++    assert {'strategy_version', 'strategy_switch', 'v3_scan', 'v3_entry', 'paper_open'} <= set(out['kinds'])
++
++
++def test_v3_real_scanner_without_setups_spends_nothing_and_raises_no_false_alarm():
++    out = _run(child_v3_real_scanner_no_candidates)
++    assert out['scans'] == 3 and out['scanned'] == [27, 27, 27] and out['scan_errors'] == [{}, {}, {}]
++    assert out['deepseek_calls'] == sum(min(c, 6) for c in out['candidates'])
++    assert out['sent'] == [] and out['status'] in ('ok', 'scanner_no_setup')
+diff --git a/evolution-x/test_exit_alerts.py b/evolution-x/test_exit_alerts.py
+index c591c91..5cad46f 100644
+--- a/evolution-x/test_exit_alerts.py
++++ b/evolution-x/test_exit_alerts.py
+@@ -143,12 +143,63 @@ def test_clock_and_single_writer(tmp_path):
+         p.initialize()
+ 
+ 
+-def test_blind_interval_is_an_alert_even_if_next_sample_ready(tmp_path):
+-    p = setup(tmp_path, lambda _: True, retry=1)
++def test_blind_interval_restarts_observation_without_inferring_a_fault(tmp_path):
++    # 02/12 (E8): riavvio o poll lento dell'osservatore = nessuna prova di un guasto delle uscite
++    sent = []
++    p = setup(tmp_path, lambda m: sent.append(m) is None, retry=1)
+     assert good(p, 0) == 'quiet'
+-    assert good(p, 16) == 'critical'
+-    assert good(p, 17) == 'quiet'
+-    assert good(p, 22) == 'recovery'
++    assert good(p, 16) == 'quiet'              # prima: 'critical' con le uscite sane
++    assert good(p, 40) == 'quiet'
++    assert sent == []
++
++
++def test_blind_interval_then_real_fault_alerts_after_normal_grace(tmp_path):
++    sent = []
++    p = setup(tmp_path, lambda m: sent.append(m) is None, retry=1)   # grace 5 s
++    assert good(p, 0) == 'quiet'
++    assert bad(p, 30, 'exit_owner_unverified') == 'quiet'          # dopo il buco: la tolleranza riparte
++    assert bad(p, 35, 'exit_owner_unverified') == 'critical'
++    assert 'non verificata' in sent[0]
++
++
++def test_operational_slow_reasons_use_busy_grace(tmp_path):
++    from exit_alerts import SLOW_REASONS
++    sent = []
++    p = setup(tmp_path, lambda m: sent.append(m) is None, grace=5, busy_grace=25, retry=1, episode_recovery=50,
++              label='EVX PAPER', slow_reasons=SLOW_REASONS)
++    for t in range(0, 25, 5):                  # proprietario vivo, battito in ripresa: entro 25 s nessun avviso
++        assert bad(p, t) == 'quiet'
++    assert good(p, 25) == 'quiet' and sent == []
++    for t in range(30, 60, 5):                 # degrado reale che dura: avviso dopo 25 s
++        r = bad(p, t)
++    assert r == 'critical' or any('non verificata' in m for m in sent)
++    sent.clear()
++    assert bad(p, 70, 'exit_owner_unverified') in ('quiet', 'cooldown', 'reminder')
++
++
++def test_owner_absent_keeps_the_short_grace(tmp_path):
++    from exit_alerts import SLOW_REASONS
++    sent = []
++    p = setup(tmp_path, lambda m: sent.append(m) is None, grace=5, busy_grace=25, retry=1,
++              label='EVX PAPER', slow_reasons=SLOW_REASONS)
++    assert bad(p, 0, 'exit_owner_unverified') == 'quiet'
++    assert bad(p, 5, 'exit_owner_unverified') == 'critical'
++
++
++def test_slow_sender_never_blocks_the_poll_beyond_the_deadline(tmp_path, monkeypatch):
++    import time
++    import exit_alerts
++    monkeypatch.setattr(exit_alerts, 'SEND_DEADLINE_S', 0.2)
++    p = setup(tmp_path, lambda m: time.sleep(2) or True, grace=0, retry=1)
++    t0 = time.monotonic()
++    assert bad(p, 0) == 'delivery_unconfirmed'
++    assert time.monotonic() - t0 < 1.5
++
++
++def test_slow_reasons_must_be_known(tmp_path):
++    tmp_path.chmod(0o700)
++    with pytest.raises(ValueError):
++        PersistentAlerts(tmp_path, lambda _: True, slow_reasons=frozenset({'anything'}))
+ 
+ 
+ def test_evx_credentials_only_and_strict_ack():
+diff --git a/evolution-x/test_exit_public_feed.py b/evolution-x/test_exit_public_feed.py
+index 72c5ccd..583a826 100644
+--- a/evolution-x/test_exit_public_feed.py
++++ b/evolution-x/test_exit_public_feed.py
+@@ -114,14 +114,17 @@ def test_real_worker_with_both_ai_blocked(https,tmp_path,mode):
+                 assert tick.state=='healthy' and healthy and not tick.monitor.closed
+             else:
+                 assert tick.state=='degraded' and not healthy and not tick.monitor.closed
+-            with feed.cycle(T+M+5000) as transport:
+-                worker.tick(T+M+5000)
+-                assert transport.attempts==0
++            # 02/12 (E8): dopo un passaggio fallito al massimo 2 ritentativi nello stesso minuto, poi nessuna rete
++            retries = 0 if mode in ('stop', 'quiet') else 2
++            for k in range(1, 5):
++                with feed.cycle(T+M+5000*k) as transport:
++                    worker.tick(T+M+5000*k)
++                    assert (transport.attempts > 0) == (k <= retries), (mode, k, transport.attempts)
+         closed=[r for r in journal.list_run('brain',RUN_ID) if r.event.kind=='paper_close']
+         assert len(closed)==int(mode=='stop')
+         assert journal.verify_chain()[0]>=2
+         with sqlite3.connect(root/'budget.db') as db:assert db.execute('SELECT count(*) FROM spend_events').fetchone()==(0,)
+-        assert not exit_service_healthy(data_dir=root,run_id=RUN_ID,now_ms=T+M+5000)
++        assert not exit_service_healthy(data_dir=root,run_id=RUN_ID,now_ms=T+M+20000)
+ 
+ 
+ def test_request_cap(https):

@@ -1,0 +1,98 @@
+{
+ "action": "new_version",
+ "changes": [
+  [
+   "cycle_minutes",
+   null,
+   15
+  ],
+  [
+   "exit_policy.take_profit_r",
+   null,
+   "2"
+  ],
+  [
+   "exit_policy.be_at_r",
+   null,
+   "1"
+  ],
+  [
+   "exit_policy.trail_at_r",
+   null,
+   "1.5"
+  ],
+  [
+   "exit_policy.trail_dist_r",
+   null,
+   "0.8"
+  ],
+  [
+   "brain_unico.partial_take_profit.fraction",
+   null,
+   "0.35"
+  ],
+  [
+   "brain_unico.partial_take_profit.at_r",
+   null,
+   "1"
+  ],
+  [
+   "brain_unico.entry_policy.long_trend_filter",
+   null,
+   false
+  ],
+  [
+   "brain_unico.entry_policy.min_confidence",
+   null,
+   null
+  ],
+  [
+   "brain_unico.entry_policy.consult_limit_fallback",
+   null,
+   "half_risk"
+  ],
+  [
+   "brain_unico.evolution.mode",
+   null,
+   "v3"
+  ],
+  [
+   "brain_unico.evolution.deepseek_timeout_s",
+   null,
+   90
+  ],
+  [
+   "brain_unico.evolution.scanner_min_score",
+   null,
+   55
+  ],
+  [
+   "brain_unico.evolution.max_ai_per_cycle",
+   null,
+   6
+  ]
+ ],
+ "created_ms": 1796169600000,
+ "id": "e3c0de0302",
+ "overlay": {
+  "brain_unico.entry_policy.consult_limit_fallback": "half_risk",
+  "brain_unico.entry_policy.long_trend_filter": false,
+  "brain_unico.entry_policy.min_confidence": null,
+  "brain_unico.evolution.deepseek_timeout_s": 90,
+  "brain_unico.evolution.max_ai_per_cycle": 6,
+  "brain_unico.evolution.mode": "v3",
+  "brain_unico.evolution.scanner_min_score": 55,
+  "brain_unico.partial_take_profit.at_r": "1",
+  "brain_unico.partial_take_profit.fraction": "0.35",
+  "cycle_minutes": 15,
+  "exit_policy.be_at_r": "1",
+  "exit_policy.take_profit_r": "2",
+  "exit_policy.trail_at_r": "1.5",
+  "exit_policy.trail_dist_r": "0.8"
+ },
+ "overlay_sha": "6f804d2515e310da217ce23c35266a669218ac4785c50e33d5974cf5463e359c",
+ "parent": "V2",
+ "rollback": false,
+ "text": "Evolution X V3: scanner su 27 mercati ogni 15 minuti, DeepSeek sui migliori candidati, selettivita' per esposizione, stop ATR, target 1,8-2 R",
+ "version": "V3"
+}
