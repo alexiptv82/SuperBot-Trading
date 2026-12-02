@@ -1,3 +1,12 @@
+## 02/12/2026 13:45 Europe/Rome — Checkpoint doppio: V3 attiva nel journal, collaudo non avviato
+- Voce: [diario/2026-12-02_1345_checkpoint-doppio-v3-attiva-collaudo-non-avviato.md](diario/2026-12-02_1345_checkpoint-doppio-v3-attiva-collaudo-non-avviato.md).
+- Correzione del checkpoint precedente: `passa-a-v3` lanciato 11:56:55 UTC; V2 conclusa, backup/sonda riusciti e V3 attiva nel journal 12:02:51.
+- Collaudo PAPER 48 h non avviato: controllo finale fermato su `halted: evx_budget_locked`, stato sicuro senza budget. Nessuna nuova spesa V3 documentata.
+- Correzione pronta/testata sul ramo `claude/evx-collaudo-riparti-20261201` @ `f6007699409bd1df556872fefb76554b4b917a42`, 225/225; ripresa non provata eseguita.
+- Rapporto V2: 0 posizioni, equity 1.913,94, spesa 0,94602 USD; unica operazione APTUSDT SHORT −86 USD (−1 R), setup debole.
+- RC84 #80 invariata; extbackup `3dc2116...` non installato; age `ESITO: VERIFICA OK` resta prova locale PC, non VPS/off-host.
+- Library ancora v184 per fallimento precedente: questo checkpoint dispone il recupero delle sezioni 12:46 e 13:45.
+
 ## 02/12/2026 12:07 UTC — V2 chiusa, V3 installata e ATTIVA; fermo del solo controllo finale (corretto); rapporto V2
 - Voce: [diario/2026-12-02_1207_v3-fermo-controllo-finale-e-rapporto-v2.md](diario/2026-12-02_1207_v3-fermo-controllo-finale-e-rapporto-v2.md).
 - passa-a-v3 (11:56): rapporto V2, V2 terminata (spesa 0,946 USD, equity 1.913,94, 0 posizioni), backup, stage
