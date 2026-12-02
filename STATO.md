@@ -1,3 +1,9 @@
+## 02/12/2026 21:49 Europe/Rome — Rettifica obiettivo e NO-GO tecnico X2
+- Voce: [diario/2026-12-02_2149_checkpoint-doppio-rettifica-obiettivo-no-go-x2.md](diario/2026-12-02_2149_checkpoint-doppio-rettifica-obiettivo-no-go-x2.md).
+- Rettifica utente: coprire Claude Max non è obiettivo trading; obiettivo = rendimento netto sostenibile per unità di rischio e miglioramento verificabile del bot. Budget 50 USD indicativo, separato e non autorizzato.
+- Revisione X2: NO-GO installazione per look-ahead, holdout non sigillato, DD/MTM, margine aggregato e funding da correggere; S7 +0,043 R/248 candidati non validato. Test dichiarati 25 PASS, non rieseguiti qui.
+- Branch invariati: `diario` @ `c0cb40a190f8155c9a880fda5d0fea1484e14a57`, X2 @ `18b7d3d85cb6bbb521d66162570d3bb116655983`. V3 live non riconfermata; RC84 #80 draft, extbackup non installato, age `ESITO: VERIFICA OK` prova locale PC.
+
 ## 02/12/2026 19:45 Europe/Rome — Checkpoint doppio: X2 Blocco 1, preferenze e budget non autorizzato
 - Voce: [diario/2026-12-02_1945_checkpoint-doppio-x2-blocco1-preferenze-budget.md](diario/2026-12-02_1945_checkpoint-doppio-x2-blocco1-preferenze-budget.md).
 - X2 Blocco 1 è laboratorio non installato: replay negativo e nessun edge dimostrato; ramo corrente `claude/x2-select-intelligence-20261202` @ `18b7d3d85cb6bbb521d66162570d3bb116655983`.
