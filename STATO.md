@@ -1,3 +1,11 @@
+## 02/12/2026 11:46 Europe/Rome — Checkpoint doppio: V3 preparata/testata, accelerazione richiesta ma non autorizzata
+- Voce: [diario/2026-12-02_1146_checkpoint-doppio-v3-preparata-accelerazione-richiesta.md](diario/2026-12-02_1146_checkpoint-doppio-v3-preparata-accelerazione-richiesta.md).
+- V3 ora implementata nel rilascio GitHub @ `295e3781`: scanner/ranking, setup completi, uscite per setup, rollback V2 e correzione E8; non installata né attivata sulla VPS.
+- Test sorgente: transizione 205/205; EVX 1.392 passati con 6 fallimenti preesistenti/ambientali; backend 1.508/1.508; laboratorio senza rete/spesa.
+- Il proprietario chiede di valutare l’avvio delle 48 ore già in giornata e riferisce zero posizioni; priorità registrata, non autorizzazione operativa né prova live.
+- Prima di anticipare servono gate read-only su posizioni, uscite/runner/observer, V2, budget e journal; poi autorizzazioni separate per `v3` e spesa/`collaudo-v3`.
+- RC84 #80 invariata; extbackup `3dc2116...` non installato; age `ESITO: VERIFICA OK` resta prova locale PC, non VPS/off-host.
+
 ## 02/12/2026 10:07 UTC — Evolution X V3 sperimentale: rilascio unico preparato e provato (NON installato)
 - Voce: [diario/2026-12-02_1007_evolution-x-v3-rilascio-preparato.md](diario/2026-12-02_1007_evolution-x-v3-rilascio-preparato.md). Pacchetto: `rilascio/evolution-x/transizione-fusion-20261129/` (`V3-20261202.md`, `COMANDO-V3.txt`, `v3/`); ramo `claude/evx-collaudo-riparti-20261201` @ `295e3781`.
 - Commit `00d4e6cc`, stage `519391a8a4aca979`, transizione.py `8bcd2ea2`. Strategia V3 = versione Live Evolution (rollback a V2 senza reset); rischio, leva, Guardian, budget invariati.
