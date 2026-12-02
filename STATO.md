@@ -1,3 +1,11 @@
+## 02/12/2026 06:45 Europe/Rome — Checkpoint doppio: identificate le 93 golden e aggiunto il regime alla proposta V3
+- Voce: [diario/2026-12-02_0645_checkpoint-doppio-93-golden-regime-v3.md](diario/2026-12-02_0645_checkpoint-doppio-93-golden-regime-v3.md).
+- Correzione verificata: le “oltre 90 operazioni” sono 93 posizioni golden di Hawk #2/Bull #1 (91 SHORT, +1.861 USDT, +0,59 R [IC 95% +0,31;+0,88]), non le 98 del Brain V3.
+- Dopo il 16/10 lo stesso motore ha prodotto 251 SHORT a −0,23 R: edge specifico del regime, non stabile. ATR/RSI restano indizi esplorativi da validare fuori campione.
+- Proposta V3 aggiornata solo in analisi con interruttore di regime guidato dai Ghost; nulla attivato o installato.
+- Audit corretto accessibile: 67 decisioni = 57 astensioni native, 5 OPEN rifiutate, 5 ai_unavailable. Prima operazione ancora da ricostruire.
+- RC84 #80 invariata; extbackup `3dc2116...` non installato; age `ESITO: VERIFICA OK` resta prova locale PC, non VPS/off-host.
+
 ## 02/12/2026 mattina — Le «oltre 90 operazioni» sono le 93 golden; interruttore di regime nella proposta V3 (solo analisi)
 - Voce aggiornata: [diario/2026-12-02_0502_revisione-strategica-evx-v3.md](diario/2026-12-02_0502_revisione-strategica-evx-v3.md); script riproducibile `diario/2026-12-02_analisi-93-golden.py` sul CSV forense del 27/10.
 - Correzione: le «oltre 90 operazioni» sono Hawk #2 + Bull #1 (12–16/10): 93 posizioni, 91 SHORT, netto +1.861, **+0,59 R [+0,31; +0,88]**. Non sono le 98 del Brain V3.
