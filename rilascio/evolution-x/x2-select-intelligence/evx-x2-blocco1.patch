@@ -1,0 +1,2168 @@
+diff --git a/backend/tests/test_x2_engine.py b/backend/tests/test_x2_engine.py
+new file mode 100644
+index 0000000..96d550c
+--- /dev/null
++++ b/backend/tests/test_x2_engine.py
+@@ -0,0 +1,351 @@
++"""Evolution X 2.0 - prove del motore quantitativo (laboratorio): niente rete, niente orologio, dati sintetici."""
++import math
++import random
++
++import pytest
++
++from backend.v3.x2.data import H1, H4, M5, M15, Series, aggregate
++from backend.v3.x2.engine import PROFILES, DayState, OutcomeBook, Portfolio, X2Config, X2Engine, with_overrides
++from backend.v3.x2.features import build_frame, regime_at
++from backend.v3.x2.replay import Row, build_ledger, run_portfolio
++from backend.v3.x2.sim import CostModel, simulate
++from backend.v3.x2.strategies import (ENTRY_MODES, LIMIT_CLOSE, LIMIT_PULLBACK, MARKET, PLAN_V3, Candidate, ExitPlan,
++                                      StrategyParams, candidates_at, cross_section)
++
++T0 = 1_780_000_200_000 - 1_780_000_200_000 % H4
++
++
++def walk(seed: int, n: int, *, start: float = 100.0, vol: float = 0.0015, drift=lambda i: 0.0) -> Series:
++    rnd, s, p = random.Random(seed), Series(M5), start
++    for i in range(n):
++        o = p
++        c = o * math.exp(drift(i) + rnd.gauss(0, vol))
++        h, l = max(o, c) * (1 + abs(rnd.gauss(0, vol / 2))), min(o, c) * (1 - abs(rnd.gauss(0, vol / 2)))
++        s.append(T0 + i * M5, o, h, l, c, 100 + 400 * rnd.random())
++        p = c
++    return s
++
++
++def frames_of(s5: Series) -> dict:
++    return build_frame(aggregate(s5, M15), aggregate(s5, H1), aggregate(s5, H4))
++
++
++def bars(rows, t0=T0) -> Series:
++    s = Series(M5)
++    for i, (o, h, l, c) in enumerate(rows):
++        s.append(t0 + i * M5, o, h, l, c, 1.0)
++    return s
++
++
++def cand(side=1, ref=100.0, stop=99.0, plan=PLAN_V3, at=T0, strategy="S1_PULLBACK", symbol="BTCUSDT", regime="MIXED"):
++    return Candidate(symbol, strategy, side, at, ref, stop, abs(ref - stop) / ref * 1e4, plan, LIMIT_CLOSE, regime, 0.4)
++
++
++FLAT = (100.0, 100.05, 99.95, 100.0)
++
++
++# ----------------------------------------------------------------------------- dati e caratteristiche
++def test_aggregate_keeps_only_complete_buckets():
++    s = walk(1, 40)
++    del s.t[7], s.o[7], s.h[7], s.l[7], s.c[7], s.v[7]            # un buco nella terza candela da 15 minuti
++    a = aggregate(s, M15)
++    assert T0 + 2 * M15 not in a.t and len(a) == 12
++    assert a.h[0] == max(s.h[:3]) and a.c[0] == s.c[2] and a.o[0] == s.o[0]
++
++
++def test_features_and_candidates_never_look_ahead():
++    s5 = walk(7, 9000, drift=lambda i: 0.00012 * math.sin(i / 700))
++    full = frames_of(s5)
++    for cut in (6100, 7513, 8200):
++        part = frames_of(s5.head(cut))
++        m = part["n"]
++        assert m < full["n"]
++        for key, col in part.items():
++            if isinstance(col, list):
++                assert col == full[key][:m], key
++        p = StrategyParams()
++        for i in range(m - 300, m):
++            a = candidates_at("X", part, i, regime_at(part, i), {}, p, {})
++            b = candidates_at("X", full, i, regime_at(full, i), {}, p, {})
++            assert a == b
++
++
++def test_a_shock_in_the_future_changes_nothing_in_the_past():
++    """Prova forte contro l'uso del futuro: da un certo istante i prezzi futuri cambiano del 40 %; ogni colonna e ogni
++    candidato fino a quell'istante devono restare identici."""
++    s5 = walk(21, 9000, drift=lambda i: 0.0001 * math.sin(i / 500))
++    for cut in (7001, 7702, 8403):
++        shocked = Series(M5)
++        for i in range(len(s5)):
++            k = 1.0 if i < cut else 1.4
++            shocked.append(s5.t[i], s5.o[i] * k, s5.h[i] * k, s5.l[i] * k, s5.c[i] * k, s5.v[i] * (1 if i < cut else 9))
++        a, b = frames_of(s5), frames_of(shocked)
++        m = sum(1 for T in a["T"] if T <= s5.t[cut])          # candele da 15 minuti chiuse prima dello shock
++        assert m > 2000
++        for key, col in a.items():
++            if isinstance(col, list):
++                assert col[:m] == b[key][:m], key
++        assert a["don_hi"][m - 1] != b["don_hi"][m + 1]        # controllo: dopo lo shock i valori cambiano davvero
++        p = StrategyParams()
++        for i in range(m - 400, m):
++            assert candidates_at("X", a, i, regime_at(a, i), {}, p, {}) == \
++                candidates_at("X", b, i, regime_at(b, i), {}, p, {})
++
++
++def test_features_invalid_after_a_gap():
++    s5 = walk(3, 9000)
++    gap = Series(M5)
++    for i in range(len(s5)):
++        if not 8000 <= i < 8003:
++            gap.append(s5.t[i], s5.o[i], s5.h[i], s5.l[i], s5.c[i], s5.v[i])
++    f = frames_of(gap)
++    after = [i for i, t in enumerate(f["t"]) if t > s5.t[8003]]
++    assert after and not any(f["ok"][i] for i in after[:150])     # serve di nuovo tutta la storia contigua
++    assert candidates_at("X", f, after[10], "MIXED", {}, StrategyParams(), {}) == []
++
++
++# ----------------------------------------------------------------------------- simulazione prudente
++def test_limit_order_is_not_filled_by_a_touch():
++    touch = bars([(100.0, 100.2, 100.0, 100.1)] * 3 + [FLAT] * 5)          # il minimo SFIORA il limite a 100
++    o = simulate(touch, 0, cand(), LIMIT_CLOSE, CostModel())
++    assert not o.filled and o.reason == "unfilled" and o.release_ms == T0 + 3 * M5
++    through = bars([(100.0, 100.2, 99.98, 100.1)] + [FLAT] * 5)            # attraversato di 2 bp
++    o = simulate(through, 0, cand(), LIMIT_CLOSE, CostModel())
++    assert o.filled and o.fill_price == 100.0 and o.fill_ms == T0
++
++
++def test_fill_bar_counts_only_the_adverse_move():
++    # la candela dell'esecuzione tocca anche il bersaglio (102): non vale, il massimo puo' aver preceduto l'ingresso
++    rows = [(100.0, 102.5, 99.9, 100.0), (100.0, 100.1, 99.95, 100.0), (100.0, 100.1, 98.9, 99.0)]
++    o = simulate(bars(rows + [FLAT]), 0, cand(), LIMIT_CLOSE, CostModel())
++    assert o.filled and o.reason == "stop" and o.legs[-1][0] == T0 + 3 * M5
++    # se nella stessa candela il prezzo arriva allo stop, la posizione e' persa subito
++    o = simulate(bars([(100.0, 100.1, 98.5, 99.5), FLAT]), 0, cand(), LIMIT_CLOSE, CostModel())
++    assert o.reason == "stop" and o.legs[-1][2] == pytest.approx(99.0 * (1 - 2e-4))
++
++
++def test_stop_wins_over_target_and_gap_exits_at_open():
++    both = bars([FLAT, (100.0, 102.5, 98.9, 100.0), FLAT])
++    o = simulate(both, 0, cand(), MARKET, CostModel())
++    assert o.reason == "stop" and o.r_net < -0.85
++    gap = bars([FLAT, (98.0, 98.2, 97.5, 98.0), FLAT])
++    o = simulate(gap, 0, cand(), MARKET, CostModel())
++    assert o.legs[-1][2] == pytest.approx(98.0 * (1 - 2e-4))               # apertura oltre lo stop: il peggiore
++    assert o.r_net < -1.5
++
++
++def test_partial_break_even_and_trailing_follow_closed_bars():
++    plan = ExitPlan(3.0, 0.35, 1.0, 1.0, 1.5, 0.8)
++    c = cand(plan=plan)
++    cost = CostModel()
++    fill = 100.0 * (1 + 2e-4)
++    risk = fill - 99.0
++    rows = [FLAT,
++            (100.0, fill + 1.2 * risk, 99.99, 101.0),      # +1,2 R: parziale a 1 R; il pareggio vale dalla prossima
++            (101.0, 101.1, fill + 0.02, 101.0),            # torna vicino all'ingresso: sopra il pareggio? no -> esce
++            FLAT]
++    o = simulate(bars(rows), 0, c, MARKET, cost)
++    kinds = [l[3] for l in o.legs]
++    assert kinds == ["partial", "break_even"] and o.legs[0][1] == 0.35
++    assert o.legs[0][2] == pytest.approx(fill + risk)
++    be = fill * (1 + (6 + 6 + 2) / 1e4)
++    assert o.legs[1][2] == pytest.approx(be * (1 - 2e-4))
++    assert o.r_net > 0.15                                   # la parziale resta, il resto esce senza perdita
++    rows = [FLAT, (100.0, fill + 2.0 * risk, 99.99, 101.9), (101.9, 102.0, fill + 1.1 * risk, 101.2), FLAT]
++    o = simulate(bars(rows), 0, c, MARKET, cost)
++    assert [l[3] for l in o.legs] == ["partial", "trailing"]
++    assert o.legs[1][2] == pytest.approx((fill + 1.2 * risk) * (1 - 2e-4))  # 0,8 R sotto il massimo chiuso
++    assert o.stop_path[-1][0] == T0 + 2 * M5                # il nuovo stop vale dalla candela successiva
++
++
++def test_result_in_r_matches_hand_arithmetic_and_short_is_symmetric():
++    plan = ExitPlan(2.0)
++    o = simulate(bars([FLAT, (100.0, 102.6, 99.99, 102.5), FLAT]), 0, cand(plan=plan), MARKET, CostModel())
++    fill = 100.0 * 1.0002
++    tp = fill + 2 * (fill - 99.0)
++    net = (tp - fill) / fill - 6e-4 - 6e-4 * tp / fill
++    assert o.reason == "take_profit" and o.net_frac == pytest.approx(net)
++    assert o.r_net == pytest.approx(net / ((fill - 99.0) / fill + 16e-4))
++    s = simulate(bars([FLAT, (100.0, 100.01, 97.4, 97.5), FLAT]), 0, cand(side=-1, stop=101.0, plan=plan), MARKET,
++                 CostModel())
++    assert s.reason == "take_profit" and s.r_net == pytest.approx(o.r_net, rel=0.02)
++
++
++def test_funding_is_paid_by_longs_and_truncated_outcomes_are_flagged():
++    plan = ExitPlan(5.0)
++    rows = [FLAT] * 100 + [(100.0, 106.0, 99.99, 105.0), FLAT]
++    fund = [(T0 + 50 * M5, 0.0005)]
++    a = simulate(bars(rows), 0, cand(plan=plan), MARKET, CostModel(), None)
++    b = simulate(bars(rows), 0, cand(plan=plan), MARKET, CostModel(), fund)
++    assert b.funding_frac == pytest.approx(0.0005) and b.net_frac == pytest.approx(a.net_frac - 0.0005)
++    c = simulate(bars(rows), 0, cand(side=-1, stop=107.0, plan=plan), MARKET, CostModel(), fund)
++    assert c.funding_frac == pytest.approx(-0.0005)
++    t = simulate(bars([FLAT] * 5), 0, cand(plan=plan), MARKET, CostModel())
++    assert t.truncated and t.reason == "truncated"
++
++
++# ----------------------------------------------------------------------------- valore atteso
++def test_outcome_book_shrinks_decays_and_backs_off():
++    b = OutcomeBook(half_life_days=30, prior_k=20)
++    assert b.estimate("S1", 1, "RANGE", MARKET, T0).ev == 0.0
++    for i in range(20):
++        b.add("S1", 1, "RANGE", MARKET, T0 + i, True, 1.0)
++    e = b.estimate("S1", 1, "RANGE", MARKET, T0 + 20)
++    assert 0.5 < e.ev < 1.0 and e.n == pytest.approx(20, abs=0.01)         # 20 esiti a +1 R non valgono +1 R
++    other = b.estimate("S1", -1, "TREND_UP", MARKET, T0 + 20)
++    assert 0 < other.ev < e.ev                                             # eredita dal livello superiore, attenuato
++    assert b.estimate("S2", 1, "RANGE", MARKET, T0 + 20).ev == 0.0
++    late = b.estimate("S1", 1, "RANGE", MARKET, T0 + 90 * 86_400_000)
++    assert late.n == pytest.approx(2.5, abs=0.01) and late.ev < e.ev       # tre dimezzamenti
++
++
++def test_fill_probability_reduces_value_per_attempt():
++    b = OutcomeBook()
++    for i in range(30):
++        b.add("S1", 1, "RANGE", LIMIT_CLOSE, T0 + i, i % 3 == 0, 0.6)
++    e = b.estimate("S1", 1, "RANGE", LIMIT_CLOSE, T0 + 40)
++    assert e.p_fill == pytest.approx(11 / 32) and e.ev_attempt == pytest.approx(e.p_fill * e.ev)
++
++
++# ----------------------------------------------------------------------------- rischio adattivo
++def pf(equity=2000.0, open_risk=0.0, long=0.0, short=0.0, positions=0, busy=(), secured=0.0):
++    return Portfolio(equity, open_risk, {1: long, -1: short}, positions, frozenset(busy), secured)
++
++
++def engine(n=60, r=0.5, **kw) -> X2Engine:
++    e = X2Engine(with_overrides(X2Config(), **kw))
++    for i in range(n):
++        e.book.add("S1_PULLBACK", 1, "MIXED", LIMIT_CLOSE, T0 - 1000 + i, True, r)
++    e.roll_day(T0, 2000.0)
++    return e
++
++
++def test_profiles_follow_measured_quality_and_never_exceed_authorized_risk():
++    assert max(PROFILES.values()) == 0.043
++    assert engine(n=0).decide(cand(), pf()).code == "x2_explore"
++    assert engine(n=0).decide(cand(), pf()).profile == "SELETTIVO"
++    assert engine(r=0.5).decide(cand(), pf()).profile == "OFFENSIVO"
++    assert engine(r=0.15).decide(cand(), pf()).profile == "DINAMICO"
++    assert engine(r=0.03).decide(cand(), pf()).profile == "SELETTIVO"
++    d = engine(r=-0.2).decide(cand(), pf())
++    assert not d.open and d.code == "x2_ev_below_min"
++    for open_risk, long in ((0.0, 0.0), (150.0, 150.0), (200.0, 60.0), (230.0, 195.0)):
++        d = engine(r=0.9).decide(cand(), pf(open_risk=open_risk, long=long))
++        assert d.risk_fraction <= 0.043 + 1e-12
++        assert open_risk / 2000 + d.risk_fraction <= 0.12 + 1e-9
++        assert long / 2000 + d.risk_fraction <= 0.10 + 1e-9
++    assert engine(r=0.9).decide(cand(), pf(open_risk=235.0, long=100.0)).code == "x2_risk_room_exhausted"
++    with pytest.raises(ValueError):
++        X2Engine(with_overrides(X2Config(), max_loss_fraction=0.03))
++
++
++def test_losses_slow_down_and_never_raise_the_risk():
++    e = engine(r=0.5)
++    base = e.decide(cand(), pf()).risk_fraction
++    for _ in range(4):
++        e.on_realized(-30.0, closed_total=-30.0)
++    slow = e.decide(cand(), pf())
++    assert slow.open and slow.profile == "SELETTIVO" and slow.code == "x2_open_slowed" and slow.risk_fraction < base
++    e.on_realized(-90.0, closed_total=-90.0)                               # -10,5 % nel giorno: basta aperture
++    assert e.decide(cand(), pf()).code == "x2_day_loss_stop"
++    e.roll_day(T0 + 86_400_000, 1790.0)                                    # nuovo giorno: si riparte, ancora prudenti
++    again = e.decide(cand(), pf(equity=1790.0))
++    assert again.open and again.profile == "SELETTIVO"
++    e.on_realized(40.0, closed_total=40.0)                                 # una chiusura in utile chiude la serie
++    assert e.decide(cand(), pf(equity=1830.0)).profile == "OFFENSIVO"
++
++
++def test_ghost_market_busy_symbol_and_slots():
++    e = engine(r=0.5)
++    assert e.decide(cand(symbol="ETHUSDT"), pf()).code == "x2_ghost_only_market"
++    assert e.decide(cand(), pf(busy=("BTCUSDT",))).code == "x2_symbol_busy"
++    assert e.decide(cand(), pf(positions=10)).code == "x2_no_free_slot"
++
++
++# ----------------------------------------------------------------------------- protezione dei profitti
++def test_profit_floor_ratchets_and_limits_only_new_risk():
++    e = engine(r=0.5)
++    assert e.decide(cand(), pf()).profit_mode == "NORMAL"                   # sotto l'attivazione: nessun pavimento
++    e.on_realized(100.0, closed_total=100.0)                                # +5 %: attivo, tiene circa il 56 %
++    d = e.decide(cand(), pf())
++    floor = e.day.floor
++    assert 40.0 < floor < 70.0 and d.open and d.profit_mode == "PROTECT"
++    assert d.risk_fraction == pytest.approx((100.0 - floor) / 2000)        # rischia solo cio' che sta sopra il pavimento
++    e.on_realized(-(100.0 - floor), closed_total=-1.0)                     # quel rischio e' perso: giorno bloccato
++    lock = e.decide(cand(), pf())
++    assert not lock.open and lock.code == "x2_profit_lock" and e.day.floor == floor
++    e.on_realized(300.0, closed_total=300.0)                                # giornata molto favorevole: si continua
++    d = e.decide(cand(), pf())
++    assert d.open and d.profit_mode == "PRESS" and d.risk_fraction == 0.043 and e.day.floor > floor
++    e.roll_day(T0 + 86_400_000, 2000.0)
++    assert e.day.floor == 0.0 and e.decide(cand(), pf()).profit_mode == "NORMAL"
++
++
++def test_open_positions_make_the_floor_not_guaranteed_and_nothing_is_closed():
++    e = engine(r=0.5)
++    e.on_realized(120.0, closed_total=120.0)
++    e.profit_state(pf())                                                    # massimo assicurato 120
++    st = e.profit_state(pf(secured=-90.0, open_risk=90.0, positions=2))     # due posizioni rischiano 90 agli stop
++    assert st["secured"] == 30.0 and st["floor_secured"] is False and st["budget"] < 0
++    d = e.decide(cand(), pf(secured=-90.0, open_risk=90.0, positions=2))
++    assert not d.open and d.code == "x2_profit_lock" and d.floor_secured is False
++    assert not hasattr(e, "close") and not any("close" in k for k in vars(d))   # blocca aperture, non chiude mai
++
++
++def test_fixed_threshold_and_off_modes_for_comparison():
++    fixed = engine(r=0.5, profit_mode="fixed")
++    fixed.on_realized(101.0, closed_total=101.0)
++    assert fixed.decide(cand(), pf()).code == "x2_profit_lock_fixed"
++    off = engine(r=0.5, profit_mode="off")
++    off.on_realized(101.0, closed_total=101.0)
++    assert off.decide(cand(), pf()).profit_mode == "NORMAL"
++
++
++# ----------------------------------------------------------------------------- replay
++def universe(n=9000):
++    drift = lambda k: (lambda i: 0.00015 * math.sin((i + 900 * k) / 600))
++    syms = ("BTCUSDT", "SOLUSDT", "XRPUSDT", "LINKUSDT", "AVAXUSDT", "SUIUSDT")
++    return {s: walk(11 + k, n, start=50.0 + 10 * k, drift=drift(k)) for k, s in enumerate(syms)}
++
++
++@pytest.fixture(scope="module")
++def ledger():
++    return build_ledger(universe())
++
++
++def test_ledger_has_every_entry_mode_and_respects_cooldown(ledger):
++    assert len(ledger) > 50
++    assert all(set(r.outcomes) == set(ENTRY_MODES) for r in ledger)
++    assert [r.cand.at_ms for r in ledger] == sorted(r.cand.at_ms for r in ledger)
++    seen = {}
++    for r in ledger:
++        assert r.cand.at_ms - seen.get(r.cand.key, -10**18) >= StrategyParams().cooldown_bars * M15
++        seen[r.cand.key] = r.cand.at_ms
++        assert r.cand.side * (r.cand.ref_price - r.cand.stop_price) > 0 and r.cand.stop_bp >= 40 - 1e-6
++
++
++def test_portfolio_accounting_is_exact_and_deterministic(ledger):
++    cfg = with_overrides(X2Config(), symbols=tuple(universe(10)))
++    a, b = run_portfolio(ledger, cfg), run_portfolio(ledger, cfg)
++    assert a.trades and [t.pnl for t in a.trades] == [t.pnl for t in b.trades]
++    assert a.equity_curve[-1][1] == pytest.approx(2000.0 + sum(t.pnl for t in a.trades))
++    by_key = {(r.cand.symbol, r.cand.strategy, r.cand.side, r.cand.at_ms): r for r in ledger}
++    for t in a.trades:
++        o = by_key[(t.symbol, t.strategy, t.side, t.at_ms)].outcomes[t.mode]
++        assert t.pnl == pytest.approx(t.risk_usd * o.r_net, abs=1e-6)       # USDT = rischio x R, costi inclusi
++        assert t.risk_usd <= 2000 * 0.043 + 1e-6                            # mai oltre il rischio autorizzato
++    assert sum(d[1] for d in a.days) == pytest.approx(sum(t.pnl for t in a.trades))
++
++
++def test_learning_never_uses_an_outcome_before_it_is_over():
++    plan = ExitPlan(2.0)
++    win = bars([FLAT] + [(100.0, 100.1, 99.95, 100.0)] * 40 + [(100.0, 103.0, 99.99, 102.9), FLAT])
++    rows = []
++    for k in range(3):                                                      # tre candidati, 5 minuti l'uno dall'altro
++        c = cand(plan=plan, at=T0 + k * M5, symbol=f"M{k}USDT")
++        rows.append(Row(c, {m: simulate(win, k, c, MARKET, CostModel()) for m in ENTRY_MODES}))
++    assert all(r.outcomes[MARKET].exit_ms > rows[-1].cand.at_ms for r in rows)
++    cfg = with_overrides(X2Config(), symbols=("M0USDT", "M1USDT", "M2USDT"), entry_policy="market", explore_n=1.0)
++    res = run_portfolio(rows, cfg)
++    # tutti e tre decisi senza conoscere l'esito degli altri: ancora in esplorazione, nessuna evidenza
++    assert [(t.explore, t.ev) for t in sorted(res.trades, key=lambda t: t.at_ms)] == [(True, 0.0)] * 3
+diff --git a/backend/tests/test_x2_telegram_snapshot.py b/backend/tests/test_x2_telegram_snapshot.py
+new file mode 100644
+index 0000000..4019d71
+--- /dev/null
++++ b/backend/tests/test_x2_telegram_snapshot.py
+@@ -0,0 +1,32 @@
++"""02/12/2026: il messaggio Telegram d'apertura mostra le regole EFFETTIVE della posizione (fotografia Live Evolution)."""
++from decimal import Decimal
++from types import SimpleNamespace
++
++from backend.v3.runner.telegram_feed import JournalNotifier
++
++
++def _open(**extra):
++    p = {"position_id": "p1", "decision_event_id": "d1", "symbol": "BTCUSDT", "side": -1, "fill_price": "100",
++         "stop_price": "101", "leverage": 20, "margin_used": "50"}
++    p.update(extra)
++    return SimpleNamespace(kind="paper_open", payload=p)
++
++
++def _msg(event, default="3.5"):
++    return JournalNotifier._opens(SimpleNamespace(default_tp_r=Decimal(default)), [event])[0]
++
++
++def test_take_profit_comes_from_the_position_snapshot_not_from_the_base():
++    v3 = {"version": "V3", "exit_policy": {"take_profit_r": "2", "be_at_r": "1"},
++          "partial_take_profit": {"fraction": "0.35", "at_r": "1"}}
++    m = _msg(_open(strategy=v3))
++    assert "TP 2R a 98" in m and "3.5R" not in m                  # SHORT da 100 con stop 101: 2 R = 98
++    assert "regole V3, parziale 35 % a 1R" in m
++
++
++def test_setup_target_and_missing_snapshot_keep_working():
++    assert "TP 1.8R a 98.2" in _msg(_open(strategy={"version": "V3", "exit_policy": {"take_profit_r": "1.8"}}))
++    base = _msg(_open())                                          # posizione senza fotografia: politica di base
++    assert "TP 3.5R a 96.5" in base and "regole" not in base
++    assert "TP 2R a 98" in _msg(_open(take_profit_r="2", strategy={"exit_policy": {"take_profit_r": "9"}}))
++    assert "TP 3.5R" in _msg(_open(strategy={"version": "V9", "exit_policy": "rotto"}))
+diff --git a/backend/v3/runner/telegram_feed.py b/backend/v3/runner/telegram_feed.py
+index c9f5468..3f0d3c4 100644
+--- a/backend/v3/runner/telegram_feed.py
++++ b/backend/v3/runner/telegram_feed.py
+@@ -54,6 +54,28 @@ def _side(s) -> str:
+     return "LONG" if s == 1 else "SHORT" if s == -1 else "?"
+ 
+ 
++def _snapshot_tp(payload) -> Optional[Decimal]:
++    """Take profit in R dalla FOTOGRAFIA della posizione (Live Evolution): sono le regole con cui la posizione e' nata
++    e che il servizio delle uscite applica. 02/12: il messaggio mostrava il target della base (3,5 R) per posizioni V3
++    nate con 2 R."""
++    snap = payload.get("strategy") if isinstance(payload, dict) else None
++    ep = snap.get("exit_policy") if isinstance(snap, dict) else None
++    return _d(ep.get("take_profit_r")) if isinstance(ep, dict) and ep.get("take_profit_r") is not None else None
++
++
++def _snapshot_rules(payload) -> str:
++    """Versione e presa parziale della fotografia, se presenti (nessuna fotografia = nessuna aggiunta)."""
++    snap = payload.get("strategy") if isinstance(payload, dict) else None
++    if not isinstance(snap, dict) or not snap.get("version"):
++        return ""
++    out = f" · regole {snap['version']}"
++    part = snap.get("partial_take_profit")
++    frac, at = (_d(part.get("fraction")), _d(part.get("at_r"))) if isinstance(part, dict) else (None, None)
++    if frac is not None and at is not None:
++        out += f", parziale {(frac * 100).normalize():f} % a {at.normalize():f}R"
++    return out
++
++
+ class JournalNotifier:
+     def __init__(self, *, journal, run_id: str, data_dir: Path, send: Callable[[str], bool], initial_equity: Decimal,
+                  piggy_policy=None, tz: str = "Europe/Rome", default_tp_r: Optional[Decimal] = None):
+@@ -119,14 +141,16 @@ class JournalNotifier:
+             tps = []
+             if fill is not None and stop is not None:
+                 for x in legs:
+-                    r = _d(x.get("take_profit_r")) if x.get("take_profit_r") is not None else self.default_tp_r
++                    r = _d(x.get("take_profit_r")) if x.get("take_profit_r") is not None else _snapshot_tp(x)
++                    if r is None:                        # solo le posizioni senza fotografia: politica di base
++                        r = self.default_tp_r
+                     if r is not None:
+                         tp = fill + (fill - stop).copy_abs() * r * (1 if p.get("side") == 1 else -1)
+                         tps.append(f"TP {r.normalize():f}R a {tp.normalize():f}")
+             out.append(f"🟢 Apertura {_side(p.get('side'))} {str(p.get('symbol', '?')).replace('USDT', '')} · "
+                        + (f"{len(legs)} quote · " if len(legs) > 1 else "") + f"entrata {_px(p.get('fill_price'))} · "
+                        f"stop {_px(p.get('stop_price'))} · leva {p.get('leverage')}× · margine {margin:.2f} USDT"
+-                       + (f" · {', '.join(tps)}" if tps else ""))
++                       + (f" · {', '.join(tps)}" if tps else "") + _snapshot_rules(p))
+         return out
+ 
+     @staticmethod
+diff --git a/backend/v3/x2/__init__.py b/backend/v3/x2/__init__.py
+new file mode 100644
+index 0000000..6636315
+--- /dev/null
++++ b/backend/v3/x2/__init__.py
+@@ -0,0 +1,12 @@
++"""SuperBot Evolution X 2.0 - Select Intelligence (laboratorio, 02/12/2026).
++
++Motore quantitativo deterministico: dati -> regime -> strategie -> ingresso -> valore atteso netto -> rischio adattivo
++-> protezione dei profitti. Lo STESSO codice decide nel replay storico, nel Ghost e (dopo autorizzazione) in PAPER.
++
++Solo libreria standard: il runner EVX non ha numpy e non deve dipendere da installazioni nuove. Nessuna rete, nessun
++orologio, nessuna scrittura nei moduli del motore (``lab/`` contiene gli strumenti di laboratorio che leggono file).
++
++Nessuna autorita' nuova: in produzione il motore PROPONE; RiskManager, Profit Guardian, Credit Guardian, mandato e
++servizio indipendente delle uscite restano quelli di Evolution X. Solo PAPER.
++"""
++X2_VERSION = "x2-lab-0.1"
+diff --git a/backend/v3/x2/data.py b/backend/v3/x2/data.py
+new file mode 100644
+index 0000000..c162ae9
+--- /dev/null
++++ b/backend/v3/x2/data.py
+@@ -0,0 +1,84 @@
++"""X2 - serie di candele chiuse (colonne di float) e aggregazione causale.
++
++Regole: solo candele CHIUSE; i buchi restano buchi (mai interpolati); una candela aggregata esiste solo se TUTTE le
++candele che la compongono esistono. ``run`` = quante candele contigue terminano in ogni posizione (serve a dichiarare
++non valide le caratteristiche calcolate a cavallo di un buco).
++"""
++from __future__ import annotations
++
++import csv
++from dataclasses import dataclass, field
++from pathlib import Path
++from typing import Sequence
++
++M5, M15, H1, H4 = 300_000, 900_000, 3_600_000, 14_400_000
++
++
++@dataclass
++class Series:
++    step_ms: int
++    t: list = field(default_factory=list)      # apertura (ms)
++    o: list = field(default_factory=list)
++    h: list = field(default_factory=list)
++    l: list = field(default_factory=list)
++    c: list = field(default_factory=list)
++    v: list = field(default_factory=list)
++
++    def __len__(self) -> int:
++        return len(self.t)
++
++    def append(self, t: int, o: float, h: float, l: float, c: float, v: float) -> None:
++        if self.t and t <= self.t[-1]:
++            raise ValueError("bars_not_increasing")
++        if t % self.step_ms or not (0 < l <= min(o, c) and max(o, c) <= h) or v < 0:
++            raise ValueError("invalid_bar")
++        self.t.append(t); self.o.append(o); self.h.append(h); self.l.append(l); self.c.append(c); self.v.append(v)
++
++    def run(self) -> list:
++        """run[i] = numero di candele contigue che terminano in i (1 = la candela segue un buco)."""
++        out, n = [], 0
++        for i, t in enumerate(self.t):
++            n = n + 1 if i and t - self.t[i - 1] == self.step_ms else 1
++            out.append(n)
++        return out
++
++    def head(self, n: int) -> "Series":
++        return Series(self.step_ms, self.t[:n], self.o[:n], self.h[:n], self.l[:n], self.c[:n], self.v[:n])
++
++
++def load_csv(path, step_ms: int) -> Series:
++    """CSV del laboratorio (``fetch_candles``): open_time_ms, open, high, low, close, volume."""
++    s = Series(step_ms)
++    with Path(path).open(newline="", encoding="utf-8") as f:
++        rows = csv.reader(f)
++        if next(rows) != ["open_time_ms", "open", "high", "low", "close", "volume"]:
++            raise ValueError("invalid_header")
++        for r in rows:
++            s.append(int(r[0]), float(r[1]), float(r[2]), float(r[3]), float(r[4]), float(r[5]))
++    return s
++
++
++def from_bars(bars: Sequence, step_ms: int) -> Series:
++    """Candele del runner (``features.indicators.Bar``, Decimal) -> serie di float. Stessa validazione."""
++    s = Series(step_ms)
++    for b in bars:
++        s.append(int(b.open_time_ms), float(b.open), float(b.high), float(b.low), float(b.close), float(b.volume))
++    return s
++
++
++def aggregate(s: Series, step_ms: int) -> Series:
++    """Candele piu' lunghe allineate all'epoca; solo secchi COMPLETI (tutte le candele presenti)."""
++    if step_ms <= s.step_ms or step_ms % s.step_ms:
++        raise ValueError("invalid_step")
++    need = step_ms // s.step_ms
++    out = Series(step_ms)
++    i, n = 0, len(s)
++    while i < n:
++        start = s.t[i] - s.t[i] % step_ms
++        j = i
++        while j < n and s.t[j] < start + step_ms:
++            j += 1
++        if j - i == need and s.t[i] == start:              # contigue per costruzione: need candele distinte nel secchio
++            out.append(start, s.o[i], max(s.h[i:j]), min(s.l[i:j]), s.c[j - 1], sum(s.v[i:j]))
++        i = j
++    return out
+diff --git a/backend/v3/x2/engine.py b/backend/v3/x2/engine.py
+new file mode 100644
+index 0000000..7016e07
+--- /dev/null
++++ b/backend/v3/x2/engine.py
+@@ -0,0 +1,284 @@
++"""X2 - decisione: valore atteso netto, modalita' d'ingresso, rischio adattivo, protezione dei profitti.
++
++``X2Engine.decide`` e' l'unico punto che trasforma un candidato in OPEN / SKIP. E' lo stesso nel replay, nel Ghost e
++(dopo autorizzazione) in PAPER: riceve solo fatti gia' noti nell'istante di decisione.
++
++* **Valore atteso (cold start trasparente).** ``OutcomeBook`` = media pesata nel tempo (dimezzamento a 30 giorni) degli
++  esiti NETTI in R di tutti i candidati precedenti gia' conclusi (aperti o solo Ghost: nessuna selezione), con
++  restringimento verso il livello superiore: strategia -> lato -> regime. Nessuna probabilita' inventata: con pochi
++  dati il motore ESPLORA con il profilo Selettivo e lo dichiara (``x2_explore``).
++* **Ingresso.** Fra le modalita' con dati sufficienti sceglie quella con piu' valore atteso per tentativo
++  (probabilita' di esecuzione x esito se eseguito); altrimenti la predefinita della strategia.
++* **Rischio adattivo.** Selettivo 1,5 % · Dinamico 2,5 % · Offensivo fino al 4,3 %, scelto dalla qualita' misurata;
++  sempre dentro i tetti gia' autorizzati (rischio aperto, stesso lato, posizioni). Dopo perdite il profilo scende,
++  non sale mai: nessuna rincorsa.
++* **Protezione dei profitti.** Sopra la soglia di attivazione il giorno ha un pavimento che sale con il massimo
++  ASSICURATO (realizzato + posizioni valutate al loro stop): le nuove aperture possono rischiare solo cio' che sta
++  sopra il pavimento. Blocca le nuove aperture, non chiude mai posizioni: con posizioni aperte il pavimento non e'
++  una garanzia (salti di prezzo), e lo stato lo dice (``floor_secured``).
++"""
++from __future__ import annotations
++
++from dataclasses import dataclass, field, replace
++from typing import Optional
++
++from backend.v3.x2.strategies import ENTRY_MODES, MARKET, STRATEGIES, Candidate
++
++DAY_MS = 86_400_000
++PROFILES = {"SELETTIVO": 0.015, "DINAMICO": 0.025, "OFFENSIVO": 0.043}
++
++
++@dataclass(frozen=True)
++class X2Config:
++    symbols: tuple = ("BTCUSDT", "SOLUSDT", "XRPUSDT", "LINKUSDT", "AVAXUSDT", "SUIUSDT", "UNIUSDT", "LTCUSDT",
++                      "FILUSDT")
++    ghost_symbols: tuple = ("ETHUSDT",)             # osservati e simulati, mai aperti
++    strategies: tuple = STRATEGIES
++    # valore atteso
++    half_life_days: float = 30.0
++    prior_k: float = 20.0
++    explore_n: float = 25.0                         # esiti (pesati) sotto i quali la strategia e' in esplorazione
++    ev_min: float = 0.0                             # soglia del valore atteso netto in R (da confrontare: 0-0,15)
++    ev_dynamic: float = 0.08
++    ev_offensive: float = 0.25
++    offensive_min_n: float = 40.0
++    # ingresso
++    entry_policy: str = "adaptive"                  # adaptive | default | market
++    entry_min_n: float = 15.0
++    entry_margin_r: float = 0.03
++    # rischio (i tetti sono quelli gia' autorizzati della run: mai superati)
++    fixed_profile: Optional[str] = None             # confronto dei tre profili a parita' di condizioni
++    base_profile: str = "DINAMICO"
++    max_loss_fraction: float = 0.043
++    max_open_risk_fraction: float = 0.12
++    max_same_side_risk_fraction: float = 0.10
++    max_positions: int = 10
++    min_risk_fraction: float = 0.0075
++    loss_streak_slow: int = 4
++    day_slow_fraction: float = 0.05
++    day_stop_fraction: float = 0.10
++    # protezione dei profitti
++    profit_mode: str = "dynamic"                    # dynamic | fixed | off
++    profit_activation: float = 0.015
++    profit_full: float = 0.08
++    keep_low: float = 0.40
++    keep_high: float = 0.70
++    fixed_lock_fraction: float = 0.05
++    day_offset_hours: int = 0                       # giorno operativo (UTC + scarto)
++
++
++@dataclass(frozen=True)
++class Estimate:
++    ev: float              # esito netto atteso in R, se eseguito
++    n: float               # evidenza pesata (esiti eseguiti della strategia con questa modalita')
++    p_fill: float
++    ev_attempt: float      # p_fill x ev
++
++
++class _Acc:
++    __slots__ = ("wr", "w", "att", "ms")
++
++    def __init__(self):
++        self.wr = self.w = self.att = 0.0
++        self.ms = 0
++
++
++class OutcomeBook:
++    """Esiti conclusi, in ordine di tempo. ``add`` solo con istanti non decrescenti (lo garantisce chi chiama)."""
++
++    def __init__(self, half_life_days: float = 30.0, prior_k: float = 20.0):
++        self.hl = half_life_days * DAY_MS
++        self.k = prior_k
++        self._acc: dict = {}
++
++    def _decay(self, a: _Acc, at_ms: int) -> None:
++        if at_ms > a.ms:
++            f = 0.5 ** ((at_ms - a.ms) / self.hl) if a.ms else 1.0
++            a.wr *= f; a.w *= f; a.att *= f
++            a.ms = at_ms
++
++    def add(self, strategy: str, side: int, regime: str, mode: str, at_ms: int, filled: bool, r: float) -> None:
++        for key in ((strategy, mode), (strategy, mode, side), (strategy, mode, side, regime)):
++            a = self._acc.setdefault(key, _Acc())
++            self._decay(a, at_ms)
++            a.att += 1.0
++            if filled:
++                a.wr += r; a.w += 1.0
++
++    def estimate(self, strategy: str, side: int, regime: str, mode: str, at_ms: int) -> Estimate:
++        mean, n0, att0, first = 0.0, 0.0, 0.0, True
++        for key in ((strategy, mode), (strategy, mode, side), (strategy, mode, side, regime)):
++            a = self._acc.get(key)
++            wr = w = att = 0.0
++            if a is not None:
++                f = 0.5 ** ((at_ms - a.ms) / self.hl) if at_ms > a.ms else 1.0
++                wr, w, att = a.wr * f, a.w * f, a.att * f
++            mean = (wr + self.k * mean) / (w + self.k)
++            if first:
++                n0, att0, first = w, att, False
++        p_fill = 1.0 if mode == MARKET else (n0 + 1.0) / (att0 + 2.0)       # Laplace: senza dati 50 %
++        return Estimate(mean, n0, p_fill, p_fill * mean)
++
++
++@dataclass
++class DayState:
++    day: int = -1
++    start_equity: float = 0.0
++    realized: float = 0.0
++    peak_secured: float = 0.0
++    floor: float = 0.0
++    loss_streak: int = 0
++    locked: bool = False
++
++
++@dataclass(frozen=True)
++class Portfolio:
++    """Fatti del portafoglio nell'istante di decisione (dal journal in produzione, dal simulatore nel replay)."""
++    equity: float                  # capitale usato per dimensionare
++    open_risk: float               # perdita agli stop attuali delle posizioni e degli ordini in attesa (USDT)
++    side_risk: dict                # {+1: .., -1: ..}
++    positions: int
++    busy: frozenset                # mercati con posizione o ordine in attesa
++    secured_open: float            # somma dei risultati delle posizioni aperte se uscissero ORA al loro stop (USDT)
++
++
++@dataclass(frozen=True)
++class Decision:
++    open: bool
++    code: str
++    mode: Optional[str] = None
++    profile: Optional[str] = None
++    risk_fraction: float = 0.0
++    ev: float = 0.0
++    n: float = 0.0
++    p_fill: float = 1.0
++    profit_mode: str = "NORMAL"
++    floor_secured: bool = True
++    explore: bool = False
++
++    def payload(self) -> dict:
++        return {"open": self.open, "code": self.code, "mode": self.mode, "profile": self.profile,
++                "risk_pct": round(self.risk_fraction * 100, 3), "ev_r": round(self.ev, 4), "evidence": round(self.n, 1),
++                "p_fill": round(self.p_fill, 3), "profit_mode": self.profit_mode, "floor_secured": self.floor_secured,
++                "explore": self.explore}
++
++
++class X2Engine:
++    def __init__(self, cfg: X2Config, book: Optional[OutcomeBook] = None):
++        if cfg.fixed_profile is not None and cfg.fixed_profile not in PROFILES:
++            raise ValueError("invalid_profile")
++        if any(v > cfg.max_loss_fraction + 1e-12 for v in PROFILES.values()):
++            raise ValueError("profile_above_authorized_risk")
++        self.cfg = cfg
++        self.book = book if book is not None else OutcomeBook(cfg.half_life_days, cfg.prior_k)
++        self.day = DayState()
++
++    # ------------------------------------------------------------------ giorno operativo
++    def day_of(self, at_ms: int) -> int:
++        return (at_ms + self.cfg.day_offset_hours * 3_600_000) // DAY_MS
++
++    def roll_day(self, at_ms: int, equity: float) -> bool:
++        d = self.day_of(at_ms)
++        if d != self.day.day:
++            streak = self.day.loss_streak                         # la serie di perdite non si azzera a mezzanotte
++            self.day = DayState(day=d, start_equity=equity, loss_streak=streak)   # si riparte il giorno successivo
++            return True
++        return False
++
++    def on_realized(self, pnl: float, closed_total: Optional[float] = None) -> None:
++        """Registra un risultato realizzato oggi (commissione, parziale o chiusura). ``closed_total`` = risultato
++        complessivo della posizione quando si chiude: una chiusura in perdita allunga la serie, una in utile la azzera."""
++        self.day.realized += pnl
++        if closed_total is not None:
++            self.day.loss_streak = self.day.loss_streak + 1 if closed_total < 0 else 0
++
++    def profit_state(self, pf: Portfolio) -> dict:
++        """Stato della protezione dei profitti (sola lettura; aggiorna il massimo assicurato e il pavimento)."""
++        c, d = self.cfg, self.day
++        secured = d.realized + pf.secured_open
++        ref = d.start_equity if d.start_equity > 0 else pf.equity
++        d.peak_secured = max(d.peak_secured, secured)
++        active = c.profit_mode == "dynamic" and d.peak_secured >= c.profit_activation * ref
++        if active:
++            span = max(c.profit_full - c.profit_activation, 1e-9) * ref
++            keep = c.keep_low + (c.keep_high - c.keep_low) * min(1.0, (d.peak_secured - c.profit_activation * ref) / span)
++            d.floor = max(d.floor, keep * d.peak_secured)         # il pavimento sale, non scende
++        if c.profit_mode == "fixed" and d.realized >= c.fixed_lock_fraction * ref:
++            d.locked = True
++        return {"active": active, "secured": secured, "realized": d.realized, "peak_secured": d.peak_secured,
++                "floor": d.floor, "budget": secured - d.floor if active else None, "locked": d.locked,
++                "floor_secured": (not active) or secured >= d.floor - 1e-9}
++
++    # ------------------------------------------------------------------ decisione
++    def choose_mode(self, cand: Candidate) -> tuple:
++        c = self.cfg
++        default = MARKET if c.entry_policy == "market" else cand.entry_default
++        best = self.book.estimate(cand.strategy, cand.side, cand.regime, default, cand.at_ms)
++        mode = default
++        if c.entry_policy == "adaptive":
++            base = best.ev_attempt
++            for m in ENTRY_MODES:
++                if m == default:
++                    continue
++                e = self.book.estimate(cand.strategy, cand.side, cand.regime, m, cand.at_ms)
++                if e.n >= c.entry_min_n and best.n >= c.entry_min_n and e.ev_attempt > base + c.entry_margin_r \
++                        and e.ev_attempt > best.ev_attempt:
++                    mode, best = m, e
++        return mode, best
++
++    def decide(self, cand: Candidate, pf: Portfolio) -> Decision:
++        c, d = self.cfg, self.day
++        mode, est = self.choose_mode(cand)
++        base = dict(mode=mode, ev=est.ev, n=est.n, p_fill=est.p_fill)
++        if cand.symbol not in c.symbols:
++            return Decision(False, "x2_ghost_only_market", **base)
++        if cand.strategy not in c.strategies:
++            return Decision(False, "x2_strategy_disabled", **base)
++        if cand.symbol in pf.busy:
++            return Decision(False, "x2_symbol_busy", **base)
++        if pf.positions >= c.max_positions:
++            return Decision(False, "x2_no_free_slot", **base)
++        ref = d.start_equity if d.start_equity > 0 else pf.equity
++        if d.realized <= -c.day_stop_fraction * ref:
++            return Decision(False, "x2_day_loss_stop", **base)
++        explore = est.n < c.explore_n
++        if not explore and est.ev < c.ev_min:
++            return Decision(False, "x2_ev_below_min", **base)
++        # profilo: dalla qualita' misurata; in esplorazione e dopo perdite il piu' prudente
++        if c.fixed_profile is not None:
++            profile = c.fixed_profile
++        elif explore:
++            profile = "SELETTIVO"
++        elif est.ev >= c.ev_offensive and est.n >= c.offensive_min_n:
++            profile = "OFFENSIVO"
++        elif est.ev >= c.ev_dynamic:
++            profile = c.base_profile
++        else:
++            profile = "SELETTIVO"
++        slowed = d.loss_streak >= c.loss_streak_slow or d.realized <= -c.day_slow_fraction * ref
++        if slowed and c.fixed_profile is None:
++            profile = "SELETTIVO"
++        risk = min(PROFILES[profile], c.max_loss_fraction)
++        eq = pf.equity
++        risk = min(risk, c.max_open_risk_fraction - pf.open_risk / eq,
++                   c.max_same_side_risk_fraction - pf.side_risk.get(cand.side, 0.0) / eq)
++        ps = self.profit_state(pf)
++        pmode = "NORMAL"
++        if ps["locked"]:
++            return Decision(False, "x2_profit_lock_fixed", profit_mode="LOCK", explore=explore, **base)
++        if ps["active"]:
++            budget = ps["budget"] / eq
++            if budget < c.min_risk_fraction:
++                return Decision(False, "x2_profit_lock", profile=profile, profit_mode="LOCK",
++                                floor_secured=ps["floor_secured"], explore=explore, **base)
++            pmode = "PRESS" if budget >= risk else "PROTECT"
++            risk = min(risk, budget)
++        if risk < c.min_risk_fraction:
++            return Decision(False, "x2_risk_room_exhausted", profile=profile, profit_mode=pmode, explore=explore, **base)
++        code = "x2_explore" if explore else "x2_open_slowed" if slowed else "x2_open"
++        return Decision(True, code, profile=profile, risk_fraction=risk, profit_mode=pmode,
++                        floor_secured=ps["floor_secured"], explore=explore, **base)
++
++
++def with_overrides(cfg: X2Config, **kw) -> X2Config:
++    return replace(cfg, **kw)
+diff --git a/backend/v3/x2/features.py b/backend/v3/x2/features.py
+new file mode 100644
+index 0000000..a9a7f92
+--- /dev/null
++++ b/backend/v3/x2/features.py
+@@ -0,0 +1,182 @@
++"""X2 - caratteristiche causali (15 minuti, con contesto 1h e 4h) e regime di mercato.
++
++Tutto dipende SOLO da candele gia' chiuse nell'istante di decisione (chiusura della candela da 15 minuti): un test
++verifica che troncare la storia non cambi nessun valore passato. Le candele 1h/4h usate in un istante sono solo quelle
++che hanno chiuso entro quell'istante.
++"""
++from __future__ import annotations
++
++from bisect import bisect_right
++from math import sqrt
++from typing import Optional
++
++from backend.v3.x2.data import H1, H4, M15, Series
++
++WARM_15M, WARM_1H, WARM_4H = 200, 60, 55          # candele contigue minime perche' le caratteristiche siano valide
++REGIMES = ("TREND_UP", "TREND_DOWN", "RANGE", "SQUEEZE", "SHOCK", "MIXED")
++MACRO_BARS, MACRO_BP = 336, 300.0                  # tendenza di fondo: rendimento a 14 giorni oltre +/-3 %
++
++
++def ema(x: list, n: int) -> list:
++    out, k, e = [], 2.0 / (n + 1), None
++    for v in x:
++        e = v if e is None else e + k * (v - e)
++        out.append(e)
++    return out
++
++
++def rma(x: list, n: int) -> list:
++    """Media di Wilder (alfa = 1/n), inizializzata al primo valore."""
++    out, e = [], None
++    for v in x:
++        e = v if e is None else e + (v - e) / n
++        out.append(e)
++    return out
++
++
++def true_range(s: Series) -> list:
++    out = []
++    for i in range(len(s)):
++        pc = s.c[i - 1] if i else s.c[i]
++        out.append(max(s.h[i] - s.l[i], abs(s.h[i] - pc), abs(s.l[i] - pc)))
++    return out
++
++
++def atr(s: Series, n: int = 14) -> list:
++    return rma(true_range(s), n)
++
++
++def rsi(c: list, n: int = 14) -> list:
++    up, dn = [0.0], [0.0]
++    for i in range(1, len(c)):
++        d = c[i] - c[i - 1]
++        up.append(max(d, 0.0)); dn.append(max(-d, 0.0))
++    au, ad = rma(up, n), rma(dn, n)
++    return [50.0 if (a + b) == 0 else 100.0 * a / (a + b) for a, b in zip(au, ad)]
++
++
++def adx(s: Series, n: int = 14) -> list:
++    pdm, mdm = [0.0], [0.0]
++    for i in range(1, len(s)):
++        u, d = s.h[i] - s.h[i - 1], s.l[i - 1] - s.l[i]
++        pdm.append(u if u > d and u > 0 else 0.0); mdm.append(d if d > u and d > 0 else 0.0)
++    tr, p, m = rma(true_range(s), n), rma(pdm, n), rma(mdm, n)
++    dx = []
++    for a, b, c in zip(tr, p, m):
++        pdi, mdi = (100 * b / a, 100 * c / a) if a > 0 else (0.0, 0.0)
++        dx.append(0.0 if pdi + mdi == 0 else 100 * abs(pdi - mdi) / (pdi + mdi))
++    return rma(dx, n)
++
++
++def trend(s: Series, fast: int = 20, slow: int = 50) -> list:
++    """+1 / -1 se la media veloce e il prezzo stanno dallo stesso lato della media lenta; altrimenti 0."""
++    f, sl = ema(s.c, fast), ema(s.c, slow)
++    return [1 if a > b and c > b else -1 if a < b and c < b else 0 for a, b, c in zip(f, sl, s.c)]
++
++
++def _last_closed(times_close: list, at_ms: int) -> int:
++    """Indice dell'ultima candela che ha chiuso entro ``at_ms`` (-1 = nessuna)."""
++    return bisect_right(times_close, at_ms) - 1
++
++
++def build_frame(s15: Series, s1h: Series, s4h: Series, funding: Optional[list] = None) -> dict:
++    """Colonne allineate alle candele da 15 minuti. ``funding`` = [(ms, tasso)] in ordine di tempo (facoltativo)."""
++    if (s15.step_ms, s1h.step_ms, s4h.step_ms) != (M15, H1, H4):
++        raise ValueError("invalid_timeframes")
++    n = len(s15)
++    c, h, l, v = s15.c, s15.h, s15.l, s15.v
++    a15, e20, e50, r15 = atr(s15), ema(c, 20), ema(c, 50), rsi(c)
++    mid, pct_b, bw = [None] * n, [None] * n, [None] * n
++    don_hi, don_lo, vol_ratio = [None] * n, [None] * n, [None] * n
++    for i in range(n):
++        if i >= 19:
++            w = c[i - 19:i + 1]
++            m = sum(w) / 20
++            sd = sqrt(sum((x - m) ** 2 for x in w) / 20)
++            mid[i] = m
++            if sd > 0:
++                pct_b[i] = (c[i] - (m - 2 * sd)) / (4 * sd)
++                bw[i] = 4 * sd / m
++        if i >= 20:
++            don_hi[i], don_lo[i] = max(h[i - 20:i]), min(l[i - 20:i])     # 20 candele PRECEDENTI (esclusa l'attuale)
++            mv = sum(v[i - 20:i]) / 20
++            vol_ratio[i] = v[i] / mv if mv > 0 else None
++    bw_rank, atr_ratio = [None] * n, [None] * n
++    for i in range(n):
++        if i >= 115 and bw[i] is not None:
++            w = [x for x in bw[i - 95:i + 1] if x is not None]
++            bw_rank[i] = sum(1 for x in w if x <= bw[i]) / len(w)
++        if i >= 96:
++            base = sum(a15[i - 96:i]) / 96
++            atr_ratio[i] = a15[i] / base if base > 0 else None
++    ret6h = [None if i < 24 else (c[i] / c[i - 24] - 1) * 1e4 for i in range(n)]
++    ret24h = [None if i < 96 else (c[i] / c[i - 96] - 1) * 1e4 for i in range(n)]
++    # contesto 1h / 4h: solo candele chiuse entro la chiusura della candela da 15 minuti
++    a1h, r1h, x1h, t1h = atr(s1h), rsi(s1h.c), adx(s1h), trend(s1h)
++    t4h = trend(s4h)
++    close1h, close4h = [t + H1 for t in s1h.t], [t + H4 for t in s4h.t]
++    run15, run1h, run4h = s15.run(), s1h.run(), s4h.run()
++    atr1h, rsi1h, adx1h, trend1h, trend4h, ok = ([None] * n for _ in range(6))
++    ret7d, ret14d, macro = [None] * n, [None] * n, [0] * n
++    c1h = s1h.c
++    fund = [None] * n
++    ftimes = [f[0] for f in funding] if funding else []
++    for i in range(n):
++        at = s15.t[i] + M15
++        j, k = _last_closed(close1h, at), _last_closed(close4h, at)
++        fresh = j >= 0 and k >= 0 and at - close1h[j] < H1 and at - close4h[k] < H4
++        if j >= 0:
++            atr1h[i], rsi1h[i], adx1h[i], trend1h[i] = a1h[j], r1h[j], x1h[j], t1h[j]
++        if k >= 0:
++            trend4h[i] = t4h[k]
++        if fresh and run1h[j] > MACRO_BARS:            # contesto di piu' giorni: rendimento a 7 e 14 giorni (candele 1h)
++            ret7d[i] = (c1h[j] / c1h[j - MACRO_BARS // 2] - 1) * 1e4
++            ret14d[i] = (c1h[j] / c1h[j - MACRO_BARS] - 1) * 1e4
++            macro[i] = 1 if ret14d[i] >= MACRO_BP else -1 if ret14d[i] <= -MACRO_BP else 0
++        ok[i] = bool(fresh and run15[i] >= WARM_15M and run1h[j] >= WARM_1H and run4h[k] >= WARM_4H)
++        if ftimes:
++            q = bisect_right(ftimes, at) - 1
++            if q >= 0 and at - ftimes[q] <= 9 * H1:        # ultimo tasso regolato, non piu' vecchio di un periodo
++                fund[i] = funding[q][1]
++    return {"n": n, "t": s15.t, "T": [t + M15 for t in s15.t], "o": s15.o, "h": h, "l": l, "c": c, "v": v,
++            "atr15": a15, "atr1h": atr1h, "ema20": e20, "ema50": e50, "rsi15": r15, "rsi1h": rsi1h,
++            "bb_mid": mid, "pct_b": pct_b, "bw_rank": bw_rank, "don_hi": don_hi, "don_lo": don_lo,
++            "vol_ratio": vol_ratio, "atr_ratio": atr_ratio, "ret6h": ret6h, "ret24h": ret24h,
++            "adx1h": adx1h, "trend1h": trend1h, "trend4h": trend4h, "funding": fund, "ok": ok,
++            "ret7d": ret7d, "ret14d": ret14d, "macro": macro}
++
++
++def regime_at(f: dict, i: int) -> str:
++    """Regime del mercato alla chiusura della candela i (deterministico, sei stati)."""
++    if not f["ok"][i]:
++        return "MIXED"
++    ar, t1, t4, ax, bw = f["atr_ratio"][i], f["trend1h"][i], f["trend4h"][i], f["adx1h"][i], f["bw_rank"][i]
++    if ar is not None and ar >= 2.0:
++        return "SHOCK"                                    # espansione violenta della volatilita'
++    if t1 == 1 and t4 == 1 and ax >= 20:
++        return "TREND_UP"
++    if t1 == -1 and t4 == -1 and ax >= 20:
++        return "TREND_DOWN"
++    if bw is not None and bw <= 0.15:
++        return "SQUEEZE"
++    if ax < 20:
++        return "RANGE"
++    return "MIXED"
++
++
++FEATURE_KEYS = ("atr15_bp", "atr1h_bp", "rsi15", "rsi1h", "pct_b", "bw_rank", "vol_ratio", "atr_ratio", "ret6h",
++                "ret24h", "adx1h", "trend1h", "trend4h", "ema20_gap", "ema50_gap", "funding_bp", "ret7d", "ret14d",
++                "macro")
++
++
++def feature_row(f: dict, i: int) -> dict:
++    """Fotografia numerica della candela i (per il journal, il Ghost e l'addestramento del filtro)."""
++    c, a = f["c"][i], f["atr15"][i]
++    return {"atr15_bp": a / c * 1e4, "atr1h_bp": None if f["atr1h"][i] is None else f["atr1h"][i] / c * 1e4,
++            "rsi15": f["rsi15"][i], "rsi1h": f["rsi1h"][i], "pct_b": f["pct_b"][i], "bw_rank": f["bw_rank"][i],
++            "vol_ratio": f["vol_ratio"][i], "atr_ratio": f["atr_ratio"][i], "ret6h": f["ret6h"][i],
++            "ret24h": f["ret24h"][i], "adx1h": f["adx1h"][i], "trend1h": f["trend1h"][i], "trend4h": f["trend4h"][i],
++            "ema20_gap": (c - f["ema20"][i]) / a if a > 0 else None,
++            "ema50_gap": (c - f["ema50"][i]) / a if a > 0 else None,
++            "funding_bp": None if f["funding"][i] is None else f["funding"][i] * 1e4,
++            "ret7d": f["ret7d"][i], "ret14d": f["ret14d"][i], "macro": f["macro"][i]}
+diff --git a/backend/v3/x2/lab/__init__.py b/backend/v3/x2/lab/__init__.py
+new file mode 100644
+index 0000000..42a2a03
+--- /dev/null
++++ b/backend/v3/x2/lab/__init__.py
+@@ -0,0 +1 @@
++"""Strumenti di laboratorio X2 (leggono file, scaricano solo dati PUBBLICI). Mai importati dal runner."""
+diff --git a/backend/v3/x2/lab/fetch_funding.py b/backend/v3/x2/lab/fetch_funding.py
+new file mode 100644
+index 0000000..5012322
+--- /dev/null
++++ b/backend/v3/x2/lab/fetch_funding.py
+@@ -0,0 +1,55 @@
++"""Scarica lo storico PUBBLICO dei tassi di funding dei futures USDT di Bitget (nessuna chiave) in un JSON per mercato.
++
++Sola lettura di dati pubblici, solo libreria standard, stesso limitatore di ``fetch_candles``. Formato:
++``{"BTCUSDT": [[ms, tasso], ...]}`` in ordine di tempo. I tassi restano quelli pubblicati (nessuna correzione)."""
++from __future__ import annotations
++
++import argparse
++import json
++import sys
++import time
++from pathlib import Path
++
++from backend.v3.lab_tools.fetch_candles import BASE, http_json
++
++PATH = "/api/v2/mix/market/history-fund-rate"
++
++
++def fetch(symbol: str, since_ms: int, get_json=http_json, max_pages: int = 60) -> list:
++    rows = {}
++    for page in range(1, max_pages + 1):
++        d = get_json(f"{BASE}{PATH}?symbol={symbol}&productType=USDT-FUTURES&pageSize=100&pageNo={page}")
++        data = d.get("data") if isinstance(d, dict) and d.get("code") == "00000" else None
++        if not data:
++            break
++        oldest = None
++        for x in data:
++            try:
++                ms, rate = int(x["fundingTime"]), float(x["fundingRate"])
++            except (KeyError, TypeError, ValueError):
++                continue
++            if abs(rate) < 1:
++                rows[ms] = rate
++            oldest = ms if oldest is None else min(oldest, ms)
++        if oldest is None or oldest <= since_ms:
++            break
++    return [[ms, rows[ms]] for ms in sorted(rows) if ms >= since_ms]
++
++
++def main(argv=None) -> int:
++    ap = argparse.ArgumentParser(description=__doc__)
++    ap.add_argument("--symbols", required=True)
++    ap.add_argument("--days", type=int, required=True)
++    ap.add_argument("--out", required=True)
++    a = ap.parse_args(argv)
++    since = int(time.time() * 1000) - a.days * 86_400_000
++    out = {}
++    for sym in [s.strip() for s in a.symbols.split(",") if s.strip()]:
++        out[sym] = fetch(sym, since)
++        print(f"{sym}: {len(out[sym])} tassi", flush=True)
++    Path(a.out).write_text(json.dumps(out, sort_keys=True) + "\n", encoding="utf-8")
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main(sys.argv[1:]))
+diff --git a/backend/v3/x2/lab/research_drift.py b/backend/v3/x2/lab/research_drift.py
+new file mode 100644
+index 0000000..f7c4cb4
+--- /dev/null
++++ b/backend/v3/x2/lab/research_drift.py
+@@ -0,0 +1,50 @@
++"""Ricerca (solo periodo di sviluppo): i candidati hanno una direzione prevedibile PRIMA dei costi?
++Rendimento con segno (lato del candidato) dalla chiusura della decisione a +1h/+4h/+12h/+24h/+48h, in bp."""
++import json, sys, time
++from math import sqrt
++from pathlib import Path
++from backend.v3.x2.data import M5, M15, load_csv, aggregate
++from backend.v3.x2.engine import X2Config
++from backend.v3.x2.replay import build_ledger, split_days
++
++D = Path(sys.argv[1]); cfg = X2Config()
++uni = {s: load_csv(D / f"{s}_5m.csv", M5) for s in cfg.symbols + cfg.ghost_symbols}
++start = min(s.t[0] for s in uni.values()); end = max(s.t[-1] for s in uni.values()); cut = split_days(start, end)
++rows = [r for r in build_ledger(uni, end_ms=cut)]
++close = {}
++for s, s5 in uni.items():
++    a = aggregate(s5, M15); close[s] = {t + M15: c for t, c in zip(a.t, a.c)}
++H = {"1h": 4, "4h": 16, "12h": 48, "24h": 96, "48h": 192}
++def stat(x):
++    n = len(x)
++    if n < 2: return None
++    m = sum(x) / n; sd = sqrt(sum((v - m) ** 2 for v in x) / (n - 1))
++    return [n, round(m, 1), round(m / (sd / sqrt(n)), 2) if sd else None]
++out = {}
++groups = {}
++for r in rows:
++    c = r.cand
++    for key in ((c.strategy, "ALL"), (c.strategy, "LONG" if c.side == 1 else "SHORT"), (c.strategy, c.regime)):
++        groups.setdefault(key, []).append(c)
++for key, cs in sorted(groups.items()):
++    line = {}
++    for name, k in H.items():
++        x = []
++        for c in cs:
++            p1 = close[c.symbol].get(c.at_ms + k * M15)
++            if p1: x.append(c.side * (p1 / c.ref_price - 1) * 1e4)
++        line[name] = stat(x)
++    out["|".join(key)] = line
++# base: deriva del mercato nel periodo (lungo sempre), per confronto
++base = {}
++for name, k in H.items():
++    x = []
++    for s in cfg.symbols:
++        ts = sorted(t for t in close[s] if t < cut)
++        for t in ts[::k]:
++            p1 = close[s].get(t + k * M15)
++            if p1: x.append((p1 / close[s][t] - 1) * 1e4)
++    base[name] = stat(x)
++out["BASE|sempre LONG"] = base
++for k, v in out.items():
++    print(f"{k:26s} " + "  ".join(f"{h}:{v[h]}" for h in H))
+diff --git a/backend/v3/x2/lab/research_ghost.py b/backend/v3/x2/lab/research_ghost.py
+new file mode 100644
+index 0000000..04154da
+--- /dev/null
++++ b/backend/v3/x2/lab/research_ghost.py
+@@ -0,0 +1,51 @@
++"""Ricerca (SOLO periodo di sviluppo): esito Ghost per strategia, lato e allineamento con la tendenza di fondo,
++con varianti dichiarate dello stop. Il periodo di verifica finale non viene mai letto da questo strumento."""
++import json
++import sys
++import time
++from math import sqrt
++from pathlib import Path
++
++from backend.v3.x2.data import M5, load_csv
++from backend.v3.x2.engine import X2Config
++from backend.v3.x2.replay import build_ledger, split_days
++from backend.v3.x2.strategies import StrategyParams
++
++
++def stat(x):
++    n = len(x)
++    if n < 20:
++        return None
++    m = sum(x) / n
++    sd = sqrt(sum((v - m) ** 2 for v in x) / (n - 1))
++    return f"n={n:5d} E={m:+.3f} t={m / (sd / sqrt(n)):+.1f}"
++
++
++def main(argv) -> int:
++    d, cfg = Path(argv[0]), X2Config()
++    uni = {s: load_csv(d / f"{s}_5m.csv", M5) for s in cfg.symbols + cfg.ghost_symbols}
++    start, end = min(s.t[0] for s in uni.values()), max(s.t[-1] for s in uni.values())
++    cut = split_days(start, end)
++    funding = {s: [tuple(x) for x in v] for s, v in json.loads((d.parent / "funding.json").read_text()).items()}
++    for label, p in (("stop 1,2 ATR (base)", StrategyParams()),
++                     ("stop 2,5 ATR, tetto 4", StrategyParams(stop_atr=2.5, stop_atr_max=4.0))):
++        rows = build_ledger(uni, params=p, funding=funding, end_ms=cut)
++        print(f"== {label}: candidati {len(rows)} (fino al {time.strftime('%Y-%m-%d', time.gmtime(cut / 1000))})")
++        for mode in ("LIMIT_CLOSE", "MARKET"):
++            g: dict = {}
++            for r in rows:
++                o, c = r.outcomes[mode], r.cand
++                if not o.filled or o.truncated:
++                    continue
++                al = c.side * (c.features.get("macro") or 0)
++                for k in ((c.strategy, "tutti"), (c.strategy, "LONG" if c.side == 1 else "SHORT"),
++                          (c.strategy, "fondo " + ("a favore" if al > 0 else "contro" if al < 0 else "neutro"))):
++                    g.setdefault(k, []).append(o.r_net)
++            for k in sorted(g):
++                if stat(g[k]):
++                    print(f"  {mode:12s} {k[0]:13s} {k[1]:15s} {stat(g[k])}")
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main(sys.argv[1:]))
+diff --git a/backend/v3/x2/lab/run_replay.py b/backend/v3/x2/lab/run_replay.py
+new file mode 100644
+index 0000000..1727dda
+--- /dev/null
++++ b/backend/v3/x2/lab/run_replay.py
+@@ -0,0 +1,104 @@
++"""Replay X2 sullo storico pubblico: registro dei candidati (Ghost), poi le varianti di portafoglio a confronto.
++
++    python -m backend.v3.x2.lab.run_replay --data DIR --out rapporto.json [--funding funding.json] [--holdout]
++
++Sviluppo e verifica sono separati: senza ``--holdout`` si lavora SOLO sui primi due terzi del periodo; l'ultimo terzo
++si guarda una volta, a regole ferme. Il rapporto riporta i numeri cosi' come escono."""
++from __future__ import annotations
++
++import argparse
++import gzip
++import json
++import sys
++import time
++from pathlib import Path
++
++from backend.v3.x2.data import M5, load_csv
++from backend.v3.x2.engine import X2Config, with_overrides
++from backend.v3.x2.metrics import ghost_report, report
++from backend.v3.x2.replay import build_ledger, ghost_table, run_portfolio, split_days
++from backend.v3.x2.sim import CostModel
++
++VARIANTS = {
++    "x2_adattivo": {},
++    "x2_soglia_005": {"ev_min": 0.05},
++    "x2_soglia_010": {"ev_min": 0.10},
++    "x2_soglia_015": {"ev_min": 0.15},
++    "profilo_selettivo": {"fixed_profile": "SELETTIVO"},
++    "profilo_dinamico": {"fixed_profile": "DINAMICO"},
++    "profilo_offensivo": {"fixed_profile": "OFFENSIVO"},
++    "ingresso_mercato": {"entry_policy": "market"},
++    "ingresso_predefinito": {"entry_policy": "default"},
++    "profitti_senza_protezione": {"profit_mode": "off"},
++    "profitti_soglia_fissa_5": {"profit_mode": "fixed"},
++    "memoria_90_giorni": {"half_life_days": 90.0},
++    "memoria_lunga": {"half_life_days": 3650.0},
++    "senza_filtro_tutto_dinamico": {"explore_n": 1e18, "fixed_profile": "DINAMICO", "profit_mode": "off"},
++    "solo_S6_regole_V3_senza_AI": {"strategies": ("S6_MOMENTUM",), "explore_n": 1e18, "fixed_profile": "DINAMICO",
++                                   "entry_policy": "market", "profit_mode": "off"},
++}
++
++
++def main(argv=None) -> int:
++    ap = argparse.ArgumentParser(description=__doc__)
++    ap.add_argument("--data", required=True)
++    ap.add_argument("--out", required=True)
++    ap.add_argument("--funding")
++    ap.add_argument("--ledger", help="salva il registro dei candidati (jsonl.gz) per il filtro quantitativo")
++    ap.add_argument("--holdout", action="store_true", help="valuta l'ultimo terzo (verifica finale)")
++    ap.add_argument("--warmup-days", type=int, default=21, help="giorni iniziali di solo Ghost (avvio a caldo)")
++    ap.add_argument("--no-floor", action="store_true",
++                    help="RICERCA: ignora il pavimento del capitale (1.400) per misurare tutto il periodo")
++    a = ap.parse_args(argv)
++    cfg = X2Config()
++    t0 = time.time()
++    universe = {s: load_csv(Path(a.data) / f"{s}_5m.csv", M5) for s in cfg.symbols + cfg.ghost_symbols}
++    funding = json.loads(Path(a.funding).read_text()) if a.funding else {}
++    funding = {s: [tuple(x) for x in v] for s, v in funding.items()}
++    start = min(s.t[0] for s in universe.values())
++    end = max(s.t[-1] for s in universe.values())
++    cut = split_days(start, end)
++    cost = CostModel()
++    rows = build_ledger(universe, cost=cost, funding=funding)
++    part = [r for r in rows if (r.cand.at_ms >= cut) == a.holdout]
++    # nel periodo di verifica il libro degli esiti parte da cio' che si e' imparato prima (come in produzione)
++    feed = rows if a.holdout else part
++    first = rows[0].cand.at_ms if rows else start
++    out = {"periodo": "verifica finale (ultimo terzo)" if a.holdout else "sviluppo (primi due terzi)",
++           "dal_utc": time.strftime("%Y-%m-%d", time.gmtime((cut if a.holdout else start) / 1000)),
++           "al_utc": time.strftime("%Y-%m-%d", time.gmtime((end if a.holdout else cut) / 1000)),
++           "mercati": list(cfg.symbols), "solo_ghost": list(cfg.ghost_symbols), "candidati": len(part),
++           "funding_modellato": "solo ultimi 90 giorni (limite della fonte pubblica)" if funding else False,
++           "solo_ghost_giorni_iniziali": None if a.holdout else a.warmup_days, "costi": cost.__dict__,
++           "pavimento_capitale": "ignorato (ricerca)" if a.no_floor else "1400 (come il RiskManager)",
++           "ghost": ghost_report(ghost_table(part)), "varianti": {}}
++    for name, kw in VARIANTS.items():
++        res = run_portfolio(feed, with_overrides(cfg, **kw), cost=cost, min_equity=-1e18 if a.no_floor else 1400.0,
++                            trade_from_ms=cut if a.holdout else first + a.warmup_days * 86_400_000)
++        if a.holdout:                                   # si misurano solo le operazioni del periodo di verifica
++            res.trades = [t for t in res.trades if t.at_ms >= cut]
++            res.days = [d for d in res.days if d[0] * 86_400_000 >= cut]
++            base = next((eq for ms, eq in reversed(res.equity_curve) if ms < cut), res.initial_equity)
++            res.equity_curve = [(ms, eq - base + res.initial_equity) for ms, eq in res.equity_curve if ms >= cut]
++            res.unfilled, res.skips, res.start_ms = [], {"(conteggi sull'intero periodo: omessi)": 0}, cut
++        out["varianti"][name] = report(res)
++    out["secondi"] = round(time.time() - t0, 1)
++    Path(a.out).write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
++    if a.ledger:
++        with gzip.open(a.ledger, "wt", encoding="utf-8") as f:
++            for r in rows:
++                c = r.cand
++                f.write(json.dumps({"symbol": c.symbol, "strategy": c.strategy, "side": c.side, "at_ms": c.at_ms,
++                                    "regime": c.regime, "stop_bp": round(c.stop_bp, 2), "features": c.features,
++                                    "outcomes": {m: {"filled": o.filled, "r_net": round(o.r_net, 5),
++                                                     "exit_ms": o.exit_ms, "reason": o.reason, "mfe_r": round(o.mfe_r, 3),
++                                                     "truncated": o.truncated} for m, o in r.outcomes.items()}},
++                                   separators=(",", ":")) + "\n")
++    print(json.dumps({k: {x: v.get(x) for x in ("n", "net", "net_per_day", "expectancy_r", "profit_factor",
++                                                "max_drawdown_pct", "trades_per_day")}
++                      for k, v in out["varianti"].items()}, indent=1))
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main(sys.argv[1:]))
+diff --git a/backend/v3/x2/metrics.py b/backend/v3/x2/metrics.py
+new file mode 100644
+index 0000000..d877933
+--- /dev/null
++++ b/backend/v3/x2/metrics.py
+@@ -0,0 +1,93 @@
++"""X2 - misure del replay (solo aritmetica sui risultati; nessuna stima abbellita)."""
++from __future__ import annotations
++
++from math import sqrt
++
++from backend.v3.x2.engine import DAY_MS
++
++
++def _group(trades, key) -> dict:
++    out: dict = {}
++    for t in trades:
++        out.setdefault(key(t), []).append(t)
++    return out
++
++
++def _month(ms: int) -> str:
++    import time
++    t = time.gmtime(ms / 1000)
++    return f"{t.tm_year}-{t.tm_mon:02d}"
++
++
++def basic(trades) -> dict:
++    n = len(trades)
++    if not n:
++        return {"n": 0}
++    pnl = [t.pnl for t in trades]
++    r = [t.r_net for t in trades]
++    gp, gl = sum(x for x in pnl if x > 0), -sum(x for x in pnl if x < 0)
++    mean_r = sum(r) / n
++    sd = sqrt(sum((x - mean_r) ** 2 for x in r) / (n - 1)) if n > 1 else 0.0
++    return {"n": n, "net": round(sum(pnl), 2), "expectancy_r": round(mean_r, 4),
++            "t_stat": round(mean_r / (sd / sqrt(n)), 2) if sd > 0 else None,
++            "profit_factor": round(gp / gl, 3) if gl > 0 else None, "win_rate": round(sum(x > 0 for x in pnl) / n, 3),
++            "fees": round(sum(t.fees for t in trades), 2), "funding": round(sum(t.funding for t in trades), 2),
++            "slippage": round(sum(t.slippage for t in trades), 2),
++            "avg_hold_h": round(sum(t.exit_ms - t.at_ms for t in trades) / n / 3_600_000, 2),
++            "avg_risk_usd": round(sum(t.risk_usd for t in trades) / n, 2)}
++
++
++def max_drawdown(curve, initial: float) -> tuple:
++    peak, dd = initial, 0.0
++    for _, eq in curve:
++        peak = max(peak, eq)
++        dd = max(dd, peak - eq)
++    return round(dd, 2), round(dd / initial * 100, 2)
++
++
++def report(res) -> dict:
++    tr = [t for t in res.trades if t.reason != "truncated"]
++    span_days = max(1.0, (res.end_ms - res.start_ms) / DAY_MS)
++    out = basic(tr)
++    dd, dd_pct = max_drawdown(res.equity_curve, res.initial_equity)
++    days = [d for d in res.days]
++    day_pnl = sorted(d[1] for d in days)
++    peaks = [(d[1], d[2]) for d in days if d[2] > 0]
++    kept = sum(max(p[0], 0.0) for p in peaks)
++    out.update({
++        "days": round(span_days, 1), "trades_per_day": round(len(tr) / span_days, 2),
++        "net_per_day": round(out.get("net", 0.0) / span_days, 2),
++        "max_drawdown_usd": dd, "max_drawdown_pct": dd_pct,
++        "day_median": round(day_pnl[len(day_pnl) // 2], 2) if day_pnl else None,
++        "day_best": round(day_pnl[-1], 2) if day_pnl else None, "day_worst": round(day_pnl[0], 2) if day_pnl else None,
++        "days_positive": round(sum(x > 0 for x in day_pnl) / len(day_pnl), 3) if day_pnl else None,
++        # conservazione: di tutto il massimo realizzato nei giorni andati in utile, quanto e' rimasto a fine giorno
++        "profit_retention": round(kept / sum(p[1] for p in peaks), 3) if peaks else None,
++        "days_protection_engaged": sum(1 for d in days if d[4]),
++        "unfilled_orders": len(res.unfilled),
++        "unfilled_market_r": round(sum(u[2] for u in res.unfilled if u[2] is not None), 2),
++        "skips": dict(sorted(res.skips.items(), key=lambda kv: -kv[1])),
++        "truncated": res.truncated,
++        "by_month": {k: basic(v) for k, v in sorted(_group(tr, lambda t: _month(t.at_ms)).items())},
++        "by_strategy": {k: basic(v) for k, v in sorted(_group(tr, lambda t: t.strategy).items())},
++        "by_regime": {k: basic(v) for k, v in sorted(_group(tr, lambda t: t.regime).items())},
++        "by_profile": {k: basic(v) for k, v in sorted(_group(tr, lambda t: t.profile).items())},
++        "by_mode": {k: basic(v) for k, v in sorted(_group(tr, lambda t: t.mode).items())},
++        "by_side": {("LONG" if k == 1 else "SHORT"): basic(v) for k, v in sorted(_group(tr, lambda t: t.side).items())},
++        "by_reason": {k: basic(v) for k, v in sorted(_group(tr, lambda t: t.reason).items())},
++        "explore_vs_gated": {("explore" if k else "gated"): basic(v) for k, v in _group(tr, lambda t: t.explore).items()},
++    })
++    return out
++
++
++def ghost_report(table: dict) -> dict:
++    out = {}
++    for (strat, mode), a in sorted(table.items()):
++        f = a["filled"]
++        out[f"{strat}|{mode}"] = {
++            "candidates": a["n"], "fill_rate": round(f / a["n"], 3) if a["n"] else None,
++            "expectancy_r": round(a["sum_r"] / f, 4) if f else None,
++            "ev_per_attempt_r": round(a["sum_r"] / a["n"], 4) if a["n"] else None,
++            "win_rate": round(a["wins"] / f, 3) if f else None,
++            "profit_factor": round(a["gp"] / a["gl"], 3) if a["gl"] > 0 else None}
++    return out
+diff --git a/backend/v3/x2/replay.py b/backend/v3/x2/replay.py
+new file mode 100644
+index 0000000..adb1c26
+--- /dev/null
++++ b/backend/v3/x2/replay.py
+@@ -0,0 +1,286 @@
++"""X2 - replay storico in due tempi (stesso codice del motore).
++
++1. ``build_ledger``: per ogni mercato e ogni candela da 15 minuti chiusa, i candidati delle strategie e l'esito
++   simulato di OGNI modalita' d'ingresso (regole d'uscita vere, costi, funding). E' il Ghost storico: non dipende dal
++   portafoglio e diventa il campione per il filtro quantitativo.
++2. ``run_portfolio``: scorre il registro in ordine di tempo con ``X2Engine``: il libro degli esiti riceve un esito
++   solo DOPO la sua conclusione (nessuna informazione dal futuro), poi valore atteso, modalita', profilo di rischio,
++   tetti del portafoglio e protezione dei profitti decidono che cosa si apre davvero.
++
++Limiti dichiarati: candele da 5 minuti (non il libro ordini); nessuno storico di open interest e flussi (S5 usa il solo
++funding); dimensionamento sul capitale di riferimento (i profitti oltre il capitale iniziale non si reinvestono, come
++il salvadanaio); niente modello di liquidita' oltre spread/penetrazione fissi.
++"""
++from __future__ import annotations
++
++import heapq
++from bisect import bisect_left
++from dataclasses import dataclass, field
++from typing import Optional
++
++from backend.v3.x2.data import H1, H4, M15, Series, aggregate
++from backend.v3.x2.engine import DAY_MS, OutcomeBook, Portfolio, X2Config, X2Engine
++from backend.v3.x2.features import build_frame, feature_row, regime_at
++from backend.v3.x2.sim import CostModel, Outcome, simulate
++from backend.v3.x2.strategies import ENTRY_MODES, Candidate, StrategyParams, candidates_at, cross_section
++
++
++@dataclass
++class Row:
++    cand: Candidate
++    outcomes: dict                     # modalita' -> Outcome
++
++
++def build_ledger(universe: dict, *, params: Optional[StrategyParams] = None, cost: Optional[CostModel] = None,
++                 funding: Optional[dict] = None, start_ms: Optional[int] = None, end_ms: Optional[int] = None,
++                 strategies=None) -> list:
++    """``universe`` = {simbolo: Series a 5 minuti}. Ritorna le righe in ordine di istante di decisione."""
++    p, cost, funding = params or StrategyParams(), cost or CostModel(), funding or {}
++    frames, idx_of, s5_idx = {}, {}, {}
++    for sym, s5 in universe.items():
++        s15 = aggregate(s5, M15)
++        frames[sym] = build_frame(s15, aggregate(s5, H1), aggregate(s5, H4), funding.get(sym))
++        idx_of[sym] = {t: i for i, t in enumerate(frames[sym]["T"])}
++        s5_idx[sym] = s5.t
++    times = sorted({t for sym in frames for t in frames[sym]["T"]})
++    last, rows = {}, []
++    kw = {} if strategies is None else {"enabled": tuple(strategies)}
++    for T in times:
++        if (start_ms is not None and T < start_ms) or (end_ms is not None and T >= end_ms):
++            continue
++        idx = {sym: idx_of[sym][T] for sym in frames if T in idx_of[sym]}
++        xs = cross_section(frames, idx)
++        for sym in sorted(idx):
++            f, i = frames[sym], idx[sym]
++            if not f["ok"][i]:
++                continue
++            regime = regime_at(f, i)
++            feats = None
++            for cand in candidates_at(sym, f, i, regime, xs.get(sym, {}), p, {}, **kw):
++                if T - last.get(cand.key, -10**18) < p.cooldown_bars * M15:
++                    continue                                    # stesso segnale ripetuto: un solo candidato
++                last[cand.key] = T
++                if feats is None:
++                    feats = feature_row(f, i)
++                    feats.update(rs=xs.get(sym, {}).get("rs"), breadth=xs.get(sym, {}).get("breadth"),
++                                 btc_trend1h=xs.get(sym, {}).get("btc_trend1h"), hour=(T // 3_600_000) % 24)
++                cand.features.update(feats)
++                cand.features["stop_bp"] = cand.stop_bp
++                k0 = bisect_left(s5_idx[sym], T)
++                rows.append(Row(cand, {m: simulate(universe[sym], k0, cand, m, cost, funding.get(sym))
++                                       for m in ENTRY_MODES}))
++    return rows
++
++
++@dataclass
++class Trade:
++    symbol: str
++    strategy: str
++    side: int
++    regime: str
++    mode: str
++    profile: str
++    explore: bool
++    at_ms: int
++    exit_ms: int
++    risk_usd: float
++    notional: float
++    pnl: float
++    fees: float
++    funding: float
++    slippage: float
++    r_net: float
++    reason: str
++    ev: float
++    mfe_r: float
++    profit_mode: str
++
++
++@dataclass
++class Result:
++    trades: list = field(default_factory=list)
++    skips: dict = field(default_factory=dict)          # codice -> conteggio
++    unfilled: list = field(default_factory=list)       # (strategia, modalita', R dell'ingresso a mercato)
++    days: list = field(default_factory=list)           # (giorno, realizzato, massimo realizzato, aperture, bloccato)
++    equity_curve: list = field(default_factory=list)   # (ms, equity realizzata)
++    truncated: int = 0
++    initial_equity: float = 0.0
++    start_ms: int = 0
++    end_ms: int = 0
++
++
++def run_portfolio(rows: list, cfg: X2Config, *, initial_equity: float = 2000.0, cost: Optional[CostModel] = None,
++                  compound: bool = False, max_leverage: int = 50, max_margin_usd: float = 400.0,
++                  min_equity: float = 1400.0, trade_from_ms: Optional[int] = None) -> Result:
++    """``trade_from_ms``: prima di questo istante i candidati insegnano soltanto (avvio a caldo dal Ghost storico,
++    come avverra' in produzione: il libro degli esiti si carica dallo storico, non si esplora alla cieca)."""
++    cost = cost or CostModel()
++    eng = X2Engine(cfg, OutcomeBook(cfg.half_life_days, cfg.prior_k))
++    res = Result(initial_equity=initial_equity)
++    equity = initial_equity
++    learn: list = []                                    # (ms, n, riga, modalita'): esiti in attesa di conclusione
++    events: list = []                                   # (ms, n, posizione, indice della gamba)
++    open_pos: dict = {}                                 # simbolo -> posizione
++    pending: dict = {}                                  # simbolo -> (scadenza, rischio, lato)
++    seq = 0
++    day_peak = 0.0
++    day_opens = 0
++
++    def flush_day() -> None:
++        if eng.day.day >= 0:
++            res.days.append((eng.day.day, eng.day.realized, day_peak, day_opens,
++                             eng.day.locked or eng.day.floor > 0))
++
++    def roll(ms: int) -> None:
++        nonlocal day_peak, day_opens
++        if eng.day_of(ms) != eng.day.day:
++            flush_day()
++            eng.roll_day(ms, equity)
++            day_peak, day_opens = 0.0, 0
++
++    def advance(to_ms: int) -> None:
++        """Realizza in ordine di tempo cio' che e' accaduto fino a ``to_ms`` e aggiorna il libro degli esiti."""
++        nonlocal equity, day_peak
++        while events and events[0][0] <= to_ms:
++            ms, _, pos, li = heapq.heappop(events)
++            roll(ms)
++            o = pos["out"]
++            _, frac, px, why = o.legs[li]
++            fill = o.fill_price
++            gross = pos["notional"] * frac * (pos["side"] * (px - fill) / fill)
++            fee_bp = 0.0 if why == "truncated" else cost.maker_bp if (why in ("partial", "take_profit")
++                                                                     and cost.tp_maker) else cost.taker_bp
++            fee = pos["notional"] * frac * fee_bp / 1e4 * px / fill
++            last = li == len(o.legs) - 1
++            fund = pos["notional"] * o.funding_frac if last else 0.0       # funding regolato alla chiusura (stima)
++            realized = gross - fee - fund
++            pos["pnl"] += realized
++            pos["fees"] += fee
++            pos["left"] -= frac
++            equity += realized
++            eng.on_realized(realized, pos["pnl"] if last else None)
++            if last:
++                open_pos.pop(pos["symbol"], None)
++                if o.truncated:
++                    res.truncated += 1
++                res.trades.append(Trade(pos["symbol"], pos["strategy"], pos["side"], pos["regime"], pos["mode"],
++                                        pos["profile"], pos["explore"], pos["at_ms"], ms, pos["risk_usd"],
++                                        pos["notional"], pos["pnl"], pos["fees"], fund,
++                                        pos["notional"] * o.slip_frac, pos["pnl"] / pos["risk_usd"], o.reason,
++                                        pos["ev"], o.mfe_r, pos["profit_mode"]))
++            day_peak = max(day_peak, eng.day.realized)
++            res.equity_curve.append((ms, equity))
++        for sym in [s for s, p in pending.items() if p[0] <= to_ms]:
++            pending.pop(sym)
++        while learn and learn[0][0] <= to_ms:
++            ms, _, row, m = heapq.heappop(learn)
++            o = row.outcomes[m]
++            if o.filled and o.truncated:
++                continue
++            eng.book.add(row.cand.strategy, row.cand.side, row.cand.regime, m, ms, o.filled, o.r_net)
++
++    def portfolio(at_ms: int) -> Portfolio:
++        open_risk, side_risk, secured = 0.0, {1: 0.0, -1: 0.0}, 0.0
++        for pos in open_pos.values():
++            o = pos["out"]
++            stop = o.stop_path[0][1]
++            for ms, s in o.stop_path:
++                if ms <= at_ms:
++                    stop = s
++            at_stop = pos["side"] * (stop - o.fill_price) / o.fill_price - cost.taker_bp / 1e4 - cost.slip_bp / 1e4
++            worst = pos["notional"] * pos["left"] * at_stop
++            secured += worst
++            risk = max(0.0, -worst)
++            open_risk += risk
++            side_risk[pos["side"]] += risk
++        for exp, risk, side in pending.values():
++            open_risk += risk; side_risk[side] += risk; secured -= risk
++        size_eq = equity if compound else min(equity, initial_equity)
++        return Portfolio(size_eq, open_risk, side_risk, len(open_pos) + len(pending),
++                         frozenset(open_pos) | frozenset(pending), secured)
++
++    i, n = 0, len(rows)
++    if n:
++        res.start_ms = max(rows[0].cand.at_ms, trade_from_ms or 0)
++    while i < n:
++        T = rows[i].cand.at_ms
++        j = i
++        while j < n and rows[j].cand.at_ms == T:
++            j += 1
++        advance(T)
++        roll(T)
++        batch = rows[i:j]
++        for row in batch:                               # ogni candidato insegna (Ghost), aperto o no
++            for m, o in row.outcomes.items():
++                when = o.exit_ms if o.filled else o.release_ms
++                if when is not None:
++                    seq += 1
++                    heapq.heappush(learn, (when, seq, row, m))
++        ranked = sorted(batch, key=lambda r: (-eng.choose_mode(r.cand)[1].ev_attempt, r.cand.symbol, r.cand.strategy))
++        for row in ranked:
++            cand = row.cand
++            if trade_from_ms is not None and T < trade_from_ms:
++                continue
++            if equity < min_equity:                     # pavimento del capitale del RiskManager: nessuna apertura
++                res.skips["risk_minimum_equity"] = res.skips.get("risk_minimum_equity", 0) + 1
++                continue
++            dec = eng.decide(cand, portfolio(T))
++            if not dec.open:
++                res.skips[dec.code] = res.skips.get(dec.code, 0) + 1
++                continue
++            o: Outcome = row.outcomes[dec.mode]
++            pf = portfolio(T)
++            risk_usd = pf.equity * dec.risk_fraction
++            if not o.filled:
++                if o.release_ms is None:
++                    res.skips["x2_" + o.reason] = res.skips.get("x2_" + o.reason, 0) + 1
++                    continue
++                pending[cand.symbol] = (o.release_ms, risk_usd, cand.side)
++                mk = row.outcomes["MARKET"]
++                res.unfilled.append((cand.strategy, dec.mode, mk.r_net if mk.filled and not mk.truncated else None))
++                continue
++            notional = risk_usd / (o.stop_frac + cost.sizing_cost_bp / 1e4)
++            cap = max_leverage * min(max_margin_usd, 0.20 * pf.equity)
++            if notional > cap:
++                notional, risk_usd = cap, cap * (o.stop_frac + cost.sizing_cost_bp / 1e4)
++                res.skips["(margine al tetto: dimensione ridotta)"] = res.skips.get(
++                    "(margine al tetto: dimensione ridotta)", 0) + 1
++            entry_fee = notional * (cost.taker_bp if dec.mode == "MARKET" else cost.maker_bp) / 1e4
++            equity -= entry_fee
++            eng.on_realized(-entry_fee)
++            pos = {"symbol": cand.symbol, "strategy": cand.strategy, "side": cand.side, "regime": cand.regime,
++                   "mode": dec.mode, "profile": dec.profile, "explore": dec.explore, "at_ms": T, "out": o,
++                   "risk_usd": risk_usd, "notional": notional, "pnl": -entry_fee, "fees": entry_fee, "left": 1.0,
++                   "ev": dec.ev, "profit_mode": dec.profit_mode}
++            open_pos[cand.symbol] = pos
++            day_opens += 1
++            for li, leg in enumerate(o.legs):
++                seq += 1
++                heapq.heappush(events, (leg[0], seq, pos, li))
++        i = j
++    res.end_ms = rows[-1].cand.at_ms if n else 0
++    advance(10**18)
++    flush_day()
++    return res
++
++
++def ghost_table(rows: list) -> dict:
++    """Esito di tutti i candidati per strategia e modalita' (nessun portafoglio): il Ghost storico."""
++    out: dict = {}
++    for row in rows:
++        for m, o in row.outcomes.items():
++            a = out.setdefault((row.cand.strategy, m), {"n": 0, "filled": 0, "sum_r": 0.0, "wins": 0, "gp": 0.0, "gl": 0.0})
++            if o.filled and o.truncated:
++                continue
++            a["n"] += 1
++            if o.filled:
++                a["filled"] += 1; a["sum_r"] += o.r_net
++                a["wins"] += o.r_net > 0
++                a["gp" if o.r_net > 0 else "gl"] += abs(o.r_net)
++    return out
++
++
++def split_days(start_ms: int, end_ms: int, holdout_fraction: float = 1 / 3) -> int:
++    """Istante (inizio di giorno UTC) che separa lo sviluppo dal periodo di verifica finale, mai guardato prima."""
++    cut = end_ms - int((end_ms - start_ms) * holdout_fraction)
++    return cut - cut % DAY_MS
+diff --git a/backend/v3/x2/sim.py b/backend/v3/x2/sim.py
+new file mode 100644
+index 0000000..c72f2d5
+--- /dev/null
++++ b/backend/v3/x2/sim.py
+@@ -0,0 +1,189 @@
++"""X2 - simulazione prudente di ingresso e uscite sulle candele successive alla decisione.
++
++E' il «Ghost con le regole vere»: stesse regole del servizio delle uscite (``runner/exits.py``): stop iniziale, presa
++parziale, pareggio comprensivo dei costi, trailing dal miglior prezzo delle candele CHIUSE, take profit, durata massima.
++
++Ipotesi prudenti (dichiarate, coperte da test):
++* stop e bersaglio nella stessa candela -> vince lo stop; un salto oltre lo stop esce all'apertura (il peggiore);
++* gli stop escono a mercato (commissione taker + slippage); pareggio/trailing si aggiornano a candela chiusa;
++* ordine limite: NON e' eseguito perche' il prezzo lo sfiora; serve che il mercato lo ATTRAVERSI di ``limit_pen_bp``.
++  Nella candela dell'esecuzione contano solo i movimenti contrari (lo stop), mai quelli favorevoli;
++* un ordine limite non eseguito entro la scadenza e' un'occasione mancata (registrata con cio' che avrebbe reso
++  l'ingresso a mercato), mai rincorsa.
++"""
++from __future__ import annotations
++
++from bisect import bisect_left
++from dataclasses import dataclass, field
++from typing import Optional
++
++from backend.v3.x2.data import Series
++from backend.v3.x2.strategies import LIMIT_CLOSE, LIMIT_PULLBACK, MARKET, Candidate
++
++H8 = 8 * 3_600_000
++
++
++@dataclass(frozen=True)
++class CostModel:
++    maker_bp: float = 2.0            # Bitget USDT-M, livello base
++    taker_bp: float = 6.0
++    slip_bp: float = 2.0             # slippage sfavorevole sugli ordini a mercato (ingresso e stop)
++    tp_maker: bool = False           # prudente: anche take profit e parziali pagano la commissione taker
++    limit_pen_bp: float = 1.0        # penetrazione minima oltre il limite perche' l'ordine conti come eseguito
++    limit_expiry_bars: int = 3       # 15 minuti (candele da 5)
++    pullback_atr: float = 0.25       # LIMIT_PULLBACK: limite a 0,25 ATR(15m) dal prezzo di riferimento
++    pullback_expiry_bars: int = 6
++    sizing_cost_bp: float = 16.0     # costo di andata e ritorno usato dal RiskManager per dimensionare (invariato)
++
++
++@dataclass
++class Outcome:
++    mode: str
++    filled: bool
++    fill_ms: Optional[int] = None
++    fill_price: Optional[float] = None
++    exit_ms: Optional[int] = None
++    reason: str = "unfilled"          # stop | break_even | trailing | take_profit | timeout | truncated | unfilled | ...
++    legs: list = field(default_factory=list)        # (ms, quota, prezzo, tipo)
++    stop_path: list = field(default_factory=list)   # (ms da cui vale, prezzo dello stop)
++    gross_frac: float = 0.0           # risultato lordo in frazione del nozionale
++    fee_frac: float = 0.0
++    slip_frac: float = 0.0
++    funding_frac: float = 0.0
++    net_frac: float = 0.0
++    stop_frac: float = 0.0            # distanza dello stop dal prezzo di esecuzione
++    r_net: float = 0.0                # risultato netto in R (R = perdita allo stop costi inclusi, come il RiskManager)
++    mfe_r: float = 0.0
++    mae_r: float = 0.0
++    truncated: bool = False
++    release_ms: Optional[int] = None  # non eseguito: istante in cui l'ordine scade
++
++
++def _funding_between(funding, a_ms: int, b_ms: int) -> list:
++    """Tassi regolati in (a, b]. Senza storico: nessuno (il rapporto lo dichiara)."""
++    if not funding:
++        return []
++    times = [f[0] for f in funding]
++    return funding[bisect_left(times, a_ms + 1):bisect_left(times, b_ms + 1)]
++
++
++def simulate(s5: Series, k0: int, cand: Candidate, mode: str, cost: CostModel, funding=None) -> Outcome:
++    """Esito del candidato con la modalita' d'ingresso ``mode``. ``k0`` = prima candela da 5 minuti che APRE
++    all'istante di decisione o dopo."""
++    side, plan, stop0 = cand.side, cand.plan, cand.stop_price
++    n = len(s5)
++    out = Outcome(mode, False)
++    if k0 >= n or s5.t[k0] - cand.at_ms > 2 * s5.step_ms:      # buco subito dopo la decisione: nessun ingresso
++        out.reason = "no_data"
++        return out
++    # ------------------------------------------------------------------ ingresso
++    if mode == MARKET:
++        kf, fill = k0, s5.o[k0] * (1 + side * cost.slip_bp / 1e4)
++        fee_in, slip_in, favorable_from = cost.taker_bp, cost.slip_bp, k0
++    else:
++        off = 0.0 if mode == LIMIT_CLOSE else cost.pullback_atr * cand.atr15
++        limit = cand.ref_price - side * off
++        exp = cost.limit_expiry_bars if mode == LIMIT_CLOSE else cost.pullback_expiry_bars
++        kf = None
++        for k in range(k0, min(k0 + exp, n)):
++            if k > k0 and s5.t[k] - s5.t[k - 1] != s5.step_ms:
++                break                                           # buco: l'ordine si considera ritirato
++            through = (s5.l[k] < limit * (1 - cost.limit_pen_bp / 1e4)) if side == 1 else \
++                      (s5.h[k] > limit * (1 + cost.limit_pen_bp / 1e4))
++            if through:
++                kf = k
++                break
++        if kf is None:
++            out.release_ms = cand.at_ms + exp * s5.step_ms
++            return out
++        fill, fee_in, slip_in, favorable_from = limit, cost.maker_bp, 0.0, kf + 1
++    if side * (fill - stop0) <= 0:
++        out.reason = "gap_through_stop"
++        return out
++    risk = abs(fill - stop0)
++    out.filled, out.fill_ms, out.fill_price, out.stop_frac = True, s5.t[kf], fill, risk / fill
++    tp = fill + side * plan.take_profit_r * risk
++    part_px = None if plan.partial_fraction is None else fill + side * plan.partial_at_r * risk
++    hold_ms = None if plan.max_hold_hours is None else plan.max_hold_hours * 3_600_000
++    exit_fee = cost.taker_bp
++    limit_fee = cost.maker_bp if cost.tp_maker else cost.taker_bp
++    be_px = fill + side * fill * (fee_in + exit_fee + cost.slip_bp) / 1e4      # pareggio comprensivo dei costi
++
++    def protected(best: float) -> tuple:
++        stop, kind = stop0, "stop"
++        mfe = side * (best - fill)
++        levels = []
++        if plan.be_at_r is not None and mfe >= plan.be_at_r * risk:
++            levels.append((be_px, "break_even"))
++        if plan.trail_at_r is not None and mfe >= plan.trail_at_r * risk:
++            levels.append((best - side * plan.trail_dist_r * risk, "trailing"))
++        for level, why in levels:
++            if side * (level - stop) > 0:
++                stop, kind = level, why
++        return stop, kind
++
++    remaining, best, mae = 1.0, fill, 0.0
++    stop_now, kind_now = stop0, "stop"
++    out.stop_path.append((s5.t[kf], stop0))
++    gross = fee = slip = 0.0
++    fee += fee_in / 1e4
++    slip += slip_in / 1e4
++
++    def leg(k: int, frac: float, px: float, why: str, fee_bp: float, slip_bp: float = 0.0) -> None:
++        nonlocal gross, fee, slip
++        out.legs.append((s5.t[k] + s5.step_ms, frac, px, why))
++        gross += frac * side * (px - fill) / fill
++        fee += frac * fee_bp / 1e4 * px / fill
++        slip += frac * slip_bp / 1e4
++
++    k = last = kf
++    while k < n:
++        if k > kf and s5.t[k] - s5.t[k - 1] != s5.step_ms:
++            break                                               # buco durante la posizione: esito non utilizzabile
++        last = k
++        lo, hi, op = s5.l[k], s5.h[k], s5.o[k]
++        adverse = lo if side == 1 else hi
++        mae = max(mae, side * (fill - adverse))
++        if side * (adverse - stop_now) <= 0:
++            base = min(stop_now, op) if side == 1 else max(stop_now, op)
++            if k == kf and mode != MARKET:
++                base = stop_now                                 # eseguito nella candela: l'apertura precede l'ingresso
++            px = base * (1 - side * cost.slip_bp / 1e4)
++            leg(k, remaining, px, kind_now, exit_fee, cost.slip_bp)
++            remaining, out.reason = 0.0, kind_now
++            break
++        if k >= favorable_from:
++            fav = hi if side == 1 else lo
++            if part_px is not None and remaining == 1.0 and side * (fav - part_px) >= 0:
++                leg(k, plan.partial_fraction, part_px, "partial", limit_fee)
++                remaining = 1.0 - plan.partial_fraction
++            if side * (fav - tp) >= 0:
++                leg(k, remaining, tp, "take_profit", limit_fee)
++                remaining, out.reason = 0.0, "take_profit"
++                break
++            if hold_ms is not None and s5.t[k] + s5.step_ms - s5.t[kf] >= hold_ms:
++                leg(k, remaining, s5.c[k] * (1 - side * cost.slip_bp / 1e4), "timeout", exit_fee, cost.slip_bp)
++                remaining, out.reason = 0.0, "timeout"
++                break
++            if side * (fav - best) > 0:                         # a candela CHIUSA: vale dalla candela successiva
++                best = fav
++                new_stop, new_kind = protected(best)
++                if side * (new_stop - stop_now) > 0:
++                    stop_now, kind_now = new_stop, new_kind
++                    out.stop_path.append((s5.t[k] + s5.step_ms, stop_now))
++        k += 1
++    if remaining > 0:                                           # storia finita o buco: non e' un esito
++        out.truncated = True
++        out.reason = "truncated"
++        leg(last, remaining, s5.c[last], "truncated", 0.0)
++    out.exit_ms = out.legs[-1][0]
++    fund = 0.0
++    for ms, rate in _funding_between(funding, out.fill_ms, out.exit_ms):
++        open_frac = 1.0 - sum(l[1] for l in out.legs if l[0] <= ms)
++        fund += side * rate * max(open_frac, 0.0)               # il long paga il funding positivo
++    out.gross_frac, out.fee_frac, out.slip_frac, out.funding_frac = gross, fee, slip, fund
++    out.net_frac = gross - fee - fund                           # lo slippage e' gia' nei prezzi di esecuzione
++    denom = out.stop_frac + cost.sizing_cost_bp / 1e4
++    out.r_net = out.net_frac / denom
++    out.mfe_r, out.mae_r = side * (best - fill) / risk, mae / risk
++    return out
+diff --git a/backend/v3/x2/strategies.py b/backend/v3/x2/strategies.py
+new file mode 100644
+index 0000000..67d3ea8
+--- /dev/null
++++ b/backend/v3/x2/strategies.py
+@@ -0,0 +1,252 @@
++"""X2 - strategie quantitative (candidati). Funzioni pure sulla tabella delle caratteristiche.
++
++Ogni strategia guarda la candela da 15 minuti appena chiusa e restituisce un candidato o niente. Un candidato NON e'
++un'apertura: porta lato, stop (struttura + ATR 1h, mai sotto la soglia dei costi), piano d'uscita e modalita'
++d'ingresso predefinita; decide il motore (valore atteso netto, rischio, protezione dei profitti).
++
++S1 continuazione di tendenza su ritracciamento · S2 rottura dopo compressione · S3 forza relativa fra i mercati ·
++S4 rientro nei mercati laterali · S5 eccesso di funding · S6 continuazione di momentum (eredita' Falco/Toro e scanner
++V3: rottura nella direzione della tendenza 1h+4h; serve anche da riferimento «V3 senza AI») · S7 ritracciamento
++profondo dentro la tendenza di fondo a 14 giorni (ipotesi nata dal primo replay, da verificare fuori campione).
++"""
++from __future__ import annotations
++
++from dataclasses import dataclass, field
++from typing import Optional
++
++STRATEGIES = ("S1_PULLBACK", "S2_SQUEEZE", "S3_RELSTR", "S4_RANGE", "S5_FUNDING", "S6_MOMENTUM", "S7_MACRO_DIP")
++MARKET, LIMIT_CLOSE, LIMIT_PULLBACK = "MARKET", "LIMIT_CLOSE", "LIMIT_PULLBACK"
++ENTRY_MODES = (MARKET, LIMIT_CLOSE, LIMIT_PULLBACK)
++
++
++@dataclass(frozen=True)
++class ExitPlan:
++    """Stessi nomi delle regole d'uscita di produzione (fotografia della posizione)."""
++    take_profit_r: float
++    partial_fraction: Optional[float] = None
++    partial_at_r: Optional[float] = None
++    be_at_r: Optional[float] = None
++    trail_at_r: Optional[float] = None
++    trail_dist_r: Optional[float] = None
++    max_hold_hours: Optional[int] = None
++
++    def snapshot(self) -> dict:
++        ep = {"take_profit_r": _s(self.take_profit_r), "be_at_r": _s(self.be_at_r), "trail_at_r": _s(self.trail_at_r),
++              "trail_dist_r": _s(self.trail_dist_r), "max_hold_hours": self.max_hold_hours}
++        part = None if self.partial_fraction is None else {"fraction": _s(self.partial_fraction),
++                                                           "at_r": _s(self.partial_at_r)}
++        return {"exit_policy": ep, "partial_take_profit": part}
++
++
++def _s(v) -> Optional[str]:
++    return None if v is None else format(v, "g")
++
++
++# Piani pre-registrati (pochi, dichiarati prima delle prove; il confronto e' nel rapporto del replay).
++PLAN_V3 = ExitPlan(2.0, 0.35, 1.0, 1.0, 1.5, 0.8)                 # regole della V3 in collaudo
++PLAN_RUNNER = ExitPlan(4.0, 0.30, 1.5, 1.5, 2.0, 1.5)             # lascia correre: storico Falco/Toro, vincenti lunghi
++PLAN_REVERT = ExitPlan(1.5, None, None, 0.8, None, None, 8)       # rientro: bersaglio vicino, niente trailing, 8 ore
++
++
++@dataclass(frozen=True)
++class StrategyParams:
++    stop_atr: float = 1.2            # distanza di base dello stop in ATR 1h
++    stop_atr_max: float = 2.2
++    structure_pad_atr: float = 0.2
++    structure_bars: int = 8
++    cost_floor_bp: float = 40.0      # stop mai piu' vicino di cosi' (costi <= ~30 % di 1R con ingresso maker)
++    cooldown_bars: int = 8           # stesso mercato/strategia/lato: un candidato ogni 2 ore al massimo
++    plans: dict = field(default_factory=lambda: {
++        "S1_PULLBACK": PLAN_RUNNER, "S2_SQUEEZE": PLAN_RUNNER, "S3_RELSTR": PLAN_RUNNER,
++        "S4_RANGE": PLAN_REVERT, "S5_FUNDING": PLAN_V3, "S6_MOMENTUM": PLAN_V3, "S7_MACRO_DIP": PLAN_RUNNER})
++    entry_default: dict = field(default_factory=lambda: {
++        "S1_PULLBACK": LIMIT_CLOSE, "S2_SQUEEZE": MARKET, "S3_RELSTR": LIMIT_CLOSE,
++        "S4_RANGE": LIMIT_CLOSE, "S5_FUNDING": LIMIT_CLOSE, "S6_MOMENTUM": MARKET, "S7_MACRO_DIP": LIMIT_CLOSE})
++
++
++@dataclass(frozen=True)
++class Candidate:
++    symbol: str
++    strategy: str
++    side: int
++    at_ms: int                 # istante di decisione = chiusura della candela da 15 minuti
++    ref_price: float           # chiusura della candela (riferimento dell'ingresso)
++    stop_price: float
++    stop_bp: float
++    plan: ExitPlan
++    entry_default: str
++    regime: str
++    atr15: float
++    notes: tuple = ()
++    features: dict = field(default_factory=dict)
++
++    @property
++    def key(self) -> tuple:
++        return (self.symbol, self.strategy, self.side)
++
++
++def stop_for(f: dict, i: int, side: int, p: StrategyParams, *, atr_mult: Optional[float] = None,
++             atr_max: Optional[float] = None) -> Optional[tuple]:
++    """(prezzo dello stop, distanza in bp): oltre la struttura recente e almeno ``atr_mult`` ATR 1h, mai oltre
++    ``atr_max`` ATR, mai sotto la soglia dei costi."""
++    c, a = f["c"][i], f["atr1h"][i]
++    if a is None or a <= 0 or c <= 0:
++        return None
++    lo, hi = max(0, i - p.structure_bars + 1), i + 1
++    struct = (c - min(f["l"][lo:hi])) if side == 1 else (max(f["h"][lo:hi]) - c)
++    dist = max((atr_mult or p.stop_atr) * a, max(struct, 0.0) + p.structure_pad_atr * a)
++    dist = min(dist, (atr_max or p.stop_atr_max) * a)
++    dist = max(dist, c * p.cost_floor_bp / 1e4)
++    stop = c - side * dist
++    return (stop, dist / c * 1e4) if stop > 0 else None
++
++
++def _cand(sym, strat, side, f, i, regime, p, notes, feats, *, stop=None, plan=None) -> Optional[Candidate]:
++    st = stop if stop is not None else stop_for(f, i, side, p)
++    if st is None:
++        return None
++    return Candidate(sym, strat, side, f["T"][i], f["c"][i], st[0], st[1], plan or p.plans[strat],
++                     p.entry_default[strat], regime, f["atr15"][i], tuple(notes), feats)
++
++
++def s1_pullback(sym, f, i, regime, xs, p, feats):
++    """Tendenza 1h e 4h concordi; il prezzo e' tornato nella zona di valore (EMA20 a 15 minuti) e riparte."""
++    side = f["trend1h"][i]
++    if side == 0 or f["trend4h"][i] != side or f["adx1h"][i] < 18:
++        return None
++    a, c = f["atr15"][i], f["c"][i]
++    touched = any(side * (f["ema20"][k] - (f["l"][k] if side == 1 else f["h"][k])) >= -0.1 * f["atr15"][k]
++                  for k in range(i - 5, i + 1))
++    resumed = side * (c - f["ema20"][i]) > 0 and side * (c - (f["h"][i - 1] if side == 1 else f["l"][i - 1])) > 0
++    extended = side * (c - f["ema50"][i]) > 3.0 * a
++    if not (touched and resumed) or extended:
++        return None
++    return _cand(sym, "S1_PULLBACK", side, f, i, regime, p, ("pullback", "trend_aligned"), feats)
++
++
++def s2_squeeze(sym, f, i, regime, xs, p, feats):
++    """Compressione recente della volatilita', poi chiusura oltre il canale a 20 candele con volume."""
++    ranks = [x for x in f["bw_rank"][i - 11:i + 1] if x is not None]
++    vr = f["vol_ratio"][i]
++    if not ranks or min(ranks) > 0.20 or vr is None or vr < 1.5:
++        return None
++    c, a = f["c"][i], f["atr15"][i]
++    side = 1 if c > f["don_hi"][i] else -1 if c < f["don_lo"][i] else 0
++    if side == 0 or f["trend4h"][i] == -side:
++        return None
++    edge = f["don_hi"][i] if side == 1 else f["don_lo"][i]
++    if side * (c - edge) > 1.5 * a:                      # rottura gia' esaurita nella stessa candela
++        return None
++    return _cand(sym, "S2_SQUEEZE", side, f, i, regime, p, ("squeeze", "breakout", "volume_confirms"), feats)
++
++
++def s3_relstr(sym, f, i, regime, xs, p, feats):
++    """Forza relativa: i mercati piu' forti (deboli) dell'universo nelle 24 ore, con tendenza 1h a favore e BTC non
++    contrario; ingresso su piccola rottura a 15 minuti."""
++    rs, rank, n = xs.get("rs"), xs.get("rank"), xs.get("n", 0)
++    if rs is None or n < 5:
++        return None
++    side = 1 if rank < 2 and rs >= 150 else -1 if rank >= n - 2 and rs <= -150 else 0
++    if side == 0 or f["trend1h"][i] != side or xs.get("btc_trend1h") == -side:
++        return None
++    c = f["c"][i]
++    recent = max(f["h"][i - 4:i]) if side == 1 else min(f["l"][i - 4:i])
++    if side * (c - recent) <= 0 or side * (c - f["ema20"][i]) <= 0:
++        return None
++    return _cand(sym, "S3_RELSTR", side, f, i, regime, p, ("relative_strength",), feats,
++                 stop=stop_for(f, i, side, p, atr_mult=1.3))
++
++
++def s4_range(sym, f, i, regime, xs, p, feats):
++    """Mercato laterale: estremo delle bande con RSI scarico e candela di reazione; bersaglio la media."""
++    if f["adx1h"][i] >= 20 or (f["trend4h"][i] != 0 and f["trend1h"][i] == f["trend4h"][i]):
++        return None
++    pb, r, c, o = f["pct_b"][i], f["rsi15"][i], f["c"][i], f["o"][i]
++    if pb is None:
++        return None
++    side = 1 if pb <= 0.05 and r <= 30 and c > o else -1 if pb >= 0.95 and r >= 70 and c < o else 0
++    if side == 0:
++        return None
++    st = stop_for(f, i, side, p, atr_mult=0.8, atr_max=1.6)
++    if st is None:
++        return None
++    target_r = side * (f["bb_mid"][i] - c) / (c * st[1] / 1e4)
++    if target_r < 1.0:                                   # la media e' troppo vicina: i costi mangiano il bersaglio
++        return None
++    base = p.plans["S4_RANGE"]
++    plan = ExitPlan(min(round(target_r, 2), 2.0), base.partial_fraction, base.partial_at_r, base.be_at_r,
++                    base.trail_at_r, base.trail_dist_r, base.max_hold_hours)
++    return _cand(sym, "S4_RANGE", side, f, i, regime, p, ("range", "band_extreme"), feats, stop=st, plan=plan)
++
++
++def s5_funding(sym, f, i, regime, xs, p, feats):
++    """Funding estremo con prezzo esteso e prima candela contraria: contro la folla."""
++    fr, r24, r1h = f["funding"][i], f["ret24h"][i], f["rsi1h"][i]
++    if fr is None or abs(fr) < 0.0003:
++        return None
++    c = f["c"][i]
++    if fr > 0 and r24 >= 300 and r1h >= 68 and c < f["ema20"][i] and c < f["l"][i - 1]:
++        side = -1
++    elif fr < 0 and r24 <= -300 and r1h <= 32 and c > f["ema20"][i] and c > f["h"][i - 1]:
++        side = 1
++    else:
++        return None
++    return _cand(sym, "S5_FUNDING", side, f, i, regime, p, ("funding_extreme", "overextended"), feats,
++                 stop=stop_for(f, i, side, p, atr_mult=1.3))
++
++
++def s6_momentum(sym, f, i, regime, xs, p, feats):
++    """Tendenza 1h e 4h concordi e chiusura oltre il canale a 20 candele nella stessa direzione."""
++    side = f["trend1h"][i]
++    if side == 0 or f["trend4h"][i] != side:
++        return None
++    c = f["c"][i]
++    if not (c > f["don_hi"][i] if side == 1 else c < f["don_lo"][i]):
++        return None
++    return _cand(sym, "S6_MOMENTUM", side, f, i, regime, p, ("breakout" if side == 1 else "breakdown",
++                                                             "trend_aligned"), feats)
++
++
++def s7_macro_dip(sym, f, i, regime, xs, p, feats):
++    """Tendenza di fondo (14 giorni) chiara, ma 1h e 4h sono CONTRO: e' un ritracciamento profondo. Si entra nella
++    direzione di fondo alla prima candela da 15 minuti che riparte (ipotesi nata dal replay: i ribassi brevi dentro
++    una tendenza di fondo vengono riassorbiti). Stop largo: il rientro richiede ore."""
++    side = f["macro"][i]
++    if side == 0 or f["trend1h"][i] != -side or f["trend4h"][i] != -side:
++        return None
++    c = f["c"][i]
++    if side * (c - f["ema20"][i]) <= 0 or side * (c - (f["h"][i - 1] if side == 1 else f["l"][i - 1])) <= 0:
++        return None
++    return _cand(sym, "S7_MACRO_DIP", side, f, i, regime, p, ("macro_trend", "deep_pullback"), feats,
++                 stop=stop_for(f, i, side, p, atr_mult=2.0, atr_max=3.0))
++
++
++_ALL = (s1_pullback, s2_squeeze, s3_relstr, s4_range, s5_funding, s6_momentum, s7_macro_dip)
++
++
++def candidates_at(sym: str, f: dict, i: int, regime: str, xs: dict, p: StrategyParams, feats: dict,
++                  enabled=STRATEGIES) -> list:
++    """Tutti i candidati del mercato alla candela i (al piu' uno per strategia). Dati non validi = nessuno."""
++    if i < 120 or not f["ok"][i]:
++        return []
++    out = []
++    for fn in _ALL:
++        cand = fn(sym, f, i, regime, xs, p, feats)
++        if cand is not None and cand.strategy in enabled:
++            out.append(cand)
++    return out
++
++
++def cross_section(frames: dict, idx: dict, btc: str = "BTCUSDT") -> dict:
++    """Forza relativa dell'universo nell'istante: rendimento a 24 ore meno la mediana, e posizione in classifica."""
++    rets = {s: frames[s]["ret24h"][i] for s, i in idx.items() if frames[s]["ok"][i] and frames[s]["ret24h"][i] is not None}
++    if not rets:
++        return {}
++    vals = sorted(rets.values())
++    m = len(vals)
++    med = vals[m // 2] if m % 2 else (vals[m // 2 - 1] + vals[m // 2]) / 2
++    order = sorted(rets, key=lambda s: (-rets[s], s))
++    bt = frames[btc]["trend1h"][idx[btc]] if btc in idx and frames[btc]["ok"][idx[btc]] else 0
++    up = sum(1 for s, i in idx.items() if frames[s]["ok"][i] and frames[s]["trend1h"][i] == 1)
++    return {s: {"rs": rets[s] - med, "rank": order.index(s), "n": m, "btc_trend1h": bt,
++                "breadth": up / max(1, len(idx))} for s in rets}
