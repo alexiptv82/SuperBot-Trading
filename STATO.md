@@ -1,3 +1,17 @@
+## 02/12/2026 — Revisione strategica EVX e proposta V3 (solo analisi, nulla modificato)
+- Voce: [diario/2026-12-02_0502_revisione-strategica-evx-v3.md](diario/2026-12-02_0502_revisione-strategica-evx-v3.md).
+- **Classici:** nessun vantaggio dimostrato.
+  - Brain V3: 98 operazioni, lordo +658 USDT, commissioni 857, netto −199.
+  - Unico segnale positivo: SHORT in regime ribassista o laterale. I LONG sono sempre negativi.
+- **EVX V2:**
+  - proteggono davvero il filtro dei costi, il filtro di trend sui LONG e il veto di Claude;
+  - eliminano opportunità il prompt neutro con analisi un mercato alla volta, la rotazione lenta del Pacing, lo stop
+    minimo non comunicato al modello e la selettività legata al profitto invece che all'esposizione.
+- **Proposta V3:** scanner deterministico su 27 mercati ogni 15 minuti; una chiamata DeepSeek per ciclo sui migliori
+  candidati; prompt operativo con lo stop minimo; selettività crescente con l'esposizione. Confronto in replay
+  deterministico e in Shadow.
+- **Fase 1** (prima operazione): `COMANDO-RICOSTRUZIONE.txt`, da eseguire a cura del proprietario.
+
 ## 01/12/2026 notte — Statistiche corrette, inventario approvato, pulizia a fine collaudo
 - **Doppio conteggio corretto** (segnalato da ChatGPT). Un'OPEN fermata da un filtro o da Claude produce anche una
   `brain_decision` NO_TRADE `deepseek:analysis`. Ora la correlazione avviene per simbolo e giro: le astensioni native
