@@ -82,5 +82,5 @@ con validazione walk-forward, strategie nuove da ipotesi verificabili, poi una s
 python3 -m backend.v3.lab_tools.fetch_candles --symbols BTCUSDT,... --days 180 --candle-ms 300000 --out-dir DATI/c5m
 python3 -m backend.v3.x2.lab.fetch_funding --symbols BTCUSDT,... --days 181 --out DATI/funding.json
 python3 -m backend.v3.x2.lab.run_replay --data DATI/c5m --funding DATI/funding.json --out rapporto.json [--no-floor]
-pytest backend/tests/test_x2_engine.py backend/tests/test_x2_telegram_snapshot.py     # 25 test
+pytest backend/tests/test_x2_engine.py backend/tests/test_x2_telegram_snapshot.py     # 23 test
 ```
