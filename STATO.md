@@ -1,3 +1,10 @@
+## 02/12/2026 12:46 Europe/Rome — Checkpoint doppio: `passa-a-v3` pronto, V3 non eseguita
+- Voce: [diario/2026-12-02_1246_checkpoint-doppio-passa-a-v3-pronto.md](diario/2026-12-02_1246_checkpoint-doppio-passa-a-v3-pronto.md).
+- Procedura unica riprendibile preparata: rapporto V2, stop nuove aperture, attesa naturale posizioni senza chiusure forzate, backup/installazione/sonda/attivazione V3 e collaudo PAPER 48 h; **nulla eseguito sulla VPS**.
+- Ramo V3 @ `4277d70a9af8ed7de4cb72348bbc289e08aecd6c`; release `a136309796b47a86241a2bb71ca46dfccd9f03b9`; stage `b94a01eb9ee2e8c8`; transizione sha256 `f76f37e3...`.
+- Test dichiarati dalla fonte: 222/222, 37/37, 2/2; hash 8/8 e 55/55. Posizioni/stato VPS/spesa non verificati live; autorizzazione operativa finale ancora necessaria.
+- RC84 #80 invariata; extbackup `3dc2116...` non installato; age `ESITO: VERIFICA OK` resta prova locale PC, non VPS/off-host.
+
 ## 02/12/2026 10:59 UTC — V3: passaggio anticipato pronto con un solo comando (in attesa dell'autorizzazione)
 - Voce: [diario/2026-12-02_1059_v3-passaggio-anticipato-pronto.md](diario/2026-12-02_1059_v3-passaggio-anticipato-pronto.md). Comando: `COMANDO-V3.txt` (`transizione.py passa-a-v3`).
 - Pacchetto definitivo: commit `a1363097`, stage `b94a01eb9ee2e8c8`, transizione.py `f76f37e3`; ramo @ `4277d70a`.
