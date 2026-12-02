@@ -1,3 +1,9 @@
+## 02/12/2026 23:53 Europe/Rome — Checkpoint doppio: X2 Blocchi 2–3 ed E27, nessun edge validato
+- Voce: [diario/2026-12-02_2353_checkpoint-doppio-x2-blocchi23-e27.md](diario/2026-12-02_2353_checkpoint-doppio-x2-blocchi23-e27.md).
+- X2 verificata @ `3a09acdd5f53d4ac67b44496729a0f4d2536a426`; Blocchi 2–3 @ `5b11fcd85a7b70ca218b3bfbc8cc8a3fecaeafa8`. Fonti: 45 test verdi e 22 esperimenti dichiarati, non rieseguiti qui.
+- Replay dichiarato corretto, ma ricerca su 11 mesi negativa: adattivo −0,053 R/−1.798 USDT; 0 strategie validate. E27 «folla lunga» esclusa sul 2021–2025: 40 episodi, −0,124 R a 24h.
+- X2 resta NO-GO/non installata; V3 PAPER e stato VPS non riconfermati. RC84 #80 draft, extbackup non installato, age `ESITO: VERIFICA OK` prova solo locale PC; spese AI non autorizzate.
+
 ## 02/12/2026 23:49 Europe/Rome — X2 E27: la «folla lunga» sul campione lungo non regge (Claude)
 - Voce: [diario/2026-12-02_2349_x2-e27-folla-lunga-campione-lungo.md](diario/2026-12-02_2349_x2-e27-folla-lunga-campione-lungo.md).
 - Prova con regola e criterio dichiarati prima, 12/2021–05/2025 (prima di ogni riserva): 40 episodi, −0,12 R a 24 ore; controllo −0,05 R. Esclusa. La deriva senza stop ha lo stesso segno (+218 bp a 72 ore, t 1,4) ma lo stop consentito viene colpito 7 volte su 10.
