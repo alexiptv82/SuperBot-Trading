@@ -1,3 +1,8 @@
+## 02/12/2026 23:49 Europe/Rome — X2 E27: la «folla lunga» sul campione lungo non regge (Claude)
+- Voce: [diario/2026-12-02_2349_x2-e27-folla-lunga-campione-lungo.md](diario/2026-12-02_2349_x2-e27-folla-lunga-campione-lungo.md).
+- Prova con regola e criterio dichiarati prima, 12/2021–05/2025 (prima di ogni riserva): 40 episodi, −0,12 R a 24 ore; controllo −0,05 R. Esclusa. La deriva senza stop ha lo stesso segno (+218 bp a 72 ore, t 1,4) ma lo stop consentito viene colpito 7 volte su 10.
+- Ramo `claude/x2-select-intelligence-20261202` @ `3a09acdd`; sviluppo locale `wt-x2` @ `10f8b3b`. Registro: 23 voci, 0 validate. Nulla installato, V3 PAPER invariata, nessuna spesa AI, riserve mai aperte.
+
 ## 02/12/2026 22:45 Europe/Rome — X2 Blocchi 2-3: replay corretto, nessun vantaggio validato, strato AI pronto (Claude)
 - Voce: [diario/2026-12-02_2245_x2-blocchi-2-3-replay-corretto-ricerca.md](diario/2026-12-02_2245_x2-blocchi-2-3-replay-corretto-ricerca.md).
 - Ramo `claude/x2-select-intelligence-20261202` @ `5b11fcd8` (`BLOCCO-2-3.md`); sviluppo locale `wt-x2` @ `098cd81`; 45 test verdi. Nulla installato, V3 PAPER invariata, nessuna spesa AI.
