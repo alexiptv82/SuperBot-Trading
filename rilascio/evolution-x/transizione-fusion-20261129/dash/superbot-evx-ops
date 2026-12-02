@@ -32,7 +32,7 @@ SYSTEMCTL, SYSTEMD_RUN = '/usr/bin/systemctl', '/usr/bin/systemd-run'
 CURRENT = Path('/opt/superbot-evx-current')
 RUN = Path('/opt/superbot-evolution-x/runs/brain-v3-evx-p1')
 MODELS, FCVENV = Path('/opt/superbot-evx-models'), Path('/opt/superbot-evx-forecast-venv')
-SRC_GIT_HEAD = Path('/root/evx-src-335a404/.git/HEAD')   # 02/12: sorgente del rilascio dashboard (HEAD staccato)
+SRC_GIT_HEAD = Path('/root/evx-src-ecc4324/.git/HEAD')   # 02/12: sorgente del rilascio dashboard (HEAD staccato)
 BACKUPS = Path('/root/evx-backups')
 CONFIG = Path('/etc/superbot-evolution-x')
 KNOWN_STAGES = {'f3277267250b216f': '80e4d784ece611ca6c4104ae49e069778d9a2cfa',   # content hash -> release commit
@@ -40,7 +40,7 @@ KNOWN_STAGES = {'f3277267250b216f': '80e4d784ece611ca6c4104ae49e069778d9a2cfa', 
                 '19e4c4470e00b070': '5aba2ed61cc9fb6b2ee5a964f9d593f3b171f118',   # 29/11: Budget Pacing
                 '85620ed4036602f6': 'c7d28192855df6d846e9d33fce98e7c656290db7',   # 01/12: tabella contratti, watchdog, analisi sorvegliata
                 'b94a01eb9ee2e8c8': 'a136309796b47a86241a2bb71ca46dfccd9f03b9',   # 02/12: Evolution X V3
-                '981e218d0ffc958a': '335a4043667c3709a35711776e4cb88e3db6377e'}   # 02/12: dashboard (prezzi correnti, V2/V3, Fusion)
+                '529095dce691e191': 'ecc432437ffd2ce28827611f9f5ca603cd3af5b1'}   # 02/12: dashboard (prezzi correnti, V2/V3, Fusion)
 SERVICES = ('superbot-evx-brain-exit.service', 'superbot-evx-brain-runner.service', 'superbot-evx-observer.service',
             'superbot-evx-close-bridge.service', 'superbot-evx-intel.service', 'superbot-evx-forecast.service',
             'superbot-evx-dashboard-publisher.service', 'superbot-evx-dashboard-web.service')

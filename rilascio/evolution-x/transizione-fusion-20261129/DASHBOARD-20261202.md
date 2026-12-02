@@ -55,7 +55,7 @@
   - risultati V2/V3; prezzi scaduti mai mostrati;
   - Fusion operativa; pagina leggibile; comportamento senza approfondimenti;
   - pubblicazione dei prezzi con il canale pubblico vero sul mercato sintetico.
-- Test della dashboard e della chiusura manuale: 45/45.
+- Test della dashboard e della chiusura manuale: 45/45, piu 3 della revisione del 02/12 (freschezza della candela, non realizzato sconosciuto se manca la valorizzazione, stop dinamico indicato come stima).
 - `transizione.py`: 231/231, di cui 5 nuovi:
   - aggiornamento a caldo che riavvia solo intel e dashboard;
   - rifiuto se lo stage tocca file del runner;

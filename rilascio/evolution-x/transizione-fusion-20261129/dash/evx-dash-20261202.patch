@@ -1,5 +1,5 @@
 diff --git a/evolution-x/evx_dashboard_insights.py b/evolution-x/evx_dashboard_insights.py
-index 5678f88..677946b 100644
+index 5678f88..6e5cecf 100644
 --- a/evolution-x/evx_dashboard_insights.py
 +++ b/evolution-x/evx_dashboard_insights.py
 @@ -34,7 +34,7 @@ VERSION = 'evx-dashboard-insights-v1'
@@ -11,7 +11,7 @@ index 5678f88..677946b 100644
  COMPARE_DIR = DATA / 'state' / 'compare' / 'original'
  COMPARE_ENABLE = CONFIG / 'compare-original.json'
  AUTH_FILE = CONFIG / 'ai-budget.json'
-@@ -195,6 +195,164 @@ def _strategy(root, now, cfg):
+@@ -195,6 +195,179 @@ def _strategy(root, now, cfg):
              'active_version': active or 'base', 'events': versions}
  
  
@@ -81,7 +81,9 @@ index 5678f88..677946b 100644
 +        if m is None or risk <= 0:
 +            unpriced.append(pos.symbol)
 +            row.update(price=None, price_at_ms=None, pnl_gross_usdt=None, pnl_net_est_usdt=None, return_on_margin_pct=None,
-+                       r_now=None, stop_current=str(stop_now), stop_reason=why, break_even_active=None, trailing_active=None)
++                       r_now=None, stop_current=str(stop_now), stop_reason=why, break_even_active=None, trailing_active=None,
++                       stop_basis='journal' if why != 'initial' else 'opening',
++                       protections_basis='unavailable_without_price')
 +        else:
 +            price, best = Decimal(m['price']), Decimal(m['best_price'])
 +            prot, kind = protected_stop(side, fill, initial, best, policy, fee)
@@ -99,7 +101,12 @@ index 5678f88..677946b 100644
 +                       price_move_pct=_q(side * (price / fill - 1) * 100, '0.001'), r_now=_q(gross / (risk * qty), '0.01'),
 +                       r_best=_q(side * (best - fill) / risk, '0.01'), stop_current=str(stop_now), stop_reason=why,
 +                       break_even_active=None if policy.be_at_r is None else side * (best - fill) >= policy.be_at_r * risk,
-+                       trailing_active=None if policy.trail_at_r is None else side * (best - fill) >= policy.trail_at_r * risk)
++                       trailing_active=None if policy.trail_at_r is None else side * (best - fill) >= policy.trail_at_r * risk,
++                       # 02/12 (revisione): pareggio, trailing e stop dinamico RICOSTRUITI dalla dashboard con la regola
++                       # delle uscite su prezzi chiusi: una stima, non una conferma del servizio delle uscite
++                       stop_basis=('estimated_exit_rule' if why in ('break_even', 'trailing', 'protect') else
++                                   'journal' if why == 'brain_review' else 'opening'),
++                       protections_basis='estimated_from_closed_prices')
 +        rows.append(row)
 +    return {'status': 'ok' if not unpriced else ('partial' if rows and len(unpriced) < len(rows) else
 +                                                 'unpriced' if rows else 'ok'),
@@ -125,19 +132,27 @@ index 5678f88..677946b 100644
 +        per_pos[o.position_id][0] += o.realized_pnl
 +        per_pos[o.position_id][1] += 1
 +    closed = st.get('closed') or set()
++    priced = {r['position_id']: r for r in ((positions or {}).get('positions') or [])}
++    open_by_v = {}
++    for pid in (st.get('active') or {}):                      # posizioni aperte dal journal, non dalla valorizzazione
++        open_by_v.setdefault(_version_of(opens.get(pid) or {}), []).append(pid)
 +    out = {}
 +    for v in ('V2', 'V3'):
 +        pids = [pid for pid in closed if _version_of(opens.get(pid) or {}) == v]
 +        pnl = [per_pos.get(pid, [Decimal(0)])[0] for pid in pids]
 +        partial_realized = sum((per_pos[pid][0] for pid in per_pos if pid not in closed
 +                                and _version_of(opens.get(pid) or {}) == v), Decimal(0))
-+        open_rows = [r for r in (positions or {}).get('positions') or [] if r.get('version') == v]
++        open_pids = open_by_v.get(v, [])
++        open_rows = [priced[pid] for pid in open_pids if pid in priced]
++        # 02/12 (revisione): una posizione aperta senza valorizzazione rende il non realizzato SCONOSCIUTO, mai zero
 +        unreal = [Decimal(r['pnl_net_est_usdt']) for r in open_rows if r.get('pnl_net_est_usdt') is not None]
++        if len(unreal) != len(open_pids):
++            unreal = None
 +        out[v] = {'closed_positions': len(pids), 'wins': sum(x > 0 for x in pnl), 'losses': sum(x < 0 for x in pnl),
 +                  'realized_pnl_usdt': _q(sum(pnl, Decimal(0)) + partial_realized, '0.01'),
 +                  'realized_partials_on_open_usdt': _q(partial_realized, '0.01'),
-+                  'open_positions': len(open_rows),
-+                  'unrealized_net_est_usdt': None if len(unreal) != len(open_rows) else _q(sum(unreal, Decimal(0)), '0.01')}
++                  'open_positions': len(open_pids),
++                  'unrealized_net_est_usdt': None if unreal is None else _q(sum(unreal, Decimal(0)), '0.01')}
 +    tot = {k: sum(out[v][k] for v in out) for k in ('closed_positions', 'wins', 'losses', 'open_positions')}
 +    tot['realized_pnl_usdt'] = _q(sum(Decimal(out[v]['realized_pnl_usdt']) for v in out), '0.01')
 +    tot['unrealized_net_est_usdt'] = (None if any(out[v]['unrealized_net_est_usdt'] is None for v in out)
@@ -176,7 +191,7 @@ index 5678f88..677946b 100644
  def _services(now):
      import evx_status_probe
      return dict(evx_status_probe.collect(), status='ok')
-@@ -224,6 +382,11 @@ def insights(root, *, now_ms, finance):
+@@ -224,6 +397,11 @@ def insights(root, *, now_ms, finance):
             'savings': _section(_savings, root, now, cfg), 'ai': _section(_ai, root, now, cfg),
             'intel': _section(_intel, root, now), 'strategy': _section(_strategy, root, now, cfg),
             'services': _section(_services, now), 'comparison': _section(_comparison, now)}
@@ -189,7 +204,7 @@ index 5678f88..677946b 100644
  
  
 diff --git a/evolution-x/evx_dashboard_page.py b/evolution-x/evx_dashboard_page.py
-index 9c7704e..a5ac4c8 100644
+index 9c7704e..751b1d5 100644
 --- a/evolution-x/evx_dashboard_page.py
 +++ b/evolution-x/evx_dashboard_page.py
 @@ -29,6 +29,8 @@ STYLE = '''
@@ -201,7 +216,7 @@ index 9c7704e..a5ac4c8 100644
  '''
  STATUS = {'unavailable':'Non disponibile','stale':'Scaduto','paused':'In pausa',
            'halted':'Bloccato','running':'In esecuzione','research_ready':'Ricerca disponibile'}
-@@ -50,31 +52,238 @@ def timestamp(value):
+@@ -50,31 +52,241 @@ def timestamp(value):
          return 'Timestamp non rappresentabile'
  
  
@@ -328,7 +343,8 @@ index 9c7704e..a5ac4c8 100644
 +        ret_cell = f'<span class="{_sign_css(ret)}">{_num(ret, 2, " %")}</span>' if ret is not None else '—'
 +        reason = {'initial': 'iniziale', 'break_even': 'pareggio', 'trailing': 'trailing', 'protect': 'protezione',
 +                  'brain_review': 'revisione AI'}.get(d.get('stop_reason'), d.get('stop_reason') or '')
-+        stop = (_price(d.get('stop_current') or sp['stop']) + (f'<br><small>{escape(reason)} · iniziale '
++        stima = ' (stima)' if d.get('stop_basis') == 'estimated_exit_rule' else ''
++        stop = (_price(d.get('stop_current') or sp['stop']) + (f'<br><small>{escape(reason + stima)} · iniziale '
 +                f'{_price(d.get("stop_initial"))}</small>' if d else ''))
 +        part = d.get('partial')
 +        part_cell = ('—' if not part else f"{_num(Decimal(part['fraction']) * 100, 0, ' %')} a {_num(part['at_r'], 1)} R"
@@ -340,6 +356,8 @@ index 9c7704e..a5ac4c8 100644
 +        if d.get('trailing'):
 +            prot.append(f"trailing da {_num(d['trailing']['at_r'], 1)} R a {_num(d['trailing']['distance_r'], 1)} R: "
 +                        f"{'attivo' if tr else 'non ancora' if tr is False else '—'}")
++        if prot and d.get('protections_basis') == 'estimated_from_closed_prices':
++            prot.append('stima della dashboard, non conferma delle uscite')
 +        tp = (_price(d.get('take_profit')) + f"<br><small>{_num(d.get('take_profit_r'), 1)} R</small>") if d.get('take_profit') else '—'
 +        form = '—'
 +        if token is not None and _PID.fullmatch(sp.get('position_id') or ''):
@@ -451,7 +469,7 @@ index 9c7704e..a5ac4c8 100644
      return out
  
  
-@@ -101,14 +310,23 @@ def render(result, insights=None, token=None):
+@@ -101,14 +313,23 @@ def render(result, insights=None, token=None):
          f = p['finance']
          if f is None:
              body.append('<div class="notice">Contabilità non disponibile. Nessun valore finanziario presunto.</div>')
@@ -476,7 +494,7 @@ index 9c7704e..a5ac4c8 100644
      body.append('<section class="panel"><h2>Portafoglio PAPER</h2>')
      if f is None:
          body.append('<p>Posizioni, slot e statistiche non disponibili.</p>')
-@@ -127,25 +345,31 @@ def render(result, insights=None, token=None):
+@@ -127,25 +348,31 @@ def render(result, insights=None, token=None):
              if q['recovery_records']:
                  body.append('<p>Esiti PAPER con storico incompleto: contabilizzati, esclusi dalle statistiche strategiche.</p>')
          if f['open_positions']:
@@ -611,10 +629,10 @@ index 6fee8bc..84a3133 100644
      return 0
 diff --git a/evolution-x/intel_marks.py b/evolution-x/intel_marks.py
 new file mode 100644
-index 0000000..f223374
+index 0000000..d583e2d
 --- /dev/null
 +++ b/evolution-x/intel_marks.py
-@@ -0,0 +1,82 @@
+@@ -0,0 +1,86 @@
 +"""Prezzi correnti delle posizioni aperte per la dashboard (02/12/2026), pubblicati dal servizio intel.
 +
 +Perche'. Il publisher della dashboard non ha rete (solo AF_UNIX) e la contabilita' verificata non valorizza le
@@ -690,19 +708,23 @@ index 0000000..f223374
 +    if (not isinstance(d, dict) or d.get('schema') != SCHEMA or type(d.get('published_ms')) is not int
 +            or not isinstance(d.get('marks'), dict) or not 0 <= now_ms - d['published_ms'] <= max_age_ms):
 +        return None
-+    for m in d['marks'].values():
++    fresh = {}
++    for pid, m in d['marks'].items():
 +        try:
 +            if not all(Decimal(m[k]).is_finite() and Decimal(m[k]) > 0 for k in ('price', 'best_price', 'worst_price')):
 +                return None
 +        except Exception:
 +            return None
-+    return d
++        # 02/12 (revisione): anche la CANDELA del prezzo deve essere recente; una vecchia resta senza prezzo
++        if type(m.get('bar_close_ms')) is int and 0 <= now_ms - m['bar_close_ms'] <= max_age_ms:
++            fresh[pid] = m
++    return dict(d, marks=fresh)
 diff --git a/evolution-x/test_evx_dashboard_v3.py b/evolution-x/test_evx_dashboard_v3.py
 new file mode 100644
-index 0000000..fa9950e
+index 0000000..152be7a
 --- /dev/null
 +++ b/evolution-x/test_evx_dashboard_v3.py
-@@ -0,0 +1,163 @@
+@@ -0,0 +1,196 @@
 +"""02/12/2026: dashboard con posizioni valorizzate, risultati V2/V3 separati, Fusion operativa, sezioni leggibili.
 +
 +Run di laboratorio vera (journal, esecutore PAPER e chiusura reali), prezzi correnti scritti come li scrive il
@@ -835,7 +857,8 @@ index 0000000..fa9950e
 +    for text in ('Equity (posizioni valorizzate)', 'Complessivo', '>V2<', '>V3<', 'V3 · CONT_LONG · S07',
 +                 'P&amp;L netto stimato', 'Rendimento sul margine', 'pareggio da 1,0 R: attivo',
 +                 'trailing da 1,5 R a 0,8 R: non ancora', '35 % a 1,0 R', '1 h 00 min', 'Fusion Intelligence',
-+                 'Attiva', '27/27 mercati', 'CONT_LONG', 'Chiudi (PAPER)', '0,00001040'):
++                 'Attiva', '27/27 mercati', 'CONT_LONG', 'Chiudi (PAPER)', '0,00001040', 'pareggio (stima)',
++                 'stima della dashboard, non conferma delle uscite'):
 +        assert text in html, text
 +    body = html.split('<main>')[1]
 +    assert not re.search(r"\{'|\{&#x27;|': ", body)                   # nessun dizionario grezzo nella pagina
@@ -866,3 +889,35 @@ index 0000000..fa9950e
 +    m = doc['marks']['p1']
 +    assert m['bar_close_ms'] == T + 37 * M and D(m['price']) > 0 and doc['failed'] == {}
 +    assert intel_marks.read(state, now_ms=T + 37 * M + 5_000)['marks']['p1']['price'] == m['price']
++
++
++def test_old_price_bar_inside_a_fresh_publication_is_not_current(lab):
++    """Revisione 02/12: conta anche l'eta' della candela, non solo quella della pubblicazione."""
++    import intel_marks
++    run, cfg, now, pid2, pid3 = lab
++    doc = json.loads((run / 'intel' / 'marks.json').read_text())
++    doc['marks'][pid3]['bar_close_ms'] = now - 20 * M                  # candela vecchia, pubblicazione recente
++    intel_marks.write(run / 'intel', doc)
++    assert intel_marks.read(run / 'intel', now_ms=now)['marks'] == {}
++    snap, proj, ins = _build(run, now)
++    assert ins['positions']['positions'][0]['price'] is None and ins['positions']['unpriced'] == ['PEPEUSDT']
++    assert ins['results']['by_version']['V3']['unrealized_net_est_usdt'] is None
++
++
++def test_results_never_treat_missing_valuation_as_zero(lab):
++    """Revisione 02/12: senza la sezione posizioni il non realizzato e' sconosciuto, non zero."""
++    from evx_dashboard_insights import _results
++    from evx_dashboard_snapshot import snapshot
++    run, cfg, now, pid2, pid3 = lab
++    snapshot(run, now_ms=now)
++    r = _results(run, now, cfg, None)
++    assert r['by_version']['V3']['open_positions'] == 1 and r['by_version']['V3']['unrealized_net_est_usdt'] is None
++    assert r['by_version']['V2']['unrealized_net_est_usdt'] == '0.00'              # nessuna posizione V2 aperta
++    assert r['total']['unrealized_net_est_usdt'] is None and r['total']['equity_marked_net_est_usdt'] is None
++
++
++def test_dynamic_stop_is_labelled_as_estimated(lab):
++    run, cfg, now, pid2, pid3 = lab
++    snap, proj, ins = _build(run, now)
++    row = ins['positions']['positions'][0]
++    assert row['stop_basis'] == 'estimated_exit_rule' and row['protections_basis'] == 'estimated_from_closed_prices'

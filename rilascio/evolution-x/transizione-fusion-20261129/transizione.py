@@ -3050,13 +3050,13 @@ def budget_v3_oggi_pieno(host, reg, tetto=TETTO_V3_MASSIMO):
 ATTESI_DASH = {
     'commit_base': 'a136309796b47a86241a2bb71ca46dfccd9f03b9',
     'albero_base': 'd478239a25572a5f8e062e2ad3a127504d0123a5',
-    'albero_nuovo': '4d6e689c5609a9383bc5351b97e114d8aa811aeb',
-    'commit_nuovo': '335a4043667c3709a35711776e4cb88e3db6377e',
+    'albero_nuovo': 'a69290b2565462fcc64b988c6534a647e47e6755',
+    'commit_nuovo': 'ecc432437ffd2ce28827611f9f5ca603cd3af5b1',
     'stage_base': 'superbot-evx-stage-b94a01eb9ee2e8c8',
-    'stage_nuovo': 'superbot-evx-stage-981e218d0ffc958a',
+    'stage_nuovo': 'superbot-evx-stage-529095dce691e191',
     'data_commit': '1796227200 +0000',
     'sorgente_base': '/root/evx-src-a136309',
-    'sorgente_nuova': '/root/evx-src-335a404',
+    'sorgente_nuova': '/root/evx-src-ecc4324',
     'patch': 'dash/evx-dash-20261202.patch',
     'messaggio': 'dash/messaggio-commit.txt',
     'ops': 'dash/superbot-evx-ops',
@@ -3068,9 +3068,9 @@ ATTESI_DASH = {
                 'superbot-evx-dashboard-web.service'),
 }
 FILE_DASH = {
-    'dash/evx-dash-20261202.patch': 'f1395b10a0249005f291ddcb929c20a7dd6d0cfa9e895ed5939c6798af6d86ed',
+    'dash/evx-dash-20261202.patch': 'd3559699106ef174f93a9652781d8fb3b601c5c3c29952ab1a495059a7dabe57',
     'dash/messaggio-commit.txt': 'a431cdeb73cb73dff1a286c0ea1836aacd07c41c2b731291fb17c3e5df655a40',
-    'dash/superbot-evx-ops': '98cfe25696918fe852e6771ddb63ebf28c74f4b2cefbaf86d3a2034a73e67967',
+    'dash/superbot-evx-ops': '9a92fd81039d4f47cd1d75a264c290a0a597095c21adaef89d5a8cd5232a21bd',
     'dash/collector.py': '2acab72fb8f9810bbedace37d9c6228b8c78b66b870544ef58e6a323cd10a3d5',
 }
 CAMBI_DASH = re.compile(r'evolution-x/(evx_dashboard_[a-z_]+|intel_marks|evx_intel_service|test_[a-z0-9_]+)\.py')
