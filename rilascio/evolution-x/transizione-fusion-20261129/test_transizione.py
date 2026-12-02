@@ -3141,3 +3141,46 @@ def test_passa_a_v3_rifiutato_con_pacchetto_alterato_senza_toccare_la_v2(v2_in_c
     (T.HERE / 'v3/statistiche_collaudo.py').write_text('alterato')
     assert T.main(['passa-a-v3'], host=host) == 1
     assert not reg(host).stato()['collaudo'].get('terminato_utc') and host.rapporto_cmd == []
+
+
+def test_runner_in_pausa_senza_budget_e_halted_evx_budget_locked_non_e_un_guasto():
+    # 02/12 12:04: il controllo dopo l'attivazione rifiutava lo stato normale di EVX in pausa senza budget
+    assert T._runner_fermo_sano({'state': 'halted', 'last_error': 'halted:evx_budget_locked'})
+    assert T._runner_fermo_sano({'state': 'paused'}) and T._runner_fermo_sano({'state': 'running'})
+    for err in ('halted:exit_service_unhealthy', 'halted:daily_loss', 'halted:mandate_mismatch', None):
+        assert not T._runner_fermo_sano({'state': 'halted', 'last_error': err})
+    assert not T._runner_fermo_sano({})
+
+
+def test_passa_a_v3_come_sulla_vps_runner_halted_per_budget_e_ripresa(v2_in_corso, monkeypatch):
+    """Riproduce il 02/12 12:04 (runner VERO: in pausa senza budget = halted evx_budget_locked) e la ripresa."""
+    host, a3 = v2_in_corso
+    vero = T._battito_runner
+    run = host.p(T.RUN_EVX)
+
+    def battito(h):
+        b = vero(h)
+        if (run / 'pause.flag').exists() and not h.p(T.AUTH_EVX).exists():
+            return dict(b, state='halted', last_error='halted:evx_budget_locked')
+        return b
+    monkeypatch.setattr(T, '_battito_runner', battito)
+    assert T.main(['passa-a-v3'], host=host) == 0
+    s = reg(host).stato()
+    assert s['v3_attiva_utc'] and s['collaudo']['motivo_ripartenza'] == 'collaudo PAPER della V3'
+    assert T.versioni_journal(host)[0] == 'V3'
+
+
+def test_ripresa_dopo_il_fermo_del_02_12_con_v3_gia_attiva(v2_in_corso):
+    """Stato reale dopo il fermo: V2 terminata, stage V3, sonda superata, V3 attiva nel journal, nessun collaudo V3."""
+    host, a3 = v2_in_corso
+    assert T.main(['collaudo-termina'], host=host) == 0
+    host.prova = dict(PROVA_V3, ok=False)
+    assert T.main(['v3'], host=host) == 1                       # installato, poi fermo (come sulla VPS)
+    host.scrivi_evento('strategy_version', {'version': 'V3', 'parent': 'V2'})
+    host.scrivi_evento('strategy_switch', {'from': 'V2', 'to': 'V3'})
+    host.prova = dict(PROVA_V3)
+    host.calls.clear()
+    assert T.main(['passa-a-v3'], host=host) == 0
+    assert _restart(host).count(USCITE) == 0 and host.strategie == []               # nessuna reinstallazione o richiesta
+    s = reg(host).stato()
+    assert s['v3_attiva_utc'] and s['collaudo']['motivo_ripartenza'] == 'collaudo PAPER della V3'

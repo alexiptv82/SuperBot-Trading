@@ -2780,6 +2780,16 @@ def _sha_obj(obj):
     return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
+def _runner_fermo_sano(b):
+    """Runner vivo dopo l'attivazione. 02/12 12:04 (passa-a-v3 FERMATO a torto): in pausa e SENZA budget AI il runner
+    dichiara 'halted' con motivo evx_budget_locked (nessuna chiamata possibile): e' lo stato atteso e sicuro, non un
+    guasto. Ogni altro 'halted' (uscite non sane, perdita giornaliera, mandato, errore) resta un rifiuto."""
+    st, err = b.get('state'), str(b.get('last_error') or '')
+    if st in ('paused', 'running'):
+        return True
+    return st == 'halted' and err.split(';')[0] in ('halted:evx_budget_locked', 'halted:budget_locked')
+
+
 def installa_v3(host, reg):
     """Comando unico (dopo la fine del collaudo V2): installa il codice V3, prova la catena V3 senza spesa con la
     sonda (versione V3 applicata a una run di laboratorio con il percorso vero) e attiva la strategia V3 nella run.
@@ -2837,7 +2847,7 @@ def installa_v3(host, reg):
         _richiesta_strategia(host, reg, {'proposal': prop, 'approved_by': 'proprietario (transizione v3)',
                                          'approved_at_ms': ora, 'reason': 'Evolution X V3 sperimentale (02/12/2026)'},
                              'V3')
-    if not _attendi(host, lambda: _battito_runner(host).get('state') in ('paused', 'running'), 120):
+    if not _attendi(host, lambda: _runner_fermo_sano(_battito_runner(host)), 120):
         b = _battito_runner(host)
         raise Errore(f'runner in stato inatteso dopo l\'attivazione della V3: {b.get("state")} {b.get("last_error")}')
     reg.salva(v3_attiva_utc=adesso(), v3_prova=prova.get('v3'))
