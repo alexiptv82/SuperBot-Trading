@@ -1,3 +1,10 @@
+## 02/12/2026 22:45 Europe/Rome — X2 Blocchi 2-3: replay corretto, nessun vantaggio validato, strato AI pronto (Claude)
+- Voce: [diario/2026-12-02_2245_x2-blocchi-2-3-replay-corretto-ricerca.md](diario/2026-12-02_2245_x2-blocchi-2-3-replay-corretto-ricerca.md).
+- Ramo `claude/x2-select-intelligence-20261202` @ `5b11fcd8` (`BLOCCO-2-3.md`); sviluppo locale `wt-x2` @ `098cd81`; 45 test verdi. Nulla installato, V3 PAPER invariata, nessuna spesa AI.
+- Rilievi del NO-GO corretti: ordini limite senza uso del futuro, RiskManager effettivo, periodi sigillati dal codice (ricerca 01/12/2025–31/10/2026; riserve 06–11/2025 e 11/2026 mai aperte), calo sul picco, equity valorizzata, funding dichiarato. Revisione indipendente di Opus: nessun look-ahead.
+- Ricerca su 11 mesi: S1–S7 lordo ≈ 0 (X2 adattivo −0,053 R, −1.798 USDT senza pavimento); short simmetrici e conformi allo storico reale; Golden = due giornate di ribasso generale; LightGBM senza valore; momentum, tendenza a 28 giorni, flusso ordini, open interest e funding esclusi o deboli. **Nessun vantaggio validato**; S7 non validata.
+- In attesa del proprietario: configurazione per il collaudo PAPER X2, autorizzazione spesa AI (piano 35 USD, tetto 50), raccolta dati di posizionamento, accesso al repository Evolution-X.
+
 ## 02/12/2026 21:49 Europe/Rome — Rettifica obiettivo e NO-GO tecnico X2
 - Voce: [diario/2026-12-02_2149_checkpoint-doppio-rettifica-obiettivo-no-go-x2.md](diario/2026-12-02_2149_checkpoint-doppio-rettifica-obiettivo-no-go-x2.md).
 - Rettifica utente: coprire Claude Max non è obiettivo trading; obiettivo = rendimento netto sostenibile per unità di rischio e miglioramento verificabile del bot. Budget 50 USD indicativo, separato e non autorizzato.
