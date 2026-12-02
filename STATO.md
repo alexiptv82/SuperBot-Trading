@@ -1,3 +1,11 @@
+## 02/12/2026 08:53 Europe/Rome — Decisione PAPER completo e meno restrittivo
+- Voce: [diario/2026-12-02_0853_checkpoint-doppio-decisione-paper-completo.md](diario/2026-12-02_0853_checkpoint-doppio-decisione-paper-completo.md).
+- Decisione utente verificata: il collaudo PAPER deve essere completo e produrre apprendimento; perdite virtuali e costi AI ragionevoli/giustificati sono accettabili.
+- Direzione V3 approvata per progettazione/test PAPER (27 mercati, scanner 15 min, 10 slot, DeepSeek High/90 s proposto, ATR/RSI/contrarian/regime, rischio max 4,3%), ma non risulta implementata, installata o attivata.
+- 93 golden, audit V2 e prima perdita restano come documentati; la prima operazione è ancora da ricostruire dall'EventJournal.
+- RC84 #80 invariata open/draft/non merged; extbackup `3dc2116...` non installato; age `ESITO: VERIFICA OK` prova solo la copia cifrata locale PC, non VPS/off-host.
+- Nessuna modifica operativa, merge, deploy, VPS, ordine o spesa eseguita in questo checkpoint.
+
 ## 02/12/2026 06:45 Europe/Rome — Checkpoint doppio: identificate le 93 golden e aggiunto il regime alla proposta V3
 - Voce: [diario/2026-12-02_0645_checkpoint-doppio-93-golden-regime-v3.md](diario/2026-12-02_0645_checkpoint-doppio-93-golden-regime-v3.md).
 - Correzione verificata: le “oltre 90 operazioni” sono 93 posizioni golden di Hawk #2/Bull #1 (91 SHORT, +1.861 USDT, +0,59 R [IC 95% +0,31;+0,88]), non le 98 del Brain V3.
