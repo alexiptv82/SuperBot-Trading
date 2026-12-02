@@ -2971,6 +2971,76 @@ def passa_a_v3(host, reg):
     return collaudo_v3(host, reg, prova=prova)
 
 
+TETTO_V3_MASSIMO = '3.50'          # autorizzazione del proprietario del 02/12 (da 3,00)
+
+
+def budget_v3_oggi_pieno(host, reg, tetto=TETTO_V3_MASSIMO):
+    """02/12 (autorizzazione del proprietario): tetto complessivo del collaudo V3 portato a ``tetto`` (max 3,50 USD) e
+    DeepSeek di OGGI al tetto giornaliero pieno (1,00 USD, spesa V2 di oggi compresa). Le quote dei giorni successivi
+    NON cambiano; se la somma supererebbe il tetto, si riduce solo la quota di Claude di OGGI (mai sotto la sua spesa
+    di oggi). Nessun riavvio: il runner rilegge l'autorizzazione a ogni chiamata (minimo fra file e tetti di avvio,
+    1,00 + 0,50). Credit Guardian, contabilita', timer e durata invariati."""
+    from decimal import Decimal, ROUND_FLOOR
+    s = reg.stato()
+    col = dict(s.get('collaudo') or {})
+    if col.get('motivo_ripartenza') != 'collaudo PAPER della V3' or not col.get('avviato_utc') or col.get('terminato_utc'):
+        raise Errore('nessun collaudo V3 in corso')
+    if Decimal(tetto) > Decimal(TETTO_V3_MASSIMO):
+        raise Errore(f'tetto oltre quello autorizzato ({TETTO_V3_MASSIMO} USD)')
+    ora = _ora_ms(host)
+    oggi = str(ora // GIORNO_MS * GIORNO_MS)
+    quote = {g: dict(v) for g, v in col['quote_per_giorno_utc'].items()}
+    if oggi not in quote:
+        raise Errore('oggi non e\' un giorno del collaudo')
+    if GIORNO_MS - ora % GIORNO_MS < 30 * 60_000:
+        raise Errore('a meno di 30 minuti dalla mezzanotte UTC: lasciare agire il timer della quota')
+    st = evx_stato(host)
+    pm = st.get('pausa_mandato') or {}
+    if pm.get('ai_budget_authorized') is not True or st.get('mode') != 'PAPER':
+        raise Errore('autorizzazione di spesa del collaudo non attiva')
+    try:
+        spesa = {p: Decimal(str(((st.get('ai') or {}).get('spend_usd') or {}).get('by_provider', {}).get(p, {}).get('day', '0')))
+                 for p in ('deepseek', 'claude')}
+    except Exception:
+        raise Errore('spesa di oggi non leggibile')
+    prima = {g: dict(v) for g, v in quote.items()}
+    quote[oggi]['deepseek'] = COLLAUDO['deepseek']
+    q6 = Decimal('0.000001')
+    totale = sum(Decimal(v) for d in quote.values() for v in d.values())
+    if totale > Decimal(tetto):
+        nuova = Decimal(quote[oggi]['claude']) - (totale - Decimal(tetto))
+        if nuova < spesa['claude'] + Decimal('0.01'):
+            raise Errore(f'impossibile restare entro {tetto} USD senza ridurre i giorni successivi')
+        quote[oggi]['claude'] = str(nuova.quantize(q6, rounding=ROUND_FLOOR))
+    totale = sum(Decimal(v) for d in quote.values() for v in d.values())
+    for g, d in quote.items():
+        if g != oggi and d != prima[g]:
+            raise Errore('quote dei giorni successivi modificate: inatteso')
+        for p, v in d.items():
+            if Decimal(v) > Decimal(COLLAUDO[p]):
+                raise Errore(f'quota {p} del giorno {g} oltre il tetto giornaliero')
+    if totale > Decimal(tetto):
+        raise Errore(f'totale {totale} oltre il tetto {tetto}')
+    auth = json.loads(host.p(AUTH_EVX).read_text())
+    if auth.get('daily_cap_usd') != prima[oggi]:
+        raise Errore(f'autorizzazione corrente diversa dalla quota registrata di oggi: {auth.get("daily_cap_usd")}')
+    auth['daily_cap_usd'] = quote[oggi]                      # stessa scadenza (mezzanotte UTC), stesso formato
+    _scrivi_auth(host, auth)
+    if json.loads(host.p(AUTH_EVX).read_text()).get('daily_cap_usd') != quote[oggi]:
+        raise Errore('autorizzazione non scritta come atteso')
+    storia = list(col.get('modifiche_budget') or [])
+    storia.append({'utc': adesso(), 'tetto_prima': col.get('tetto_totale_usd'), 'tetto': tetto, 'oggi': oggi,
+                   'quota_oggi_prima': prima[oggi], 'quota_oggi': quote[oggi],
+                   'spesa_oggi_usd': {p: str(v) for p, v in spesa.items()},
+                   'motivo': 'autorizzazione del proprietario 02/12: residuo DeepSeek di oggi subito disponibile'})
+    col.update(quote_per_giorno_utc=quote, tetto_totale_usd=tetto, modifiche_budget=storia)
+    reg.salva(collaudo=col)
+    reg.log('collaudo', 'BUDGET V3 aggiornato senza riavvii', tetto=tetto, quota_oggi=quote[oggi],
+            totale_quote=str(totale), spesa_oggi={p: str(v) for p, v in spesa.items()})
+    return {'tetto': tetto, 'quota_oggi': quote[oggi], 'quote': quote, 'totale': str(totale),
+            'scadenza_oggi_ms': auth.get('expires_at_ms')}
+
+
 def rollback_v3(host, reg):
     """Strategia di nuovo V2 per le NUOVE aperture (nessun reset, posizioni aperte con le loro regole). Il codice V3
     resta (con la V2 attiva si comporta come la V2); per tornare anche al codice: rollback-evx a EVX in pausa."""
@@ -3127,6 +3197,7 @@ def main(argv=None, host=None):
     sub.add_parser('rollback-v3')
     sub.add_parser('riattiva-v3')
     sub.add_parser('passa-a-v3')
+    sub.add_parser('budget-v3-oggi')
     a = ap.parse_args(argv)
     host = host or Host()
     uscita = None
@@ -3300,6 +3371,11 @@ def _esegui(a, host, reg):
             print(f"V2 TERMINATA, V3 INSTALLATA E ATTIVA; COLLAUDO PAPER V3 AVVIATO: {col['inizio']} -> {col['fine']} "
                   f"(48 ore), quote giornaliere {col['quote_per_giorno_utc']}, tetto {col['tetto_totale_usd']} USD.")
             print('FATTO. Claude Code legge l\'esito da ' + ESITO_PUBBLICO)
+            return 0
+        if a.cmd == 'budget-v3-oggi':
+            b = budget_v3_oggi_pieno(host, reg)
+            print(f"BUDGET V3 AGGIORNATO SENZA RIAVVII: tetto complessivo {b['tetto']} USD, quota di oggi {b['quota_oggi']}, "
+                  f"quote {b['quote']} (totale {b['totale']} USD)")
             return 0
         if a.cmd == 'rollback-v3':
             rollback_v3(host, reg)

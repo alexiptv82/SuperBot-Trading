@@ -3184,3 +3184,31 @@ def test_ripresa_dopo_il_fermo_del_02_12_con_v3_gia_attiva(v2_in_corso):
     assert _restart(host).count(USCITE) == 0 and host.strategie == []               # nessuna reinstallazione o richiesta
     s = reg(host).stato()
     assert s['v3_attiva_utc'] and s['collaudo']['motivo_ripartenza'] == 'collaudo PAPER della V3'
+
+
+def test_budget_v3_oggi_pieno_senza_riavvii_e_giorni_successivi_invariati(v2_in_corso):
+    from decimal import Decimal
+    host, a3 = v2_in_corso
+    assert T.main(['budget-v3-oggi'], host=host) == 1                              # nessun collaudo V3 in corso
+    assert T.main(['passa-a-v3'], host=host) == 0
+    s0 = reg(host).stato()['collaudo']
+    auth0 = json.loads(host.p(T.AUTH_EVX).read_text())
+    oggi = str(host.ora // T.GIORNO_MS * T.GIORNO_MS)
+    host.spesa_per = {'deepseek': {'total': '0.497883', 'day': '0.497883'}, 'claude': {'total': '0.064176', 'day': '0.064176'}}
+    host.calls.clear()
+    assert T.main(['budget-v3-oggi'], host=host) == 0
+    c = reg(host).stato()['collaudo']
+    q = c['quote_per_giorno_utc']
+    assert q[oggi]['deepseek'] == '1.00' and c['tetto_totale_usd'] == '3.50'
+    assert all(q[g] == s0['quote_per_giorno_utc'][g] for g in q if g != oggi)           # giorni successivi invariati
+    tot = sum(Decimal(v) for d in q.values() for v in d.values())
+    assert tot <= Decimal('3.50') and Decimal(q[oggi]['claude']) >= Decimal('0.074176')
+    auth = json.loads(host.p(T.AUTH_EVX).read_text())
+    assert auth['daily_cap_usd'] == q[oggi] and auth['expires_at_ms'] == auth0['expires_at_ms']   # stessa scadenza
+    assert [c_ for c_ in host.calls if c_[:2] == ['systemctl', 'restart']] == []              # nessun riavvio
+    assert c['modifiche_budget'][-1]['quota_oggi_prima'] == s0['quote_per_giorno_utc'][oggi]
+    # il timer di mezzanotte applica la quota del giorno dopo, invariata, e la sua scadenza
+    domani = str(int(oggi) + T.GIORNO_MS)
+    host.ora = int(domani) + 5_000
+    assert T.collaudo_quota(host, reg(host)) == s0['quote_per_giorno_utc'][domani]
+    assert json.loads(host.p(T.AUTH_EVX).read_text())['expires_at_ms'] == c['scadenze_per_giorno_utc'][domani]
