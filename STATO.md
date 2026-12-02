@@ -1,8 +1,7 @@
-## 02/12/2026 17:50 Europe/Rome — Checkpoint doppio: Evolution X 2.0 e specifica Fable
-- Voce: [diario/2026-12-02_1750_checkpoint-doppio-evolution-x-2-faber-plan.md](diario/2026-12-02_1750_checkpoint-doppio-evolution-x-2-faber-plan.md).
-- Decisione utente: salto di qualità rapido verso Evolution X 2.0 senza buttare l’attuale lavoro; sessione Remote Control separata, Fable 5.2, Plan Mode; nessuna modifica live autorizzata.
-- Specifica Fable @ `e4860ecd...`: nucleo quantitativo a valore atteso netto, AI solo riduzione rischio, promozioni autorizzate; proposta, non implementazione.
-- Evidenza: Kronos/Chronos peggio dell’ingenua su ~9.700 previsioni; storico 357 trade/14 giorni, +518,97 USDT, PF 1,08 e forte concentrazione; Select è a posteriori.
-- Target 200–300 USDT/giorno su 2.000 giudicato incompatibile con rischio sostenibile; servono T1 e validazione fuori campione.
-- V3 PAPER resta baseline; RC84 #80 invariata; extbackup non installato; age `ESITO: VERIFICA OK` prova solo locale PC.
+## 02/12/2026 18:46 Europe/Rome — Checkpoint doppio: SHA sorgente X2 verificato
+- Voce: [diario/2026-12-02_1846_checkpoint-doppio-x2-sha-sorgente-verificato.md](diario/2026-12-02_1846_checkpoint-doppio-x2-sha-sorgente-verificato.md).
+- Chiusa lacuna: specifica X2 sorgente su `claude/evx-collaudo-riparti-20261201` @ `3c7e1678fa0ca992f9df07e53dac50bbd9f5e294`; diario @ `e4860ecdfb926ad854aada2a579c6b6662d10f38`.
+- Entrambi documentano una proposta Select Intelligence, senza codice operativo, test X2, installazione o modifica VPS.
+- V3 PAPER resta baseline; stato live BTC/HYPE/Claude/E8/dashboard/budget non riconfermato.
+- RC84 #80 invariata; extbackup non installato; age `ESITO: VERIFICA OK` prova locale PC, non VPS/off-host.
 
