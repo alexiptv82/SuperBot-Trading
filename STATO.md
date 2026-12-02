@@ -1,3 +1,12 @@
+## 02/12/2026 14:43 Europe/Rome — Checkpoint doppio: collaudo PAPER V3 attivo
+- Voce: [diario/2026-12-02_1443_checkpoint-doppio-v3-collaudo-attivo.md](diario/2026-12-02_1443_checkpoint-doppio-v3-collaudo-attivo.md).
+- Ripresa `passa-a-v3` OK 13:07:11 UTC; collaudo V3 attivo dal 02/12 13:04:52 UTC al 04/12 13:04:52 UTC; runner running e uscite sane secondo fonte.
+- Sonda 27/27, due setup e un candidato; V3 già installata/attiva, nessuna reinstallazione o riavvio uscite.
+- Tetto operativo documentato 3,00 USD. Aumento a 3,50 USD autorizzato e comando `budget-v3-oggi` pronto/testato 226/226 sul ramo @ `d73783726633567085fd3dc0a7fbe5e13bc1c5a9`, ma non provato eseguito.
+- Ripristinata la lacuna dell’indice: il commit sorgente delle 13:19 UTC aveva aggiunto il checkpoint senza aggiornare `STATO.md`.
+- RC84 #80 invariata; extbackup `3dc2116...` non installato; age `ESITO: VERIFICA OK` resta prova locale PC, non VPS/off-host.
+- Library ancora v184 dopo due fallimenti; recupero delle sezioni 12:46, 13:45 e 14:43 richiesto.
+
 ## 02/12/2026 13:45 Europe/Rome — Checkpoint doppio: V3 attiva nel journal, collaudo non avviato
 - Voce: [diario/2026-12-02_1345_checkpoint-doppio-v3-attiva-collaudo-non-avviato.md](diario/2026-12-02_1345_checkpoint-doppio-v3-attiva-collaudo-non-avviato.md).
 - Correzione del checkpoint precedente: `passa-a-v3` lanciato 11:56:55 UTC; V2 conclusa, backup/sonda riusciti e V3 attiva nel journal 12:02:51.
