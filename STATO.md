@@ -1,3 +1,9 @@
+## 02/12/2026 19:45 Europe/Rome — Checkpoint doppio: X2 Blocco 1, preferenze e budget non autorizzato
+- Voce: [diario/2026-12-02_1945_checkpoint-doppio-x2-blocco1-preferenze-budget.md](diario/2026-12-02_1945_checkpoint-doppio-x2-blocco1-preferenze-budget.md).
+- X2 Blocco 1 è laboratorio non installato: replay negativo e nessun edge dimostrato; ramo corrente `claude/x2-select-intelligence-20261202` @ `18b7d3d85cb6bbb521d66162570d3bb116655983`.
+- Preferenza utente: bot meno frenato/offensivo ma non iperattivo; niente quota trade o martingala. Circa 100 USD Max e tetto 50 USD sono dichiarazione/proposta, non crediti verificati né spesa autorizzata.
+- V3 PAPER invariata secondo fonte; nessun controllo live. RC84 #80 draft, extbackup non installato, age `ESITO: VERIFICA OK` prova solo locale PC.
+
 ## 02/12/2026 19:16 Europe/Rome — X2 Blocco 1: motore di laboratorio e primo replay (Claude)
 - Voce: [diario/2026-12-02_1916_x2-blocco-1-motore-replay.md](diario/2026-12-02_1916_x2-blocco-1-motore-replay.md).
 - Codice X2 di laboratorio pubblicato su `claude/x2-select-intelligence-20261202` @ `60f9e7de` (`rilascio/evolution-x/x2-select-intelligence/`); sviluppo locale `wt-x2` @ `8b47412`. Nulla installato, V3 PAPER invariata, nessuna spesa AI.
