@@ -1,8 +1,8 @@
-## 02/12/2026 16:48 Europe/Rome — Checkpoint doppio: PEPE chiusa e universo da ridurre
-- Voce: [diario/2026-12-02_1648_checkpoint-doppio-pepe-chiusa-universo-da-ridurre.md](diario/2026-12-02_1648_checkpoint-doppio-pepe-chiusa-universo-da-ridurre.md).
-- PEPE/USDT PAPER chiusa allo stop alle 15:20 UTC con −19,73 USDT; journal con tre aperture V3 PEPE/BTC/HYPE e fallback `claude_missing_v3_half_risk`.
-- Degrado E8 reale ~2 minuti, recuperato; causa non ricostruibile. TP V3 2 R; 3,5 R su Telegram diagnosticato come errore di notifica.
-- Decisione utente non implementata: escludere meme coin, ridurre 27 strumenti a circa dieci selezionati dai migliori risultati storici Falco/Toro/Brain e richiedere analisi Faber.
-- Remote Ops solo proposta non approvata; budget/dashboard non provati applicati.
-- RC84 #80 invariata; extbackup `3dc2116...` non installato; age `ESITO: VERIFICA OK` resta prova locale PC, non VPS/off-host.
+## 02/12/2026 17:50 Europe/Rome — Checkpoint doppio: Evolution X 2.0 e specifica Fable
+- Voce: [diario/2026-12-02_1750_checkpoint-doppio-evolution-x-2-faber-plan.md](diario/2026-12-02_1750_checkpoint-doppio-evolution-x-2-faber-plan.md).
+- Decisione utente: salto di qualità rapido verso Evolution X 2.0 senza buttare l’attuale lavoro; sessione Remote Control separata, Fable 5.2, Plan Mode; nessuna modifica live autorizzata.
+- Specifica Fable @ `e4860ecd...`: nucleo quantitativo a valore atteso netto, AI solo riduzione rischio, promozioni autorizzate; proposta, non implementazione.
+- Evidenza: Kronos/Chronos peggio dell’ingenua su ~9.700 previsioni; storico 357 trade/14 giorni, +518,97 USDT, PF 1,08 e forte concentrazione; Select è a posteriori.
+- Target 200–300 USDT/giorno su 2.000 giudicato incompatibile con rischio sostenibile; servono T1 e validazione fuori campione.
+- V3 PAPER resta baseline; RC84 #80 invariata; extbackup non installato; age `ESITO: VERIFICA OK` prova solo locale PC.
 
