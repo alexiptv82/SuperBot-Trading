@@ -1,3 +1,11 @@
+## 02/12/2026 mattina — Le «oltre 90 operazioni» sono le 93 golden; interruttore di regime nella proposta V3 (solo analisi)
+- Voce aggiornata: [diario/2026-12-02_0502_revisione-strategica-evx-v3.md](diario/2026-12-02_0502_revisione-strategica-evx-v3.md); script riproducibile `diario/2026-12-02_analisi-93-golden.py` sul CSV forense del 27/10.
+- Correzione: le «oltre 90 operazioni» sono Hawk #2 + Bull #1 (12–16/10): 93 posizioni, 91 SHORT, netto +1.861, **+0,59 R [+0,31; +0,88]**. Non sono le 98 del Brain V3.
+- Dopo il 16/10, con lo stesso motore: 251 SHORT a −0,23 R; lo stesso setup rottura + volume a −0,43 R. Il vantaggio era legato al regime (ribasso impulsivo e volatile) e i classici non si sono accorti della sua fine.
+- Indizi esplorativi da verificare fuori campione: niente SHORT con RSI 1h < 30; ATR 1h ≥ 0,9 %.
+- V3: interruttore di regime per setup, basato sugli esiti Ghost recenti; stop a 1–1,2 × ATR (commissioni circa 0,12 R); target 1,8–2 R come braccio controfattuale.
+- Prima operazione: ancora da ricostruire con il comando in sola lettura; nessuna modifica operativa.
+
 ## 02/12/2026 05:49 Europe/Rome — Checkpoint doppio: prima operazione riferita, revisione V3 e riallineamento Library
 - Voce: [diario/2026-12-02_0549_checkpoint-doppio-prima-operazione-revisione-v3.md](diario/2026-12-02_0549_checkpoint-doppio-prima-operazione-revisione-v3.md).
 - Novità: il proprietario riferisce la prima posizione in perdita e giudica EVX troppo frenato; simbolo/PnL/causa non verificati in questa esecuzione. Ricostruzione sola lettura pronta, non provata eseguita.

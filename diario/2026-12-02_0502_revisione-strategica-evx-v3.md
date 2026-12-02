@@ -35,10 +35,13 @@ prescindere dalla qualità della strategia.
 | Brain V3 (`paper20261111`) | 98 | netto −199: lordo +658, commissioni 857 | 25/11 |
 | Brain libero | 182 | netto −1.030 | 25/11 |
 
-Le «oltre 90 operazioni» corrispondono quasi certamente al Brain V3 (98).
+**Correzione (stessa giornata):** le «oltre 90 operazioni» sono le **93 posizioni golden di Hawk #2 e Bull #1**
+(12–16/10), non le 98 del Brain V3. Analisi completa nella sezione «Le 93 operazioni golden» qui sotto.
 
 ### Cosa ne segue
-1. **Nessun bot storico ha un vantaggio dimostrato.** Tutti gli intervalli di confidenza includono lo zero.
+1. **Nessun bot storico ha un vantaggio stabile dimostrato.** Sull'intera storia tutti gli intervalli di confidenza
+   includono lo zero. L'unica eccezione è il periodo golden (+0,59 R in 4 giorni), legato a un regime di mercato:
+   vedi sotto.
 2. **Il Brain V3 aveva un lordo positivo, distrutto dalle commissioni**: 857 USDT su 98 operazioni. La causa sono stop
    stretti con leva alta: con 16 bp di costi, uno stop allo 0,4 % paga 0,4 R a ogni operazione.
 3. **Dove c'era qualcosa di positivo, era SHORT** in regime ribassista o laterale:
@@ -61,6 +64,47 @@ Le «oltre 90 operazioni» corrispondono quasi certamente al Brain V3 (98).
 ### Cosa non recuperare
 Stop allo 0,2–0,6 % con leva 15–45x, DCA su posizioni in perdita, ingressi in due quote, «evita simboli con WR < 40 %»
 su campioni minimi. Sono proprio i fattori che hanno trasformato un lordo positivo in perdite.
+
+### Le 93 operazioni golden (aggiunta del 02/12, mattina)
+Fonte: `diario/analisi-run-2026-10-27/positions.csv`, l'audit forense del 27/10 con 357 posizioni complete e le
+caratteristiche d'ingresso registrate. Script riproducibile: `diario/2026-12-02_analisi-93-golden.py`. R = netto /
+(margine × leva × distanza dello stop).
+
+**Cosa facevano.**
+- 93 posizioni in 4 giorni, circa 22 al giorno su una ventina di mercati.
+- Netto +1.861 USDT: lordo +2.145, commissioni 283.
+- 91 su 93 erano SHORT.
+- Uscite: 54 a take profit, 34 a stop.
+- Risultato medio **+0,59 R**, con intervallo di confidenza al 95 % [+0,31; +0,88] e 62 % di vincenti.
+- Non dipendeva da pochi colpi: senza le 5 migliori resta +0,52 R.
+
+**Il setup.**
+- Ingresso: trend ribassista su 4h e 1h, rottura dei minimi (62 su 89 ingressi) e volume oltre 1,5 volte la media
+  (mediana 2,15×).
+- BTC in calo nelle 24 ore precedenti (mediana −1,5 %).
+- Geometria: stop a circa 1,2 × ATR, cioè circa l'1,2 % del prezzo; target a 1,8 R; leva circa 23; tenuta mediana
+  circa 4 ore.
+- Con stop larghi, le commissioni valevano appena **0,12 R** per operazione.
+
+**Cosa è successo dopo il 16/10.** Stesso motore (`signals.py` identico, verificato il 29/10), stessa direzione e
+frequenza simile (25 al giorno). Risultato su 251 SHORT: **−0,23 R** [−0,38; −0,07]. Lo stesso setup golden, rottura
+più volume, è sceso a **−0,43 R** su 61 operazioni.
+
+Il mercato era cambiato:
+- nei 5 giorni golden BTC −2,6 %, con volatilità giornaliera del 2,0 %;
+- nella finestra successiva +1,0 %, con volatilità dell'1,4 %.
+
+**Conclusione.** La capacità dei classici era **un buon adattamento a un regime**: continuazione SHORT in un mercato
+ribassista impulsivo e volatile. Il difetto non era la soglia. Era che **non si accorgevano che il regime era finito**:
+hanno continuato con la stessa frequenza e hanno perso tutto il guadagno, e anche di più.
+
+**Due indizi stabili in entrambi i periodi** (esplorativi: trovati sugli stessi dati, da verificare fuori campione):
+- **Volatilità bassa = perdita.** Con ATR 1h sotto lo 0,9 %: −0,39 R dopo il 16/10 (145 operazioni).
+- **SHORT in ipervenduto = perdita.** Con RSI 1h sotto 30: +0,25 R nelle golden, −0,96 R dopo (20 operazioni).
+- Insieme, ATR ≥ 0,9 % e RSI ≥ 30:
+  - golden +0,90 R (27 operazioni);
+  - dopo +0,04 R (101), contro −0,41 R del resto (150).
+- Il filtro non crea un guadagno nel regime sbagliato, ma **evita la maggior parte della perdita**.
 
 ## Fase 3 — Evolution X V2 a confronto
 
@@ -139,7 +183,23 @@ Nessun minimo di operazioni. Protezioni non indebolite. Ogni parametro va pre-re
    - timeout di DeepSeek preso dalla configurazione;
    - un mercato mancante nel radar non invalida il lotto;
    - E8.
-8. **Cosa resta invariato:** Risk Manager, Credit Guardian, Profit Guardian, uscite indipendenti, filtro dei costi,
+8. **Interruttore di regime per ogni setup** (aggiunta del 02/12, dalle 93 golden).
+   - Ogni setup dello scanner ha uno stato *attivo* o *in attesa*, calcolato solo con dati passati:
+     - volatilità realizzata del mercato e di BTC;
+     - esito in R delle ultime N operazioni Ghost dello stesso setup, con stop e target reali.
+   - Se l'esito recente scende sotto una soglia pre-registrata (per esempio −0,2 R sulle ultime 20), il setup va in
+     attesa e torna attivo solo quando il Ghost torna positivo.
+   - È ciò che è mancato ai classici dopo il 16/10. Il Ghost di EVX esiste già e diventa il termometro del regime.
+9. **Condizioni d'ingresso dalle golden**, da pre-registrare e verificare fuori campione prima di adottarle:
+   - per i setup di continuazione, ATR 1h almeno allo 0,9 %;
+   - nessuno SHORT con RSI 1h sotto 30, cioè niente inseguimento dell'esaurimento;
+   - stop a 1–1,2 × ATR 1h, mai allineato alla soglia minima dei costi: con stop all'1,2 % le commissioni valgono circa
+     0,12 R invece di 0,3 R;
+   - target a 1,8–2 R come braccio controfattuale accanto al 3,5 R attuale. Nelle golden il target a 1,8 R è stato
+     raggiunto 54 volte su 93.
+10. **La frequenza segue il regime, non un obiettivo.** In regime impulsivo lo scanner produce molti candidati e il
+    sistema opera come i classici; in regime piatto i setup vanno in attesa da soli.
+11. **Cosa resta invariato:** Risk Manager, Credit Guardian, Profit Guardian, uscite indipendenti, filtro dei costi,
    filtro di trend sui LONG, veto di Claude. Niente DCA, niente stop sotto la soglia dei costi.
 
 ## Piano di confronto quantitativo (senza informazioni future)
@@ -151,6 +211,9 @@ Nessun minimo di operazioni. Protezioni non indebolite. Ogni parametro va pre-re
      tempo;
    - walk-forward con esclusione temporanea di almeno 48 ore fra addestramento e verifica;
    - Deflated Sharpe calcolato sul numero di bracci provati.
+   - **Prova di fedeltà sui classici:** lo scanner V3 rigiocato dal 12 al 26/10 deve ritrovare il periodo golden e,
+     con l'interruttore di regime, andare in attesa dopo il 16/10. Novembre, mai usato per scegliere le soglie, è la
+     verifica fuori campione delle due condizioni (ATR ≥ 0,9 %, niente SHORT con RSI < 30).
 3. **Livello AI, solo in avanti.** Le chiamate su dati passati non sono pulite: il modello potrebbe conoscere il
    periodo, e serve spesa. Quindi:
    - V3 in **Shadow accanto a V2 PAPER**, stesse candele e stessa quota AI, con budget da autorizzare;
