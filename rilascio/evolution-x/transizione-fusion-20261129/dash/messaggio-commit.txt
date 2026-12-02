@@ -1,0 +1,8 @@
+feat(evx): dashboard con posizioni valorizzate, risultati V2/V3, Fusion operativa, sezioni leggibili (02/12)
+
+- intel: ogni minuto ultima candela da 1 minuto chiusa e prezzo migliore/peggiore dall'apertura delle posizioni aperte
+  (intel/marks.json, canale pubblico delle uscite), solo informazione per la dashboard;
+- approfondimenti: posizioni con prezzo, P&L lordo e netto stimato, rendimento sul margine, stop effettivo (stessa
+  regola delle uscite), take profit, parziale, pareggio, trailing, strategia, durata; risultati complessivi/V2/V3;
+  Fusion dalla pubblicazione del servizio intel;
+- pagina: tabelle e riquadri leggibili, schede per posizione su telefono, stesso stile. Snapshot contabile invariato.

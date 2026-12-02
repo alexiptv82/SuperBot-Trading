@@ -1,0 +1,394 @@
+#!/usr/bin/python3.12 -IB
+"""superbot-evx-ops: READ-ONLY operational report of Evolution X PAPER (root, via one exact sudo rule).
+
+    sudo -n /usr/local/sbin/superbot-evx-ops stato
+
+Only the subcommand ``stato`` exists; any other argument is refused (exit 2). Nothing is modified:
+ * as root, only read-only queries (systemctl show/list-units, /proc, statvfs, readlink, stat);
+ * the run data are read by collector.py as superbot-evx-brain inside a transient systemd sandbox with the
+   whole filesystem READ-ONLY, no network, no capabilities, credentials inaccessible;
+ * the backup is verified by collector.py as root without capabilities, filesystem read-only.
+The tested EVX readers of the installed stage are reused (dashboard snapshot/insights, IntelReader).
+No credential, token or secret is ever read; the report is redacted before printing.
+Before anything runs, the collector (pinned SHA-256) and the whole stage tree must be root-owned and
+not writable by group/others. Exit: 0 report OK, 1 report with anomalies, 2 refused.
+"""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import subprocess
+import sys
+import time
+
+VERSION = 'evx-ops-stato-v1'
+LIB = Path('/usr/local/lib/superbot-evx-ops')
+COLLECTOR = LIB / 'collector.py'
+COLLECTOR_SHA256 = '2acab72fb8f9810bbedace37d9c6228b8c78b66b870544ef58e6a323cd10a3d5'   # pinned: sha256sum collector.py
+PY = '/usr/bin/python3.12'
+SYSTEMCTL, SYSTEMD_RUN = '/usr/bin/systemctl', '/usr/bin/systemd-run'
+CURRENT = Path('/opt/superbot-evx-current')
+RUN = Path('/opt/superbot-evolution-x/runs/brain-v3-evx-p1')
+MODELS, FCVENV = Path('/opt/superbot-evx-models'), Path('/opt/superbot-evx-forecast-venv')
+SRC_GIT_HEAD = Path('/root/evx-src-335a404/.git/HEAD')   # 02/12: sorgente del rilascio dashboard (HEAD staccato)
+BACKUPS = Path('/root/evx-backups')
+CONFIG = Path('/etc/superbot-evolution-x')
+KNOWN_STAGES = {'f3277267250b216f': '80e4d784ece611ca6c4104ae49e069778d9a2cfa',   # content hash -> release commit
+                'a968ff4d4d4bafaf': 'd1778c0efa880d0d9df16a01a3d7d0074d220987',   # 29/11: falso CRITICO e chiave di chiusura
+                '19e4c4470e00b070': '5aba2ed61cc9fb6b2ee5a964f9d593f3b171f118',   # 29/11: Budget Pacing
+                '85620ed4036602f6': 'c7d28192855df6d846e9d33fce98e7c656290db7',   # 01/12: tabella contratti, watchdog, analisi sorvegliata
+                'b94a01eb9ee2e8c8': 'a136309796b47a86241a2bb71ca46dfccd9f03b9',   # 02/12: Evolution X V3
+                '981e218d0ffc958a': '335a4043667c3709a35711776e4cb88e3db6377e'}   # 02/12: dashboard (prezzi correnti, V2/V3, Fusion)
+SERVICES = ('superbot-evx-brain-exit.service', 'superbot-evx-brain-runner.service', 'superbot-evx-observer.service',
+            'superbot-evx-close-bridge.service', 'superbot-evx-intel.service', 'superbot-evx-forecast.service',
+            'superbot-evx-dashboard-publisher.service', 'superbot-evx-dashboard-web.service')
+TIMER, DEADMAN = 'superbot-evx-deadman.timer', 'superbot-evx-deadman.service'
+PROPS = ('LoadState', 'ActiveState', 'SubState', 'Result', 'StatusText', 'NRestarts', 'WatchdogUSec',
+         'WatchdogTimestamp', 'ActiveEnterTimestamp', 'MainPID', 'MemoryCurrent', 'MemoryPeak', 'CPUUsageNSec',
+         'TasksCurrent', 'UnitFileState')
+ENV = {'PATH': '/usr/sbin:/usr/bin:/sbin:/bin', 'LC_ALL': 'C', 'SYSTEMD_PAGER': '', 'SYSTEMD_COLORS': '0'}
+HIDDEN = ['-/run/credentials', '-/etc/superbot-evolution-x/credstore', '-/etc/superbot-evolution-x/brain-ai.env',
+          '-/opt/superbot-v3-paper-runs', '-/opt/superbot-desk-data']
+COMMON = ['DefaultDependencies=no', 'ProtectSystem=strict', 'PrivateTmp=yes', 'PrivateNetwork=yes', 'PrivateDevices=yes',
+          'NoNewPrivileges=yes', 'CapabilityBoundingSet=', 'AmbientCapabilities=', 'RestrictAddressFamilies=AF_UNIX',
+          'ProtectKernelTunables=yes', 'ProtectKernelModules=yes', 'ProtectKernelLogs=yes', 'ProtectControlGroups=yes',
+          'ProtectClock=yes', 'ProtectHostname=yes', 'RestrictNamespaces=yes', 'RestrictRealtime=yes',
+          'RestrictSUIDSGID=yes', 'LockPersonality=yes', 'SystemCallArchitectures=native', 'UMask=0077',
+          'Nice=10', 'IOSchedulingClass=idle', 'WorkingDirectory=/', 'Environment=PATH=/usr/bin:/bin',
+          'Environment=LC_ALL=C.UTF-8', 'Environment=PYTHONDONTWRITEBYTECODE=1', 'Environment=OPENBLAS_NUM_THREADS=1'] \
+    + [f'InaccessiblePaths={p}' for p in HIDDEN]
+SANDBOX_RUN = ['User=superbot-evx-brain', 'Group=superbot-evx-brain', 'SupplementaryGroups=superbot-evx-dashboard-view',
+               'ProtectHome=yes', 'ProtectProc=invisible', 'RuntimeMaxSec=120', 'MemoryMax=384M', 'CPUQuota=50%'] + COMMON
+SANDBOX_BACKUP = ['User=root', 'ProtectHome=read-only', 'RuntimeMaxSec=300', 'MemoryMax=256M', 'CPUQuota=50%'] + COMMON
+SECRET_KEY = re.compile(r'(api[_-]?key|token|secret|passw|credential|cookie|authorization|private[_-]?key|bearer)', re.I)
+SECRET_VAL = re.compile(r'(sk-[A-Za-z0-9_-]{8,}|\d{6,}:[A-Za-z0-9_-]{20,}|-----BEGIN|[A-Za-z0-9+/=_-]{48,})')
+SHA_HEX = re.compile(r'[0-9a-f]{64}')                  # public integrity hashes (journal head, SHA-256) are kept
+
+
+class Refused(Exception):
+    pass
+
+
+# ------------------------------------------------------------------------------- integrity guards
+def _root_only(p, *, kind):
+    s = os.lstat(p)
+    if s.st_uid != 0 or s.st_mode & 0o022 or (kind == 'file' and not stat.S_ISREG(s.st_mode)) \
+            or (kind == 'dir' and not stat.S_ISDIR(s.st_mode)):
+        raise Refused(f'not root-only: {p}')
+
+
+def integrity():
+    """Every file this report executes or imports is root-owned and not writable by group/others."""
+    _root_only(os.path.realpath(__file__), kind='file')
+    for d in (Path('/usr/local'), Path('/usr/local/sbin'), Path('/usr/local/lib'), LIB):
+        _root_only(d, kind='dir')
+    _root_only(COLLECTOR, kind='file')
+    if hashlib.sha256(COLLECTOR.read_bytes()).hexdigest() != COLLECTOR_SHA256:
+        raise Refused('collector.py SHA-256 differs from the pinned value')
+    link = os.lstat(CURRENT)
+    if not stat.S_ISLNK(link.st_mode) or link.st_uid != 0:
+        raise Refused('/opt/superbot-evx-current is not a root-owned link')
+    stage = CURRENT.resolve(strict=True)
+    if stage.parent != Path('/opt') or not stage.name.startswith('superbot-evx-stage-'):
+        raise Refused('unexpected stage path')
+    _root_only('/opt', kind='dir')
+    n = 0
+    for dp, dirs, files in os.walk(stage):
+        _root_only(dp, kind='dir')
+        for f in files:
+            p = os.path.join(dp, f)
+            if os.path.islink(p):
+                raise Refused(f'symlink in stage: {p}')
+            _root_only(p, kind='file')
+            n += 1
+    return stage, n
+
+
+# ------------------------------------------------------------------------------- read-only queries
+def _cmd(args, timeout=10):
+    r = subprocess.run(args, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout, env=ENV)
+    return r.returncode, r.stdout, r.stderr
+
+
+def unit(name):
+    rc, out, _ = _cmd([SYSTEMCTL, '--no-pager', 'show'] + [f'--property={p}' for p in PROPS] + ['--', name])
+    d = dict(l.split('=', 1) for l in out.splitlines() if '=' in l)
+    mib = lambda v: round(int(v) / 2**20, 1) if v and v.isdigit() and int(v) < 2**63 else None
+    return {'active': d.get('ActiveState'), 'sub': d.get('SubState'), 'result': d.get('Result'),
+            'status': (d.get('StatusText') or '')[:120], 'restarts': int(d['NRestarts']) if d.get('NRestarts', '').isdigit() else None,
+            'watchdog': d.get('WatchdogUSec'), 'watchdog_last_ping': d.get('WatchdogTimestamp') or None,
+            'since': d.get('ActiveEnterTimestamp'), 'enabled': d.get('UnitFileState'),
+            'memory_mib': mib(d.get('MemoryCurrent')), 'memory_peak_mib': mib(d.get('MemoryPeak')),
+            'cpu_s': round(int(d['CPUUsageNSec']) / 1e9, 1) if d.get('CPUUsageNSec', '').isdigit() and int(d['CPUUsageNSec']) < 2**63 else None,
+            'tasks': int(d['TasksCurrent']) if d.get('TasksCurrent', '').isdigit() and int(d['TasksCurrent']) < 2**63 else None}
+
+
+def alarms():
+    rc, out, _ = _cmd([SYSTEMCTL, '--no-pager', 'list-units', '--all', '--plain', '--no-legend', 'superbot-evx-alert@*'])
+    fired = []                                   # instances merely referenced by OnFailure= are loaded but never ran
+    for name in [l.split()[0] for l in out.splitlines() if l.strip()][:40]:
+        rc, o, _ = _cmd([SYSTEMCTL, '--no-pager', 'show', '--property=ExecMainStartTimestamp', '--property=Result', '--', name])
+        d = dict(l.split('=', 1) for l in o.splitlines() if '=' in l)
+        if d.get('ExecMainStartTimestamp'):
+            fired.append({'unit': name, 'at': d['ExecMainStartTimestamp'], 'result': d.get('Result')})
+    rc, out, _ = _cmd([SYSTEMCTL, '--no-pager', 'list-units', '--failed', '--plain', '--no-legend', 'superbot-evx-*'])
+    failed = [l.split()[0] for l in out.splitlines() if l.strip()]
+    rc, out, _ = _cmd([SYSTEMCTL, '--no-pager', 'show', TIMER, '--property=LastTriggerUSec', '--property=NextElapseUSecRealtime'])
+    t = dict(l.split('=', 1) for l in out.splitlines() if '=' in l)
+    return {'alert_units_seen': fired, 'failed_units': failed, 'deadman': dict(unit(DEADMAN), last_trigger=t.get('LastTriggerUSec'),
+                                                                             next=t.get('NextElapseUSecRealtime'))}
+
+
+def resources():
+    mem = {}
+    for l in Path('/proc/meminfo').read_text().splitlines():
+        k, _, v = l.partition(':')
+        if k in ('MemTotal', 'MemAvailable', 'SwapTotal', 'SwapFree'):
+            mem[k] = int(v.split()[0]) // 1024
+    disks = {}
+    for p in ('/', '/opt', '/var', '/root'):
+        st = os.statvfs(p)
+        disks[p] = {'free_gib': round(st.f_bavail * st.f_frsize / 2**30, 2), 'total_gib': round(st.f_blocks * st.f_frsize / 2**30, 2)}
+    psi = {}
+    for k in ('cpu', 'memory', 'io'):
+        try:
+            psi[k] = Path(f'/proc/pressure/{k}').read_text().splitlines()[0]
+        except OSError:
+            psi[k] = None
+    return {'ram_mib': {'total': mem.get('MemTotal'), 'available': mem.get('MemAvailable')},
+            'swap_mib': {'total': mem.get('SwapTotal'), 'free': mem.get('SwapFree')},
+            'cpu_count': os.cpu_count(), 'load': [round(x, 2) for x in os.getloadavg()], 'pressure': psi, 'disk': disks}
+
+
+def _sha(p):
+    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+
+def version(stage, files):
+    h = stage.name.rsplit('-', 1)[-1]
+    head = None
+    try:
+        head = SRC_GIT_HEAD.read_text().strip()[:64]
+    except OSError:
+        pass
+    lock = stage / 'evolution-x' / 'forecast' / 'MODELS.lock.json'
+    inst = MODELS / 'MODELS.lock.json'
+    vps = []
+    try:
+        for m in json.loads(lock.read_text())['models'].values():
+            if m.get('profile') == 'vps':
+                vps += [e for e in list((m.get('onnx') or {}).values()) + list((m.get('files') or {}).values())]
+    except (OSError, ValueError, KeyError):
+        pass
+    present = sum((MODELS / e['file']).is_file() for e in vps)
+    req = stage / 'evolution-x' / 'forecast' / 'requirements-forecast.lock'
+    marker = FCVENV / '.evx-requirements-sha256'
+    return {'stage': stage.name, 'stage_files': files, 'commit': KNOWN_STAGES.get(h, 'unknown stage hash'),
+            'source_checkout_head': head,
+            'models': {'lock_matches_stage': inst.is_file() and lock.is_file() and _sha(inst) == _sha(lock),
+                       'vps_files_present': present, 'vps_files_expected': len(vps),
+                       'hash_check': 'files present; content is verified at install and by verify_complete.py'},
+            'forecast_venv_pinned': marker.is_file() and req.is_file() and marker.read_text().strip() == _sha(req)}
+
+
+def sandbox(name, props, argv, timeout):
+    cmd = [SYSTEMD_RUN, '--quiet', '--wait', '--pipe', '--collect', '--service-type=exec', f'--unit={name}']
+    for p in props:
+        cmd += ['-p', p]
+    try:
+        rc, out, err = _cmd(cmd + ['--', PY, '-I', '-B', str(COLLECTOR)] + argv, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return {'status': 'unavailable', 'reason': 'timeout'}
+    if len(out) > 8 << 20:
+        return {'status': 'unavailable', 'reason': 'output_too_large'}
+    try:
+        return json.loads(out.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        busy = 'already' in err or 'exists' in err
+        tail = ' '.join(err.strip().splitlines()[-2:])[-200:]
+        return {'status': 'unavailable', 'reason': 'busy: another report is running' if busy else f'collector rc={rc}: {tail}'}
+
+
+# ------------------------------------------------------------------------------- report
+def redact(v, key=''):
+    if isinstance(v, dict):
+        return {k: redact(x, k) for k, x in v.items()}
+    if isinstance(v, list):
+        return [redact(x, key) for x in v]
+    if isinstance(v, str):
+        if (SECRET_KEY.search(key) and v not in ('', 'None')) or \
+                any(not SHA_HEX.fullmatch(m.group(0)) for m in SECRET_VAL.finditer(v)):
+            return '[REDATTO]'
+    elif SECRET_KEY.search(key) and v is not None and not isinstance(v, (bool, int, float)):
+        return '[REDATTO]'
+    return v
+
+
+def assess(r):
+    crit, warn, info = [], [], []
+    sv = r['servizi']
+    for u in SERVICES:
+        s = sv.get(u) or {}
+        if s.get('active') != 'active':
+            (crit if u in SERVICES[:2] else warn).append(f'{u} {s.get("active")}/{s.get("sub")}')
+        if (s.get('restarts') or 0) > 0:
+            warn.append(f'{u} riavviato {s["restarts"]} volte')
+    if (sv.get(TIMER) or {}).get('active') != 'active':
+        warn.append('timer dead-man non attivo')
+    ex = r['uscite']
+    if ex.get('exit_service_healthy') is not True or (sv.get(SERVICES[0]) or {}).get('status') != 'exit_service_healthy':
+        crit.append('uscite indipendenti NON sane')
+    if r['allarmi'].get('failed_units'):
+        warn.append('unit fallite: ' + ', '.join(r['allarmi']['failed_units']))
+    if r['allarmi'].get('alert_units_seen'):
+        warn.append('allarmi eseguiti: ' + ', '.join(a['unit'] for a in r['allarmi']['alert_units_seen']))
+    if r['capitale_posizioni'].get('finance_status') != 'verified_internal_chain':
+        warn.append('contabilita\' non verificata dalla catena del journal')
+    if (r['signal_lab'] or {}).get('status') != 'ok':
+        warn.append('Signal Lab/intel non aggiornato')
+    if (r['fusion'] or {}).get('status') != 'ok':
+        warn.append(f"Fusion {(r['fusion'] or {}).get('status')}")
+    if (r['forecast'] or {}).get('status') != 'ok':
+        warn.append('nessun risultato previsionale')
+    else:
+        for n, m in r['forecast']['models'].items():
+            if m.get('skipped') or m.get('ok', 0) == 0:
+                warn.append(f'modello {n}: {m.get("skipped") or "nessun risultato ok"}')
+    # 01/12/2026: mai piu' ore senza analisi dei mercati senza che lo stato lo dica
+    an = r.get('analisi_mercati') or {}
+    pm = r.get('pausa_mandato') or {}
+    attivo = pm.get('mandate_approved') is True and pm.get('paused') is False and pm.get('ai_budget_authorized') is True
+    if an.get('anomaly'):
+        (crit if attivo else warn).append(an['anomaly'])
+    elif attivo and an.get('status') in ('unavailable', 'invalid'):
+        warn.append('stato dell\'analisi dei mercati non disponibile')
+    v = r['versione']
+    if v['commit'] == 'unknown stage hash':
+        warn.append('stage non riconosciuto')
+    if not v['models']['lock_matches_stage'] or v['models']['vps_files_present'] != v['models']['vps_files_expected']:
+        warn.append('modelli installati incompleti o lock diverso')
+    if not v['forecast_venv_pinned']:
+        warn.append('venv forecast non corrispondente al lock')
+    res = r['risorse']
+    if (res['ram_mib']['available'] or 0) < 300:
+        warn.append('RAM disponibile < 300 MiB')
+    for p, d in res['disk'].items():
+        if d['free_gib'] < 2:
+            warn.append(f'spazio libero < 2 GiB su {p}')
+    b = r['backup']
+    if b.get('status') != 'ok':
+        warn.append(f'backup: {b.get("status")}')
+    elif not (b.get('verification') or {}).get('verified'):
+        warn.append('backup NON verificato: ' + ', '.join((b.get('verification') or {}).get('errors') or []))
+    elif (b.get('age_h') or 0) > 24 * 7:
+        warn.append(f'ultimo backup vecchio di {b["age_h"]} ore')
+    d = r['dashboard']
+    if not str(d.get('http', '')).startswith('HTTP/1.') or ' 200' not in str(d.get('http', '')):
+        warn.append(f"dashboard HTTP: {d.get('http')}")
+    for n in ('snapshot.json', 'insights.json'):
+        e = d.get(n) or {}
+        if not e.get('present') or e.get('sha256_ok') is False or (e.get('age_s') or 0) > 300:
+            warn.append(f'export dashboard {n}: assente, vecchio (>5 min) o alterato')
+    p = r['pausa_mandato']
+    if p.get('mandate_approved') and not p.get('paused') and p.get('ai_budget_authorized'):
+        info.append('TRADING PAPER ATTIVO (mandato approvato, pausa tolta, budget autorizzato)')
+    return ('CRITICO' if crit else 'ATTENZIONE' if warn else 'OK'), crit + warn, info
+
+
+def stato():
+    stage, nfiles = integrity()
+    now = time.time_ns() // 1_000_000
+    services = {u: unit(u) for u in SERVICES + (TIMER,)}
+    data = sandbox('superbot-evx-ops-run', SANDBOX_RUN, ['run', str(stage)], 150)
+    bk = sandbox('superbot-evx-ops-backup', SANDBOX_BACKUP, ['backup', str(BACKUPS)], 330)
+    snap = data.get('snapshot') if isinstance(data.get('snapshot'), dict) else {}
+    ins = data.get('insights') if isinstance(data.get('insights'), dict) else {}
+    fin = snap.get('finance') if isinstance(snap.get('finance'), dict) else None
+    intel = ins.get('intel') if isinstance(ins.get('intel'), dict) else {}
+    prot = ins.get('protections') if isinstance(ins.get('protections'), dict) else {}
+    r = {
+        'schema': VERSION, 'generated_at_ms': now, 'generated_utc': time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime(now / 1000)),
+        'mode': snap.get('mode', 'PAPER'), 'execution_authorized': snap.get('execution_authorized'),
+        'read_only': True,
+        'versione': version(stage, nfiles),
+        'capitale_posizioni': {
+            'finance_status': snap.get('finance_status'),
+            'initial_equity': None if fin is None else fin.get('initial_equity'),
+            'settled_equity': None if fin is None else fin.get('settled_equity'),
+            'realized_pnl': None if fin is None else fin.get('realized_pnl'),
+            'day_pnl_utc': None if fin is None else fin.get('day_pnl'),
+            'open_positions': None if fin is None else fin.get('open_positions'),
+            'slots': None if fin is None else {'occupied': fin.get('occupied_slots'), 'max': fin.get('max_slots')},
+            'closed_positions': None if fin is None else fin.get('closed_positions'),
+            'wins_losses_breakeven': None if fin is None else [fin.get('wins'), fin.get('losses'), fin.get('breakeven')],
+            'mark_to_market': ins.get('mark'), 'savings_salvadanaio': ins.get('savings'),
+            'history_last': (ins.get('history') or {}).get('last', [])[:5] if isinstance(ins.get('history'), dict) else None,
+            'journal_events': None if fin is None else fin.get('events')},
+        'pausa_mandato': {k: prot.get(k) for k in ('paused', 'mandate_approved', 'ai_budget_authorized', 'guardian',
+                                                   'daily_loss', 'limits')} if prot else {'status': 'unavailable'},
+        'runner': snap.get('runner'),
+        'ai': ins.get('ai'),
+        'decisioni_24h': ins.get('decisions'),
+        'analisi_mercati': data.get('analisi') if isinstance(data.get('analisi'), dict) else {'status': 'unavailable'},
+        'uscite': {'exit_service_healthy': snap.get('exit_health_observed'),
+                   'exit_heartbeat_age_s': data.get('exit_heartbeat_age_s'),
+                   'unit_status': services[SERVICES[0]].get('status')},
+        'servizi': services,
+        'allarmi': alarms(),
+        'signal_lab': {k: intel.get(k) for k in ('status', 'slot_ms', 'published_ms', 'age_min', 'radar', 'windows')
+                       if k in intel} if intel else {'status': 'unavailable'},
+        'fusion': data.get('fusion'),
+        'forecast': data.get('forecast'),
+        'forecast_maturation': (intel.get('forecast') or {}) if intel else None,
+        'memoria_ghost_router': {k: intel.get(k) for k in ('memory', 'ghost', 'shadow', 'router_replay', 'labels')
+                                 if k in intel} if intel else {'status': 'unavailable'},
+        'strategia': ins.get('strategy'),
+        'risorse': resources(),
+        'dashboard': dict(data.get('dashboard') or {'status': 'unavailable'},
+                          units={u: services[u]['active'] for u in SERVICES[6:]},
+                          marker=(CONFIG / 'enable-dashboard-readonly').is_file()),
+        'backup': bk,
+        'sicurezza': {'credentials_read': False, 'run_data_reader': 'superbot-evx-brain in read-only systemd sandbox',
+                      'backup_reader': 'root without capabilities in read-only systemd sandbox',
+                      'network_in_sandbox': False, 'hidden_paths': [p.lstrip('-') for p in HIDDEN],
+                      'collector_sha256': COLLECTOR_SHA256, 'collector_errors': [x for x in (
+                          data.get('reason') if data.get('status') == 'unavailable' else None,
+                          bk.get('reason') if bk.get('status') == 'unavailable' else None) if x]},
+    }
+    r['esito'], r['anomalie'], r['note'] = assess(r)
+    fin_txt = 'n/d' if fin is None else (f"equity {fin.get('settled_equity')} USDT (realizzato {fin.get('realized_pnl')}), "
+                                         f"{len(fin.get('open_positions') or [])} posizioni aperte")
+    r['sintesi'] = [
+        f"ESITO {r['esito']} - {len(r['anomalie'])} anomalie",
+        f"versione {r['versione']['commit'][:12]} ({stage.name})",
+        f"PAPER: {fin_txt}",
+        f"pausa {prot.get('paused')}, mandato approvato {prot.get('mandate_approved')}, budget AI {prot.get('ai_budget_authorized')}",
+        f"uscite sane {snap.get('exit_health_observed')}, servizi attivi {sum(s.get('active') == 'active' for u, s in services.items() if u in SERVICES)}/{len(SERVICES)}",
+        f"backup {bk.get('latest')} verificato {(bk.get('verification') or {}).get('verified')}",
+    ]
+    order = ['schema', 'esito', 'anomalie', 'note', 'sintesi']
+    return redact({**{k: r[k] for k in order}, **{k: v for k, v in r.items() if k not in order}})
+
+
+COMMANDS = {'stato': stato}
+
+
+def main(argv):
+    try:
+        if os.geteuid() != 0:
+            raise Refused('run with: sudo -n /usr/local/sbin/superbot-evx-ops stato')
+        if len(argv) != 1 or argv[0] not in COMMANDS:
+            raise Refused('the only command is: stato')
+        os.umask(0o077)
+        report = COMMANDS[argv[0]]()
+    except Refused as exc:
+        print(json.dumps({'schema': VERSION, 'esito': 'RIFIUTATO', 'motivo': str(exc)}, ensure_ascii=False))
+        return 2
+    sys.stdout.write(json.dumps(report, indent=1, ensure_ascii=False, default=str) + '\n')
+    return 0 if report['esito'] == 'OK' else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

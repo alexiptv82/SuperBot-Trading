@@ -3041,6 +3041,136 @@ def budget_v3_oggi_pieno(host, reg, tetto=TETTO_V3_MASSIMO):
             'scadenza_oggi_ms': auth.get('expires_at_ms')}
 
 
+# ---------------------------------------------------------------- 02/12: dashboard (prezzi correnti, V2/V3, Fusion)
+# Aggiornamento A CALDO della sola dashboard, a collaudo V3 in corso: nuovo stage che differisce dalla V3 installata
+# SOLO in file della dashboard e del servizio intel (verificato sui file, non sulla parola). Si riavviano soltanto
+# intel, publisher e web della dashboard; runner e uscite NON si riavviano (stesso processo prima e dopo, verificato),
+# nessuna pausa, nessuna posizione toccata. I moduli che runner e uscite caricano piu' tardi sono identici byte per
+# byte nei due stage. Errore: ritorno allo stage V3 riavviando solo gli stessi tre servizi.
+ATTESI_DASH = {
+    'commit_base': 'a136309796b47a86241a2bb71ca46dfccd9f03b9',
+    'albero_base': 'd478239a25572a5f8e062e2ad3a127504d0123a5',
+    'albero_nuovo': '4d6e689c5609a9383bc5351b97e114d8aa811aeb',
+    'commit_nuovo': '335a4043667c3709a35711776e4cb88e3db6377e',
+    'stage_base': 'superbot-evx-stage-b94a01eb9ee2e8c8',
+    'stage_nuovo': 'superbot-evx-stage-981e218d0ffc958a',
+    'data_commit': '1796227200 +0000',
+    'sorgente_base': '/root/evx-src-a136309',
+    'sorgente_nuova': '/root/evx-src-335a404',
+    'patch': 'dash/evx-dash-20261202.patch',
+    'messaggio': 'dash/messaggio-commit.txt',
+    'ops': 'dash/superbot-evx-ops',
+    'collector': 'dash/collector.py',
+    'ops_prima': '/root/superbot-transizione/ops-prima-b94a',
+    'chiave': False,
+    'registro': 'dash_utc',
+    'riavvia': ('superbot-evx-intel.service', 'superbot-evx-dashboard-publisher.service',
+                'superbot-evx-dashboard-web.service'),
+}
+FILE_DASH = {
+    'dash/evx-dash-20261202.patch': 'f1395b10a0249005f291ddcb929c20a7dd6d0cfa9e895ed5939c6798af6d86ed',
+    'dash/messaggio-commit.txt': 'a431cdeb73cb73dff1a286c0ea1836aacd07c41c2b731291fb17c3e5df655a40',
+    'dash/superbot-evx-ops': '98cfe25696918fe852e6771ddb63ebf28c74f4b2cefbaf86d3a2034a73e67967',
+    'dash/collector.py': '2acab72fb8f9810bbedace37d9c6228b8c78b66b870544ef58e6a323cd10a3d5',
+}
+CAMBI_DASH = re.compile(r'evolution-x/(evx_dashboard_[a-z_]+|intel_marks|evx_intel_service|test_[a-z0-9_]+)\.py')
+INTOCCABILI = ('superbot-evx-brain-runner.service', 'superbot-evx-brain-exit.service')
+
+
+def _pid(host, unit):
+    return show(host, unit, 'MainPID').get('MainPID')
+
+
+def aggiorna_dashboard(host, reg):
+    attesi = ATTESI_DASH
+    s = reg.stato()
+    if s.get(attesi['registro']):
+        raise Errore('la dashboard aggiornata risulta gia\' installata')
+    corrente = Path(os.readlink(host.p('/opt/superbot-evx-current'))).name
+    if s.get('evx_stage') != attesi['stage_base'] or corrente != attesi['stage_base']:
+        raise Errore(f'punto di partenza inatteso: serve la V3 {attesi["stage_base"]} (stage corrente {corrente})')
+    if not s.get('protezioni') or show(host, UNITA_GUARDIA, 'ActiveState').get('ActiveState') != 'active':
+        raise Errore('protezioni del laboratorio non attive')
+    for rel, h in FILE_DASH.items():
+        if sha256_file(HERE / rel) != h:
+            raise Errore(f'pacchetto alterato: {rel}')
+    st = evx_stato(host)
+    if st.get('mode') != 'PAPER' or st.get('execution_authorized') is not False:
+        raise Errore('EVX non in PAPER: nulla toccato')
+    if not (st.get('uscite') or {}).get('exit_service_healthy'):
+        raise Errore('uscite non sane: nulla toccato')
+    pid0 = {u: _pid(host, u) for u in INTOCCABILI}
+    if not all(pid0.values()) or '0' in pid0.values():
+        raise Errore(f'runner o uscite non attivi: {pid0}')
+    nuova = prepara_sorgente(host, reg, attesi)
+    cambiati = [f for f in _git(host, nuova, 'diff', '--name-only', attesi['commit_base'], 'HEAD').splitlines() if f]
+    fuori = [f for f in cambiati if not CAMBI_DASH.fullmatch(f)]
+    if not cambiati or fuori:
+        raise Errore(f'il nuovo stage cambia file fuori dalla dashboard: {fuori[:5]}')
+    diverse = _confronta_unita(host, nuova)
+    if diverse:
+        raise Errore(f'le unita\' systemd cambierebbero ({diverse}): mi fermo')
+    modi = allinea_permessi_sorgente(host, nuova)
+    utenti = utenti_evx(host)
+    reg.log('dashboard', 'stage nuovo limitato a dashboard e intel', file=cambiati)
+    prev = host.p(attesi['ops_prima'])
+    prev.mkdir(mode=0o700, exist_ok=True)
+    ops = host.p('/usr/local/sbin/superbot-evx-ops')
+    col = host.p('/usr/local/lib/superbot-evx-ops/collector.py')
+    for f in (ops, col):
+        if not (prev / f.name).exists():
+            shutil.copy2(f, prev / f.name)
+    reg.salva(evx_stage_prima=attesi['stage_base'])
+    try:
+        with _umask(UMASK_EVX):
+            r = host.run(['/usr/bin/python3', '-I', str(nuova / 'evolution-x/install/evx_install.py'), 'install',
+                          '--source', str(nuova)], check=False)
+        try:
+            ris = json.loads(r.stdout)
+        except ValueError:
+            ris = {'ok': False, 'stdout': r.stdout[-1500:], 'stderr': r.stderr[-800:]}
+        if not ris.get('ok') or ris.get('stage') != attesi['stage_nuovo']:
+            raise Errore(f'installazione dello stage non riuscita: {json.dumps(ris)[:1500]}')
+        stage = host.p(f'/opt/{attesi["stage_nuovo"]}')
+        pb = problemi_permessi_stage(stage, modi)
+        if not pb and _hash_stage(stage, modi) != attesi['stage_nuovo']:
+            pb = ['contenuto dello stage diverso dalla sorgente verificata']
+        pb = pb or accesso_utenti(host, stage, utenti)
+        if pb:
+            raise Errore(f'stage nuovo non utilizzabile ({len(pb)} problemi): {pb[:3]}')
+        for src, dst, mode in ((HERE / attesi['collector'], col, 0o644), (HERE / attesi['ops'], ops, 0o755)):
+            tmp = dst.with_name('.' + dst.name + '.nuovo')
+            shutil.copyfile(src, tmp)
+            os.chmod(tmp, mode)
+            host.chown(tmp, 0, 0)
+            os.replace(tmp, dst)
+        for u in attesi['riavvia']:
+            riavvia(host, u, 180)
+        if not _attendi(host, lambda: all(show(host, u, 'ActiveState').get('ActiveState') == 'active'
+                                          for u in attesi['riavvia']), 120):
+            raise Errore('intel o dashboard non attivi dopo il riavvio')
+        if not _attendi(host, lambda: host.p(DASHBOARD_SOCK).exists(), 60):
+            raise Errore('socket della dashboard assente')
+        marks = host.p(RUN_EVX + '/intel/marks.json')
+        if not _attendi(host, lambda: marks.is_file() and _ora_ms(host) - json.loads(marks.read_text()).get(
+                'published_ms', 0) < 180_000, 180):
+            raise Errore('il servizio intel non pubblica i prezzi correnti (intel/marks.json)')
+        pid1 = {u: _pid(host, u) for u in INTOCCABILI}
+        if pid1 != pid0:
+            raise Errore(f'runner o uscite riavviati durante l\'aggiornamento: {pid0} -> {pid1}')
+        st = evx_stato(host)
+        if not (st.get('uscite') or {}).get('exit_service_healthy'):
+            raise Errore('uscite non sane dopo l\'aggiornamento della dashboard')
+    except Exception as exc:
+        reg.log('dashboard', 'ERRORE: ritorno allo stage V3 (solo intel e dashboard)', errore=str(exc)[:600])
+        rollback_evx(host, reg, attesi=attesi)
+        raise
+    reg.salva(**{attesi['registro']: adesso()}, evx_stage=attesi['stage_nuovo'])
+    reg.log('dashboard', 'DASHBOARD AGGIORNATA a caldo: runner e uscite non riavviati', stage=attesi['stage_nuovo'],
+            pid=pid0)
+    return {'stage': attesi['stage_nuovo'], 'file': cambiati, 'pid_invariati': pid0}
+
+
 def rollback_v3(host, reg):
     """Strategia di nuovo V2 per le NUOVE aperture (nessun reset, posizioni aperte con le loro regole). Il codice V3
     resta (con la V2 attiva si comporta come la V2); per tornare anche al codice: rollback-evx a EVX in pausa."""
@@ -3198,6 +3328,7 @@ def main(argv=None, host=None):
     sub.add_parser('riattiva-v3')
     sub.add_parser('passa-a-v3')
     sub.add_parser('budget-v3-oggi')
+    sub.add_parser('dashboard-v3')
     a = ap.parse_args(argv)
     host = host or Host()
     uscita = None
@@ -3372,6 +3503,12 @@ def _esegui(a, host, reg):
                   f"(48 ore), quote giornaliere {col['quote_per_giorno_utc']}, tetto {col['tetto_totale_usd']} USD.")
             print('FATTO. Claude Code legge l\'esito da ' + ESITO_PUBBLICO)
             return 0
+        if a.cmd == 'dashboard-v3':
+            d = aggiorna_dashboard(host, reg)
+            print(f"DASHBOARD AGGIORNATA A CALDO: stage {d['stage']}, file {len(d['file'])}; runner e uscite NON "
+                  f"riavviati (processi {d['pid_invariati']}); collaudo PAPER V3 invariato.")
+            print('FATTO. Claude Code legge l\'esito da ' + ESITO_PUBBLICO)
+            return 0
         if a.cmd == 'budget-v3-oggi':
             b = budget_v3_oggi_pieno(host, reg)
             print(f"BUDGET V3 AGGIORNATO SENZA RIAVVII: tetto complessivo {b['tetto']} USD, quota di oggi {b['quota_oggi']}, "
@@ -3387,6 +3524,9 @@ def _esegui(a, host, reg):
             return 0
         if a.cmd == 'rollback-evx':     # dal Budget Pacing si torna alle correzioni a968, con i loro strumenti
             s = reg.stato()
+            if s.get('evx_stage') == ATTESI_DASH['stage_nuovo']:          # dalla dashboard si torna alla V3
+                rollback_evx(host, reg, attesi=ATTESI_DASH)
+                return 0
             if s.get('evx_stage') == ATTESI_V3['stage_nuovo']:            # dalla V3 si torna alla pipeline
                 rollback_evx(host, reg, attesi=ATTESI_V3)
                 reg.salva(v3_attiva_utc=None)

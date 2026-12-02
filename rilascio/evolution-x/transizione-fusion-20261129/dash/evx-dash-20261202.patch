@@ -1,0 +1,868 @@
+diff --git a/evolution-x/evx_dashboard_insights.py b/evolution-x/evx_dashboard_insights.py
+index 5678f88..677946b 100644
+--- a/evolution-x/evx_dashboard_insights.py
++++ b/evolution-x/evx_dashboard_insights.py
+@@ -34,7 +34,7 @@ VERSION = 'evx-dashboard-insights-v1'
+ NAME = 'insights.json'
+ MAX_BYTES = 262_144
+ SECTIONS = ('mark', 'history', 'decisions', 'protections', 'savings', 'ai', 'intel', 'strategy', 'services',
+-            'comparison')
++            'comparison', 'positions', 'results', 'fusion')
+ COMPARE_DIR = DATA / 'state' / 'compare' / 'original'
+ COMPARE_ENABLE = CONFIG / 'compare-original.json'
+ AUTH_FILE = CONFIG / 'ai-budget.json'
+@@ -195,6 +195,164 @@ def _strategy(root, now, cfg):
+             'active_version': active or 'base', 'events': versions}
+ 
+ 
++def _version_of(payload):
++    """Versione di strategia con cui la posizione e' nata (fotografia di Live Evolution); senza fotografia: base V2."""
++    snap = payload.get('strategy') if isinstance(payload, dict) else None
++    v = snap.get('version') if isinstance(snap, dict) else None
++    return v if isinstance(v, str) and v else 'V2'
++
++
++def _q(v, places='0.0001'):
++    return None if v is None else str(Decimal(v).quantize(Decimal(places)))
++
++
++def _positions(root, now, cfg, marks):
++    """02/12: ogni posizione aperta con prezzo corrente, P&L, rendimento, stop effettivo, target, parziale, pareggio,
++    trailing, strategia, durata. Prezzo: ultima candela da 1 minuto CHIUSA (intel/marks.json); senza prezzo fresco i
++    campi dipendenti restano null (mai un valore vecchio)."""
++    from evx_dashboard_snapshot import _FrozenJournal, cached_state
++    from backend.v3.dashboard import build_summary
++    from backend.v3.runner.exits import protected_stop
++    st = cached_state(root)
++    if st is None:
++        return {'status': 'unavailable', 'reason': 'finance_unavailable'}
++    summary = build_summary(_FrozenJournal(st['kept']), 'brain', RUN_ID)
++    opens = {r.event.payload.get('position_id'): r.event.payload for r in st['kept'] if r.event.kind == 'paper_open'}
++    decisions = {r.event.event_id: r.event.payload for r in st['kept'] if r.event.kind == 'brain_decision'}
++    mk = (marks or {}).get('marks') or {}
++    fee, slip = Decimal(cfg.fee_bps), Decimal(cfg.slippage_bps)
++    rows, tot_gross, tot_net, unpriced = [], Decimal(0), Decimal(0), []
++    for pos in summary.open_positions:
++        op = opens.get(pos.position_id) or {}
++        snap = op.get('strategy') if isinstance(op.get('strategy'), dict) else {}
++        side, fill, qty = pos.side, pos.fill_price, pos.quantity
++        initial = Decimal(str(op.get('stop_price', pos.stop_price)))
++        risk = abs(fill - initial)
++        policy = pos.exit_snapshot or cfg.exit_policy
++        tp_r = pos.take_profit_r or policy.take_profit_r
++        partial = pos.partial_snapshot if pos.strategy_version else (cfg.unico.partial if cfg.unico else None)
++        dec = decisions.get(op.get('decision_event_id')) or {}
++        row = {'position_id': pos.position_id, 'symbol': pos.symbol, 'side': 'LONG' if side == 1 else 'SHORT',
++               'version': _version_of(op), 'setup': (snap.get('v3') or {}).get('setup') if isinstance(snap.get('v3'), dict) else None,
++               'strategy_id': dec.get('strategy_id'), 'leg': pos.leg or None,
++               'entry': str(fill), 'quantity': str(qty), 'notional_entry': _q(fill * qty, '0.01'),
++               'margin': _q(pos.margin_used, '0.01'), 'leverage': pos.leverage,
++               'stop_initial': str(initial), 'risk_usdt': _q(risk * qty, '0.01'),
++               'take_profit_r': str(tp_r), 'take_profit': _q(fill + side * tp_r * risk, '0.00000001'),
++               'partial': None if partial is None else {
++                   'fraction': str(partial.fraction), 'at_r': str(partial.at_r),
++                   'price': _q(fill + side * partial.at_r * risk, '0.00000001'),
++                   'done': bool(pos.tp_reduced or pos.reduces > 0)},
++               'break_even_at_r': None if policy.be_at_r is None else str(policy.be_at_r),
++               'trailing': None if policy.trail_at_r is None else {'at_r': str(policy.trail_at_r),
++                                                                   'distance_r': str(policy.trail_dist_r)},
++               'opened_at_ms': pos.opened_at_ms, 'duration_min': max(0, (now - pos.opened_at_ms) // 60_000),
++               'adds': pos.adds, 'reduces': pos.reduces}
++        m = mk.get(pos.position_id)
++        stop_now, why = initial, 'initial'
++        ai = (st.get('stop_moves') or {}).get(pos.position_id)
++        if ai is not None:
++            try:
++                lvl = Decimal(ai[0])
++                if side * (lvl - stop_now) > 0:
++                    stop_now, why = lvl, 'brain_review'
++            except Exception:
++                pass
++        if m is None or risk <= 0:
++            unpriced.append(pos.symbol)
++            row.update(price=None, price_at_ms=None, pnl_gross_usdt=None, pnl_net_est_usdt=None, return_on_margin_pct=None,
++                       r_now=None, stop_current=str(stop_now), stop_reason=why, break_even_active=None, trailing_active=None)
++        else:
++            price, best = Decimal(m['price']), Decimal(m['best_price'])
++            prot, kind = protected_stop(side, fill, initial, best, policy, fee)
++            if side * (prot - stop_now) > 0:
++                stop_now, why = prot, kind
++            gross = side * (price - fill) * qty
++            fees_est = (fill * qty * fee + price * qty * (fee + slip)) / Decimal(10_000)
++            net = gross - fees_est
++            tot_gross += gross
++            tot_net += net
++            row.update(price=str(price), price_at_ms=m['bar_close_ms'], price_age_s=max(0, (now - m['bar_close_ms']) // 1000),
++                       best_price=str(best), pnl_gross_usdt=_q(gross, '0.01'), fees_est_usdt=_q(fees_est, '0.01'),
++                       pnl_net_est_usdt=_q(net, '0.01'),
++                       return_on_margin_pct=_q(net / pos.margin_used * 100, '0.01') if pos.margin_used > 0 else None,
++                       price_move_pct=_q(side * (price / fill - 1) * 100, '0.001'), r_now=_q(gross / (risk * qty), '0.01'),
++                       r_best=_q(side * (best - fill) / risk, '0.01'), stop_current=str(stop_now), stop_reason=why,
++                       break_even_active=None if policy.be_at_r is None else side * (best - fill) >= policy.be_at_r * risk,
++                       trailing_active=None if policy.trail_at_r is None else side * (best - fill) >= policy.trail_at_r * risk)
++        rows.append(row)
++    return {'status': 'ok' if not unpriced else ('partial' if rows and len(unpriced) < len(rows) else
++                                                 'unpriced' if rows else 'ok'),
++            'basis': 'price = last CLOSED 1m bar (public Bitget, via intel); P&L net = after estimated fees '
++                     '(entry + exit, slippage); stop = same rule as the exit service from the best closed price',
++            'marks_published_ms': None if marks is None else marks.get('published_ms'),
++            'positions': rows, 'unpriced': unpriced,
++            'unrealized_gross_usdt': _q(tot_gross, '0.01'), 'unrealized_net_est_usdt': _q(tot_net, '0.01')}
++
++
++def _results(root, now, cfg, positions):
++    """02/12: risultati separati per versione di strategia (V2, V3) e complessivi, dal journal verificato."""
++    from evx_dashboard_snapshot import _FrozenJournal, cached_state
++    from backend.v3.outcomes import extract_outcomes
++    st = cached_state(root)
++    if st is None:
++        return {'status': 'unavailable', 'reason': 'finance_unavailable'}
++    opens = {r.event.payload.get('position_id'): r.event.payload for r in st['kept'] if r.event.kind == 'paper_open'}
++    report = extract_outcomes(_FrozenJournal(st['kept']), 'brain', RUN_ID)
++    per_pos = {}
++    for o in report.outcomes:
++        per_pos.setdefault(o.position_id, [Decimal(0), 0, o.closed_at_ms])
++        per_pos[o.position_id][0] += o.realized_pnl
++        per_pos[o.position_id][1] += 1
++    closed = st.get('closed') or set()
++    out = {}
++    for v in ('V2', 'V3'):
++        pids = [pid for pid in closed if _version_of(opens.get(pid) or {}) == v]
++        pnl = [per_pos.get(pid, [Decimal(0)])[0] for pid in pids]
++        partial_realized = sum((per_pos[pid][0] for pid in per_pos if pid not in closed
++                                and _version_of(opens.get(pid) or {}) == v), Decimal(0))
++        open_rows = [r for r in (positions or {}).get('positions') or [] if r.get('version') == v]
++        unreal = [Decimal(r['pnl_net_est_usdt']) for r in open_rows if r.get('pnl_net_est_usdt') is not None]
++        out[v] = {'closed_positions': len(pids), 'wins': sum(x > 0 for x in pnl), 'losses': sum(x < 0 for x in pnl),
++                  'realized_pnl_usdt': _q(sum(pnl, Decimal(0)) + partial_realized, '0.01'),
++                  'realized_partials_on_open_usdt': _q(partial_realized, '0.01'),
++                  'open_positions': len(open_rows),
++                  'unrealized_net_est_usdt': None if len(unreal) != len(open_rows) else _q(sum(unreal, Decimal(0)), '0.01')}
++    tot = {k: sum(out[v][k] for v in out) for k in ('closed_positions', 'wins', 'losses', 'open_positions')}
++    tot['realized_pnl_usdt'] = _q(sum(Decimal(out[v]['realized_pnl_usdt']) for v in out), '0.01')
++    tot['unrealized_net_est_usdt'] = (None if any(out[v]['unrealized_net_est_usdt'] is None for v in out)
++                                      else _q(sum(Decimal(out[v]['unrealized_net_est_usdt']) for v in out), '0.01'))
++    settled = cfg.initial_equity + Decimal(tot['realized_pnl_usdt'])
++    tot['settled_equity_usdt'] = _q(settled, '0.01')
++    tot['equity_marked_net_est_usdt'] = (None if tot['unrealized_net_est_usdt'] is None
++                                         else _q(settled + Decimal(tot['unrealized_net_est_usdt']), '0.01'))
++    return {'status': 'ok', 'basis': 'verified_journal; version = strategy snapshot of each position (none = V2)',
++            'total': tot, 'by_version': out}
++
++
++def _fusion(root, now):
++    """02/12: stato LEGGIBILE della Fusion operativa (pubblicazione del servizio intel). Il vecchio indicatore del
++    battito del runner riguardava la Fusion di ricerca del laboratorio, che in produzione non e' collegata."""
++    s = _json(Path(root) / 'intel' / 'status.json', 2 << 20)
++    cur = _json(Path(root) / 'intel' / 'current.json', 4 << 20)
++    if not isinstance(s, dict):
++        return {'status': 'unavailable', 'reason': 'intel_service_not_publishing'}
++    pub = int(s.get('published_ms') or 0)
++    radar = s.get('radar') or {}
++    fc = s.get('forecast') or {}
++    models = {n: {'status': (e or {}).get('status'), 'skipped': (e or {}).get('skipped')}
++              for n, e in (fc.get('models') or {}).items()}
++    g = s.get('ghost') or {}
++    return {'status': 'ok' if now - pub < 2 * 900_000 else 'stale', 'published_ms': pub,
++            'age_min': max(0, (now - pub) // 60_000),
++            'radar_ok': radar.get('ok'), 'radar_symbols': radar.get('symbols'), 'radar_top': radar.get('top'),
++            'coverage_missing': (radar.get('coverage') or {}).get('missing'),
++            'forecast_issued_ms': fc.get('issued_ms'), 'forecast_stale': fc.get('stale'), 'forecast_models': models,
++            'ghost': {k: g.get(k) for k in ('refused_followed_open', 'refused_closed', 'refused_wins', 'refused_avg_r')},
++            'setups_v3': (cur or {}).get('setups') if isinstance(cur, dict) else None,
++            'memory': s.get('memory'), 'labels': {'forecast': 'research, advisory only', 'ghost': 'hypothetical'}}
++
++
+ def _services(now):
+     import evx_status_probe
+     return dict(evx_status_probe.collect(), status='ok')
+@@ -224,6 +382,11 @@ def insights(root, *, now_ms, finance):
+            'savings': _section(_savings, root, now, cfg), 'ai': _section(_ai, root, now, cfg),
+            'intel': _section(_intel, root, now), 'strategy': _section(_strategy, root, now, cfg),
+            'services': _section(_services, now), 'comparison': _section(_comparison, now)}
++    import intel_marks
++    marks = intel_marks.read(root / 'intel', now_ms=now)
++    out['positions'] = _section(_positions, root, now, cfg, marks)
++    out['results'] = _section(_results, root, now, cfg, out['positions'] if out['positions'].get('status') != 'unavailable' else None)
++    out['fusion'] = _section(_fusion, root, now)
+     return validate(json.loads(json.dumps(out, default=str)))
+ 
+ 
+diff --git a/evolution-x/evx_dashboard_page.py b/evolution-x/evx_dashboard_page.py
+index 9c7704e..a5ac4c8 100644
+--- a/evolution-x/evx_dashboard_page.py
++++ b/evolution-x/evx_dashboard_page.py
+@@ -29,6 +29,8 @@ STYLE = '''
+ *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+ main{max-width:1200px;margin:auto;padding:28px 20px 48px}header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--edge);padding-bottom:20px;margin-bottom:24px}
+ h1{font-size:clamp(22px,4vw,32px);letter-spacing:-.04em;margin:0}h2{font-size:18px;margin:0 0 14px}p{margin:6px 0;color:var(--muted)}.tag{border:1px solid #54786f;color:var(--accent);border-radius:6px;padding:6px 10px;font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:14px;margin-bottom:20px}.panel,.metric{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:18px}.metric span{color:var(--muted);font-size:13px}.metric strong{display:block;font-size:clamp(20px,3vw,28px);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.panel{margin-bottom:16px}.good{color:var(--accent)}.bad{color:#ff9b9b}.notice{border-left:3px solid #e5b96f;padding:10px 14px;background:#20251f;margin-bottom:20px}.slots{display:flex;gap:5px;margin:10px 0}.slots i{height:9px;flex:1;border-radius:3px;background:#2a394b}.slots i.on{background:var(--accent)}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}th,td{padding:10px;border-bottom:1px solid var(--edge)}th{color:var(--muted);font-size:12px}footer{color:var(--muted);font-size:12px}small{color:var(--muted)}
++.metric strong.t{font-size:17px}.cards{display:none}.card{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:14px;margin-bottom:12px}.card h3{margin:0 0 8px;font-size:17px}.card dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}.card dt{color:var(--muted);font-size:13px}.card dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
++@media (max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{padding:12px}.metric strong{font-size:19px}.metric strong.t{font-size:15px}.cards{display:block}.wide{display:none}}
+ '''
+ STATUS = {'unavailable':'Non disponibile','stale':'Scaduto','paused':'In pausa',
+           'halted':'Bloccato','running':'In esecuzione','research_ready':'Ricerca disponibile'}
+@@ -50,31 +52,238 @@ def timestamp(value):
+         return 'Timestamp non rappresentabile'
+ 
+ 
++def tmetric(label, value):
++    """Riquadro con valore testuale (carattere piu' piccolo)."""
++    return f'<div class="metric"><span>{escape(label)}</span><strong class="t">{escape(str(value))}</strong></div>'
++
++
++STATI_IT = {'no_guardian_state_yet': 'nessuno stato ancora', 'no_daily_loss_state': 'nessuna perdita registrata',
++            'NORMAL': 'normale', 'SELECTIVE': 'selettivo', 'PROTECTED': 'protetto', 'LOCKED': 'bloccato',
++            'ok': 'regolare', 'warn': 'avviso', 'halt': 'arresto'}
++
++
+ def metric(label, value, css=''):
+     return f'<div class="metric"><span>{escape(label)}</span><strong class="{css}">{escape(str(value))}</strong></div>'
+ 
+ 
+ def _value(v, depth=0):
++    """Ultima risorsa per un campo non previsto (mai per le sezioni principali)."""
+     if isinstance(v, dict):
+-        if depth >= 2:
+-            return escape(str(v)[:200])
+-        return '<table>' + ''.join(f'<tr><th>{escape(str(k))}</th><td>{_value(x, depth + 1)}</td></tr>'
+-                                   for k, x in list(v.items())[:40]) + '</table>'
++        return escape(', '.join(f'{k}: {x}' for k, x in list(v.items())[:12])[:300])
+     if isinstance(v, list):
+-        if not v:
+-            return '—'
+-        return '<br>'.join(_value(x, depth + 1) for x in v[:20])
++        return escape(', '.join(str(x) for x in v[:12])[:300]) if v else '—'
+     return '—' if v is None else escape(str(v))
+ 
+ 
++def _num(v, places=2, suffix=''):
++    if v is None:
++        return '—'
++    try:
++        d = Decimal(str(v))
++    except Exception:
++        return escape(str(v))
++    text = format(d, f',.{places}f').replace(',', '_').replace('.', ',').replace('_', '.')
++    return text + suffix
++
++
++def _price(v):
++    if v is None:
++        return '—'
++    d = Decimal(str(v))
++    places = 2 if abs(d) >= 100 else 4 if abs(d) >= 1 else 8
++    return _num(d, places)
++
++
++def _sign_css(v):
++    try:
++        d = Decimal(str(v))
++    except Exception:
++        return ''
++    return 'good' if d > 0 else 'bad' if d < 0 else ''
++
++
++def _hm(ms):
++    try:
++        return datetime.fromtimestamp(ms / 1000, tz=timezone.utc).strftime('%d/%m %H:%M UTC')
++    except Exception:
++        return '—'
++
++
++def _dur(minutes):
++    if minutes is None:
++        return '—'
++    h, m = divmod(int(minutes), 60)
++    return f'{h} h {m:02d} min' if h else f'{m} min'
++
++
++def _table(headers, rows):
++    if not rows:
++        return '<p>Nessun dato.</p>'
++    return ('<div class="scroll"><table><thead><tr>' + ''.join(f'<th>{escape(h)}</th>' for h in headers) +
++            '</tr></thead><tbody>' + ''.join('<tr>' + ''.join(f'<td>{c}</td>' for c in r) + '</tr>' for r in rows) +
++            '</tbody></table></div>')
++
++
++def _kv(items, text=False):
++    return '<div class="grid">' + ''.join((tmetric if text else metric)(k, v) for k, v in items) + '</div>'
++
++
++def _panel(title, inner, note=None):
++    return (f'<section class="panel"><h2>{escape(title)}</h2>' + inner +
++            (f'<p><small>{escape(note)}</small></p>' if note else '') + '</section>')
++
++
++def _results_panel(ins):
++    r = ((ins or {}).get('insights') or {}).get('results') or {}
++    if r.get('status') != 'ok':
++        return _panel('Risultati', '<p>Risultati non disponibili.</p>')
++    out = []
++    for title, d in (('Complessivo', r['total']), ('V2', r['by_version'].get('V2') or {}),
++                     ('V3', r['by_version'].get('V3') or {})):
++        closed = d.get('closed_positions', 0)
++        out.append('<div class="panel"><h2>' + escape(title) + '</h2><div class="grid">'
++                   + metric('P&L realizzato', money(d.get('realized_pnl_usdt')), _sign_css(d.get('realized_pnl_usdt')))
++                   + metric('P&L aperto (netto stimato)', money(d.get('unrealized_net_est_usdt')),
++                            _sign_css(d.get('unrealized_net_est_usdt')))
++                   + metric('Chiuse (vinte / perse)', f"{closed} ({d.get('wins', 0)} / {d.get('losses', 0)})")
++                   + metric('Aperte', d.get('open_positions', 0)) + '</div></div>')
++    return ('<section aria-label="Risultati"><h2>Risultati</h2>' + ''.join(out) +
++            '<p><small>Versione = strategia con cui ogni posizione e\' nata (V2 fino al 02/12 12:02 UTC, poi V3). '
++            'P&L aperto: prezzo dell\'ultima candela da 1 minuto chiusa, commissioni di chiusura stimate.</small></p></section>')
++
++
++def _positions_rows(f, ins, token):
++    pos = ((ins or {}).get('insights') or {}).get('positions') or {}
++    detail = {r['position_id']: r for r in pos.get('positions') or []} if pos.get('status') != 'unavailable' else {}
++    rows = []
++    for sp in f['open_positions']:
++        d = detail.get(sp['position_id']) or {}
++        strat = escape(' · '.join(x for x in (d.get('version'), d.get('setup'), d.get('strategy_id')) if x) or '—')
++        price = (_price(d.get('price')) + (f"<br><small>{_hm(d['price_at_ms'])}</small>" if d.get('price_at_ms') else '')
++                 if d.get('price') else '—')
++        pnl = d.get('pnl_net_est_usdt')
++        pnl_cell = (f'<strong class="{_sign_css(pnl)}">{_num(pnl)} USDT</strong><br><small>lordo {_num(d.get("pnl_gross_usdt"))}'
++                    f' · {_num(d.get("r_now"))} R</small>') if pnl is not None else '—'
++        ret = d.get('return_on_margin_pct')
++        ret_cell = f'<span class="{_sign_css(ret)}">{_num(ret, 2, " %")}</span>' if ret is not None else '—'
++        reason = {'initial': 'iniziale', 'break_even': 'pareggio', 'trailing': 'trailing', 'protect': 'protezione',
++                  'brain_review': 'revisione AI'}.get(d.get('stop_reason'), d.get('stop_reason') or '')
++        stop = (_price(d.get('stop_current') or sp['stop']) + (f'<br><small>{escape(reason)} · iniziale '
++                f'{_price(d.get("stop_initial"))}</small>' if d else ''))
++        part = d.get('partial')
++        part_cell = ('—' if not part else f"{_num(Decimal(part['fraction']) * 100, 0, ' %')} a {_num(part['at_r'], 1)} R"
++                     f"<br><small>{_price(part['price'])} · {'fatta' if part['done'] else 'in attesa'}</small>")
++        be, tr = d.get('break_even_active'), d.get('trailing_active')
++        prot = []
++        if d.get('break_even_at_r') is not None:
++            prot.append(f"pareggio da {_num(d['break_even_at_r'], 1)} R: {'attivo' if be else 'non ancora' if be is False else '—'}")
++        if d.get('trailing'):
++            prot.append(f"trailing da {_num(d['trailing']['at_r'], 1)} R a {_num(d['trailing']['distance_r'], 1)} R: "
++                        f"{'attivo' if tr else 'non ancora' if tr is False else '—'}")
++        tp = (_price(d.get('take_profit')) + f"<br><small>{_num(d.get('take_profit_r'), 1)} R</small>") if d.get('take_profit') else '—'
++        form = '—'
++        if token is not None and _PID.fullmatch(sp.get('position_id') or ''):
++            form = ('<form method="post" action="/close"><input type="hidden" name="token" value="' + escape(token) + '">'
++                    '<input type="hidden" name="position_id" value="' + escape(sp['position_id']) + '">'
++                    '<label><input type="checkbox" name="confirm" value="yes" required> confermo</label> '
++                    '<button type="submit">Chiudi (PAPER)</button></form>')
++        rows.append([f"<strong>{escape(sp['symbol'])}</strong><br><small>{escape(sp['side'])}</small>", strat,
++                     _price(sp['entry']), price, pnl_cell, ret_cell,
++                     f"{money(sp['margin'])}<br><small>{escape(str(sp['leverage']))}× · rischio {_num(d.get('risk_usdt'))}</small>",
++                     stop, tp, part_cell, '<br>'.join(escape(x) for x in prot) or '—',
++                     escape(_dur(d.get('duration_min'))), form])
++    return rows
++
++
++def _fusion_panel(ins):
++    fu = ((ins or {}).get('insights') or {}).get('fusion') or {}
++    if fu.get('status') not in ('ok', 'stale'):
++        return _panel('Fusion Intelligence', '<p>Il servizio intel non pubblica: Fusion non disponibile.</p>')
++    models = fu.get('forecast_models') or {}
++    mrows = [[escape(n), escape(str((m or {}).get('status') or '—')), escape(str((m or {}).get('skipped') or ''))]
++             for n, m in models.items()]
++    st = fu.get('setups_v3') or {}
++    srows = [[escape(k), str(v.get('n')), _num(v.get('avg_r')), escape({'cold': 'in attesa', 'hot': 'in forma',
++             'neutral': 'neutro', 'learning': 'in apprendimento'}.get(v.get('state'), str(v.get('state')))), str(v.get('open'))]
++             for k, v in st.items() if isinstance(v, dict)]
++    g = fu.get('ghost') or {}
++    inner = (_kv([('Stato', 'Attiva' if fu['status'] == 'ok' else 'Scaduta'),
++                  ('Pubblicazione', _hm(fu.get('published_ms'))),
++                  ('Radar', f"{fu.get('radar_ok')}/{fu.get('radar_symbols')} mercati"),
++                  ('Ghost (rifiutate)', f"{g.get('refused_closed') or 0} concluse, media {_num(g.get('refused_avg_r'))} R")],
++                 text=True)
++             + (f"<p>Primi mercati del radar: {escape(', '.join(fu.get('radar_top') or []) or '—')}</p>")
++             + ('<h2>Previsioni (ricerca, solo consultive)</h2>' + _table(['Modello', 'Stato', 'Note'], mrows))
++             + ('<h2>Setup V3 nel Ghost (ultime ipotesi concluse)</h2>' +
++                _table(['Setup', 'Concluse', 'R medio', 'Stato', 'Aperte'], srows)))
++    return _panel('Fusion Intelligence', inner, 'Forecast = ricerca (nessuna autorita\'), Ghost = ipotetico, '
++                  'Router = Shadow.')
++
++
+ def render_insights(ins):
+     if ins.get('status') != 'ready':
+         return ['<section class="panel"><h2>Approfondimenti</h2><div class="notice">Approfondimenti non disponibili o scaduti: nessun valore mostrato.</div></section>']
+     p = ins['insights']
+-    out = []
+-    for key, title in SECTION_TITLES.items():
+-        sec = p.get(key) or {}
+-        out.append(f'<section class="panel"><h2>{escape(title)}</h2><div class="scroll">{_value(sec)}</div></section>')
++    out = [_fusion_panel(ins)]
++    labels = (p.get('intel') or {}).get('labels') or {}
++    out.append('<p><small>Etichette delle fonti: ' + escape(', '.join(f'{k}: {v}' for k, v in labels.items()) or
++               'forecast: ricerca, ghost: ipotetico, router: Shadow') + ' · Router e Discovery restano in Shadow.</small></p>')
++    pr = p.get('protections') or {}
++    g = pr.get('guardian') or {}
++    dl = pr.get('daily_loss') or {}
++    gs, ds = str(g.get('state') or g.get('status') or '—'), str(dl.get('state') or dl.get('status') or '—')
++    out.append(_panel('Protezioni', _kv([
++        ('Profit Guardian', STATI_IT.get(gs, gs)),
++        ('Motivi', ', '.join(g.get('reasons') or []) or '—'),
++        ('Perdita giornaliera', STATI_IT.get(ds, ds)),
++        ('Mandato', 'approvato' if pr.get('mandate_approved') else 'non approvato'),
++        ('Pausa', 'si' if pr.get('paused') else 'no'),
++        ('Budget AI', 'autorizzato' if pr.get('ai_budget_authorized') else 'bloccato')], text=True)))
++    ai = p.get('ai') or {}
++    sp = ai.get('spend_usd') or {}
++    auth = ai.get('authorization') or {}
++    caps = auth.get('caps_usd') or {}
++    rows = [[escape(k), _num(v.get('day'), 4), _num(v.get('total'), 4), _num(caps.get(k), 2)]
++            for k, v in (sp.get('by_provider') or {}).items()]
++    out.append(_panel('AI: costi e budget', _kv([('Oggi (UTC)', _num(sp.get('day'), 4, ' USD')),
++                                                ('Totale', _num(sp.get('total'), 4, ' USD')),
++                                                ('Autorizzazione fino a', _hm(auth.get('expires_at_ms')) if auth else '—')])
++                      + _table(['AI', 'Oggi USD', 'Totale USD', 'Tetto di oggi USD'], rows)))
++    de = p.get('decisions') or {}
++    crows = [[escape(str(c.get('kind'))), escape(str(c.get('status'))), str(c.get('count')), str(c.get('opened'))]
++             for c in de.get('counts') or []]
++    rrows = [[_hm(r.get('at_ms')), escape(str(r.get('symbol'))), escape(str(r.get('kind'))), escape(str(r.get('reason')))]
++             for r in de.get('recent_not_opened') or []]
++    out.append(_panel('Decisioni delle ultime 24 ore', _table(['Tipo', 'Esito', 'Numero', 'Aperte'], crows) +
++                      '<h2>Ultime non aperte</h2>' + _table(['Ora', 'Mercato', 'Tipo', 'Motivo'], rrows)))
++    hi = p.get('history') or {}
++    hrows = [[_hm(t.get('closed_ms')), escape(str(t.get('symbol'))), escape(str(t.get('side'))),
++              f'<span class="{_sign_css(t.get("realized_pnl"))}">{_num(t.get("realized_pnl"))}</span>',
++              escape(str(t.get('reason'))), _price(t.get('exit_price')) if t.get('exit_price') not in (None, 'None') else '—']
++             for t in hi.get('last') or []]
++    out.append(_panel('Storico delle chiusure', _table(['Chiusura', 'Mercato', 'Lato', 'P&L USDT', 'Motivo', 'Prezzo'], hrows)))
++    stg = p.get('strategy') or {}
++    erows = [[_hm(e.get('at_ms')), escape(str(e.get('kind'))), escape(str(e.get('version'))), escape(str(e.get('from') or ''))]
++             for e in stg.get('events') or []]
++    out.append(_panel('Versioni della strategia', _kv([('Base', str(stg.get('base_version'))),
++                                                      ('Attiva', str(stg.get('active_version')))], text=True)
++                      + _table(['Ora', 'Evento', 'Versione', 'Da'], erows)))
++    sv = p.get('savings') or {}
++    out.append(_panel('Salvadanaio', _kv([('Accantonato', money(sv.get('reserve_usdt')))])))
++    se = p.get('services') or {}
++    urows = [[escape(n.replace('superbot-evx-', '').replace('.service', '').replace('.timer', '')),
++              escape(str((u or {}).get('active'))),
++              _num(((u or {}).get('memory_bytes') or 0) / 1048576, 0, ' MiB') if (u or {}).get('memory_bytes') else '—']
++             for n, u in (se.get('units') or {}).items()]
++    res = se.get('resources') or {}
++    out.append(_panel('Servizi e risorse', _kv([
++        ('RAM disponibile', _num((res.get('ram_available_bytes') or 0) / 1048576, 0, ' MiB') if res.get('ram_available_bytes') else '—'),
++        ('Disco libero', _num((res.get('disk_available_bytes') or 0) / 1073741824, 1, ' GiB') if res.get('disk_available_bytes') else '—')])
++        + _table(['Servizio', 'Stato', 'Memoria'], urows)))
++    co = p.get('comparison') or {}
++    out.append(_panel('Confronto con il Brain originale', '<p>' + escape(
++        'Disattivato (serve una copia in sola lettura fornita dal proprietario).' if co.get('status') == 'disabled'
++        else str(co.get('status'))) + '</p>'))
+     return out
+ 
+ 
+@@ -101,14 +310,23 @@ def render(result, insights=None, token=None):
+         f = p['finance']
+         if f is None:
+             body.append('<div class="notice">Contabilità non disponibile. Nessun valore finanziario presunto.</div>')
++    ip = (insights or {}).get('insights') if (insights or {}).get('status') == 'ready' else None
++    tot = ((ip or {}).get('results') or {}).get('total') or {}
+     body.append('<section class="grid" aria-label="Capitale e performance">')
+     for label, key in [('Capitale contabilizzato','settled_equity'),('Equity','equity'),('P&L realizzato','realized_pnl'),('P&L giornaliero (UTC)','day_pnl')]:
+         value = f[key] if f is not None else None
++        if key == 'equity' and f is not None and value is None and tot.get('equity_marked_net_est_usdt') is not None:
++            label, value = 'Equity (posizioni valorizzate)', tot['equity_marked_net_est_usdt']
+         css = ('good' if Decimal(value)>0 else 'bad' if Decimal(value)<0 else '') if value is not None and key in ('realized_pnl','day_pnl') else ''
+         body.append(metric(label,money(value),css))
+     body.append('</section>')
+     if f is not None and f['equity'] is None:
+-        body.append('<p>Equity non disponibile: manca la valorizzazione corrente delle posizioni aperte.</p>')
++        if tot.get('equity_marked_net_est_usdt') is not None:
++            body.append('<p>Equity valorizzata al prezzo dell\'ultima candela da 1 minuto chiusa, al netto delle commissioni di chiusura stimate.</p>')
++        else:
++            body.append('<p>Equity non disponibile: prezzo corrente delle posizioni aperte non ancora pubblicato.</p>')
++    if f is not None:
++        body.append(_results_panel(insights))
+     body.append('<section class="panel"><h2>Portafoglio PAPER</h2>')
+     if f is None:
+         body.append('<p>Posizioni, slot e statistiche non disponibili.</p>')
+@@ -127,25 +345,31 @@ def render(result, insights=None, token=None):
+             if q['recovery_records']:
+                 body.append('<p>Esiti PAPER con storico incompleto: contabilizzati, esclusi dalle statistiche strategiche.</p>')
+         if f['open_positions']:
+-            body.append('<div class="scroll"><table><thead><tr><th>Mercato</th><th>Lato</th><th>Leva</th><th>Ingresso</th><th>Quantità</th><th>Margine</th><th>Stop</th><th>Chiusura manuale</th></tr></thead><tbody>')
+-            for pos in f['open_positions']:
+-                values=[pos['symbol'],pos['side'],str(pos['leverage'])+'×',pos['entry'],pos['quantity'],money(pos['margin']),pos['stop']]
+-                form=''
+-                if token is not None and _PID.fullmatch(pos.get('position_id') or ''):
+-                    form=('<form method="post" action="/close"><input type="hidden" name="token" value="'+escape(token)+'">'
+-                          '<input type="hidden" name="position_id" value="'+escape(pos['position_id'])+'">'
+-                          '<label><input type="checkbox" name="confirm" value="yes" required> confermo</label> '
+-                          '<button type="submit">Chiudi (PAPER)</button></form>')
+-                body.append('<tr>'+''.join('<td>'+escape(v)+'</td>' for v in values)+'<td>'+(form or '—')+'</td></tr>')
+-            body.append('</tbody></table></div>')
++            heads = ['Mercato', 'Strategia', 'Ingresso', 'Prezzo attuale', 'P&L netto stimato', 'Rendimento sul margine',
++                     'Margine e leva', 'Stop', 'Take profit', 'Parziale', 'Pareggio e trailing', 'Durata', 'Chiusura manuale']
++            rows = _positions_rows(f, insights, token)
++            body.append('<div class="wide">' + _table(heads, rows) + '</div>')
++            # telefono: una scheda per posizione con le stesse celle (nessuno scorrimento orizzontale)
++            body.append('<div class="cards">' + ''.join(
++                '<div class="card"><h3>' + r[0] + '</h3><dl>' +
++                ''.join(f'<dt>{escape(h)}</dt><dd>{c}</dd>' for h, c in zip(heads[1:], r[1:])) + '</dl></div>'
++                for r in rows) + '</div>')
++            pos_ins = ((insights or {}).get('insights') or {}).get('positions') or {}
++            if pos_ins.get('marks_published_ms'):
++                body.append(f'<p><small>Prezzi aggiornati: {_hm(pos_ins["marks_published_ms"])} (ultima candela da 1 minuto chiusa).</small></p>')
++            elif pos_ins:
++                body.append('<p><small>Prezzo corrente non ancora pubblicato dal servizio intel.</small></p>')
+         else:body.append('<p>Nessuna posizione aperta nel journal rilevato.</p>')
+     body.append('</section><section class="panel"><h2>Stato dei servizi</h2><div class="grid">')
+-    runner=p['runner']['status'] if p else 'unavailable'; fusion=p['fusion']['status'] if p else 'unavailable'
++    runner=p['runner']['status'] if p else 'unavailable'
++    fu=((ip or {}).get('fusion') or {})
++    fusion={'ok':'Attiva','stale':'Scaduta'}.get(fu.get('status'),'Non disponibile')
+     health=p['exit_health_observed'] if p else None
+-    body.append(metric('Brain',STATUS[runner])+metric('Fusion',STATUS[fusion])+metric('Uscite (ultima rilevazione)','Sano' if health is True else 'Non sano' if health is False else 'Non disponibile'))
++    body.append(metric('Brain',STATUS[runner])+metric('Fusion',fusion)+metric('Uscite (ultima rilevazione)','Sano' if health is True else 'Non sano' if health is False else 'Non disponibile'))
+     body.append('</div>')
+-    if p and fusion=='research_ready':body.append(f'<p>Strumenti con evidenze: {p["fusion"]["ready_symbols"]}/{len(p["universe"])}</p>')
+-    else:body.append('<p>Copertura attuale Fusion non disponibile.</p>')
++    if fu.get('status') in ('ok','stale'):body.append(f"<p>Fusion pubblicata {_hm(fu.get('published_ms'))}: radar {fu.get('radar_ok')}/{fu.get('radar_symbols')} mercati.</p>")
++    else:body.append('<p>Fusion non disponibile: il servizio intel non pubblica.</p>')
++    if p and p['fusion']['status']=='research_ready':body.append(f'<p>Fusion di ricerca (laboratorio): Strumenti con evidenze: {p["fusion"]["ready_symbols"]}/{len(p["universe"])}</p>')
+     body.append('<p>La telemetria non autorizza operazioni. Non certifica la protezione di posizioni aperte.</p></section>')
+     body.extend(render_insights(insights or {'status': 'unavailable'}))
+     body.append('<footer>Ricarica automatica ogni 30 secondi · L\'unico comando è la chiusura manuale PAPER di una singola posizione, eseguita dal servizio delle uscite tramite il bridge · Le rilevazioni contabili e di servizio non sono atomiche fra loro · Ghost = ipotetico, Forecast = ricerca salvo validazione, Router = Shadow.</footer>')
+diff --git a/evolution-x/evx_dashboard_snapshot.py b/evolution-x/evx_dashboard_snapshot.py
+index 271a026..703163c 100644
+--- a/evolution-x/evx_dashboard_snapshot.py
++++ b/evolution-x/evx_dashboard_snapshot.py
+@@ -77,7 +77,7 @@ def _scan(root, db, identity, now):
+     ino = db.stat().st_ino
+     if st is None or st['ino'] != ino or now - st['verified_ms'] >= FULL_REVERIFY_MS:
+         st = dict(ino=ino, seq=0, prev='0'*64, kept=[], recent=OrderedDict(), active={}, seen=set(), closed=set(),
+-                  events=0, verified_ms=now, guardian=None, strategy=[])
++                  events=0, verified_ms=now, guardian=None, strategy=[], stop_moves={})
+     with closing(sqlite3.connect(db.as_uri()+'?mode=ro',uri=True,timeout=2)) as conn:
+         conn.execute('PRAGMA query_only=ON')
+         conn.execute('BEGIN')
+@@ -90,6 +90,7 @@ def _scan(root, db, identity, now):
+     seq, prev, active, seen, closed, kept, recent = (st['seq'], st['prev'], dict(st['active']), set(st['seen']),
+                                                      set(st['closed']), list(st['kept']), OrderedDict(st['recent']))
+     guardian, strategy = st['guardian'], list(st['strategy'])
++    stop_moves = dict(st.get('stop_moves') or {})          # 02/12: stop spostati dalla revisione AI (dashboard)
+     for row in new:
+         se = _from_row(row); e = se.event; p = e.payload
+         need(se.seq == seq+1 and e.run_id == RUN_ID and e.portfolio_id == 'brain' and
+@@ -103,6 +104,8 @@ def _scan(root, db, identity, now):
+             need(e.kind != 'run_prepared')
+         if e.kind == 'guardian_state':
+             guardian = dict(p, as_of_ms=e.occurred_at_ms)                # EX-10H protections panel
++        elif e.kind == 'stop_move' and type(p.get('position_id')) is str:
++            stop_moves[p['position_id']] = (str(p.get('stop_price')), e.occurred_at_ms)
+         elif e.kind in ('strategy_version', 'strategy_switch'):
+             strategy.append((e.kind, e.occurred_at_ms, dict(p)))
+             strategy = strategy[-50:]
+@@ -135,7 +138,7 @@ def _scan(root, db, identity, now):
+                 active[pid] = q
+     kept.sort(key=lambda r: r.seq)
+     st.update(seq=seq, prev=prev, kept=kept, recent=recent, active=active, seen=seen, closed=closed, events=seq,
+-              guardian=guardian, strategy=strategy)
++              guardian=guardian, strategy=strategy, stop_moves=stop_moves)
+     _CACHE[key] = st
+     return st
+ 
+diff --git a/evolution-x/evx_intel_service.py b/evolution-x/evx_intel_service.py
+index 6fee8bc..84a3133 100644
+--- a/evolution-x/evx_intel_service.py
++++ b/evolution-x/evx_intel_service.py
+@@ -379,6 +379,29 @@ class IntelService:
+         except ValueError as exc:
+             return {'status': 'unavailable', 'reason': str(exc)[:40]}
+ 
++    # ------------------------------------------------------------------ 02/12: prezzi correnti per la dashboard
++    def marks_step(self):
++        """Ogni minuto: ultima candela da 1 minuto chiusa e prezzo migliore/peggiore dall'apertura delle posizioni
++        aperte (``intel_marks``). Solo dashboard; un errore lascia i prezzi assenti, mai vecchi."""
++        import intel_marks
++        from exit_public_feed import ExitPublicTransport
++        from backend.v3.runner.feed import fetch_closed_bars
++        now = self.clock()
++        end = now // intel_marks.M1 * intel_marks.M1
++        transport = ExitPublicTransport(now)
++
++        def minute(sym):
++            return fetch_closed_bars(sym, end - intel_marks.LOOKBACK_MIN * intel_marks.M1, end,
++                                     candle_ms=intel_marks.M1, get_json=transport)
++
++        def window(sym):
++            w = self.windows.get(sym)
++            return () if w is None else w.bars
++        doc = intel_marks.compute(list(self.portfolio.positions.values()), now_ms=now, minute_bars_of=minute,
++                                  window_bars_of=window)
++        intel_marks.write(self.state, doc)
++        return doc
++
+     # ------------------------------------------------------------------ one slot
+     def run_slot(self, slot):
+         started = self.clock()
+@@ -415,6 +438,12 @@ def serve(svc, *, stop, clock, beat=lambda: notify('WATCHDOG=1')):
+                 svc._status_ms = clock()
+         except Exception:
+             pass
++        try:
++            if clock() - getattr(svc, '_marks_ms', 0) >= 60_000:
++                svc._marks_ms = clock()
++                svc.marks_step()                         # 02/12: prezzi correnti delle posizioni (solo dashboard)
++        except Exception:
++            pass
+         stop.wait(POLL_S)
+     notify('STOPPING=1')
+     return 0
+diff --git a/evolution-x/intel_marks.py b/evolution-x/intel_marks.py
+new file mode 100644
+index 0000000..f223374
+--- /dev/null
++++ b/evolution-x/intel_marks.py
+@@ -0,0 +1,82 @@
++"""Prezzi correnti delle posizioni aperte per la dashboard (02/12/2026), pubblicati dal servizio intel.
++
++Perche'. Il publisher della dashboard non ha rete (solo AF_UNIX) e la contabilita' verificata non valorizza le
++posizioni aperte: equity, prezzo corrente e P&L non realizzato risultavano "non disponibili". Il servizio intel (rete
++pubblica gia' consentita) scrive ogni minuto ``intel/marks.json`` con, per ogni posizione aperta:
++
++* l'ultima candela da 1 minuto CHIUSA del mercato (prezzo e istante di chiusura);
++* il prezzo piu' favorevole e piu' sfavorevole raggiunti dall'apertura (candele chiuse da 15 minuti della finestra
++  intel + candele da 1 minuto recenti), per mostrare se pareggio e trailing sono scattati.
++
++Solo informazione per la dashboard: nessuna decisione, nessuna uscita, nessun limite di rischio ne dipende (Risk
++Manager e servizio delle uscite hanno i loro dati). Stesso canale pubblico delle uscite (``ExitPublicTransport``:
++host fisso, 27 mercati, finestre chiuse, tetto di chiamate e di tempo), una sola richiesta per mercato.
++"""
++from decimal import Decimal
++import json
++import os
++from pathlib import Path
++
++SCHEMA = 'EVX_MARKS_V1'
++NAME = 'marks.json'
++M1, M15 = 60_000, 900_000
++LOOKBACK_MIN = 20
++
++
++def compute(positions, *, now_ms, minute_bars_of, window_bars_of):
++    """``positions``: oggetti con position_id, symbol, side, entry, opened_ms. Ritorna il documento (dict)."""
++    marks, failed, cache = {}, {}, {}
++    for p in positions:
++        sym = p.symbol
++        if sym not in cache:
++            try:
++                cache[sym] = [b for b in minute_bars_of(sym) if b.open_time_ms + M1 <= now_ms]
++            except Exception as exc:
++                cache[sym] = None
++                failed[sym] = type(exc).__name__
++        m1 = cache[sym]
++        if not m1:
++            failed.setdefault(sym, 'no_closed_minute_bar')
++            continue
++        last = m1[-1]
++        since = [b for b in m1 if b.open_time_ms >= p.opened_ms // M1 * M1]
++        hi = max((b.high for b in since), default=last.close)
++        lo = min((b.low for b in since), default=last.close)
++        try:
++            w = [b for b in (window_bars_of(sym) or ()) if b.open_time_ms >= p.opened_ms]   # mai prezzi pre-apertura
++        except Exception:
++            w = []
++        for b in w:
++            hi, lo = max(hi, b.high), min(lo, b.low)
++        best, worst = (hi, lo) if p.side == 1 else (lo, hi)
++        marks[p.position_id] = {'symbol': sym, 'price': str(last.close), 'bar_close_ms': last.open_time_ms + M1,
++                                'best_price': str(best), 'worst_price': str(worst),
++                                'history_basis': '15m_window_and_1m_recent' if w else '1m_recent_only'}
++    return {'schema': SCHEMA, 'published_ms': now_ms, 'marks': marks, 'failed': failed,
++            'basis': 'last_closed_1m_bar_public_bitget', 'authority': 'dashboard_information_only'}
++
++
++def write(state_dir, doc):
++    p = Path(state_dir) / NAME
++    tmp = p.with_name('.' + NAME + '.tmp')
++    tmp.write_bytes(json.dumps(doc, sort_keys=True, separators=(',', ':'), default=str).encode())
++    os.chmod(tmp, 0o600)
++    os.replace(tmp, p)
++
++
++def read(state_dir, *, now_ms, max_age_ms=5 * M1):
++    """Lato publisher: documento fresco o None (mai un prezzo vecchio presentato come corrente)."""
++    try:
++        d = json.loads((Path(state_dir) / NAME).read_text())
++    except (OSError, ValueError):
++        return None
++    if (not isinstance(d, dict) or d.get('schema') != SCHEMA or type(d.get('published_ms')) is not int
++            or not isinstance(d.get('marks'), dict) or not 0 <= now_ms - d['published_ms'] <= max_age_ms):
++        return None
++    for m in d['marks'].values():
++        try:
++            if not all(Decimal(m[k]).is_finite() and Decimal(m[k]) > 0 for k in ('price', 'best_price', 'worst_price')):
++                return None
++        except Exception:
++            return None
++    return d
+diff --git a/evolution-x/test_evx_dashboard_v3.py b/evolution-x/test_evx_dashboard_v3.py
+new file mode 100644
+index 0000000..fa9950e
+--- /dev/null
++++ b/evolution-x/test_evx_dashboard_v3.py
+@@ -0,0 +1,163 @@
++"""02/12/2026: dashboard con posizioni valorizzate, risultati V2/V3 separati, Fusion operativa, sezioni leggibili.
++
++Run di laboratorio vera (journal, esecutore PAPER e chiusura reali), prezzi correnti scritti come li scrive il
++servizio intel; nessuna rete reale, nessuna scrittura nella run di produzione."""
++import json
++import re
++from decimal import Decimal as D
++from types import SimpleNamespace
++
++import pytest
++
++T = 1_800_000_000_000 // 900_000 * 900_000
++M = 60_000
++
++V3_SNAP = {'version': 'V3', 'exit_policy': {'schema_version': 2, 'take_profit_r': '2', 'max_hold_hours': None,
++                                            'stop_slippage_bp': '2', 'be_at_r': '1', 'trail_at_r': '1.5',
++                                            'trail_dist_r': '0.8', 'protect_at_r': None, 'protect_frac': None},
++           'partial_take_profit': {'fraction': '0.35', 'at_r': '1'}, 'v3': {'setup': 'CONT_LONG', 'target_r': '2'}}
++
++
++def _open(j, run_id, symbol, side, entry, stop, qty, lev, at, did, strategy=None):
++    from backend.v3.events import Event
++    from backend.v3.executor.paper import execute_paper
++    from backend.v3.brain_f2.contracts import BrainDecision, DecisionKind, OpenProposal, ProposalStatus
++    from backend.v3.risk import RiskQuote
++    j.append(Event(did, 'brain', run_id, 'brain_decision', at - 1, 'test',
++                   {'kind': 'OPEN', 'status': 'APPROVED', 'symbol': symbol, 'regime': 'TREND_UP', 'strategy_id': 'S07'}))
++    p = OpenProposal(symbol, side, D(entry), D(stop), lev, 'test', 0.6, 'deepseek', 'mock')
++    notional = D(entry) * D(qty)
++    q = RiskQuote(True, 'ok', D(qty), notional, notional / lev, D('10'), D('100'))
++    d = BrainDecision(DecisionKind.OPEN, proposal=p, risk_quote=q, status=ProposalStatus.APPROVED, journal_event_id=did)
++    return execute_paper(d, portfolio_id='brain', run_id=run_id, journal=j, now_ms=at, slippage_bps=0, strategy=strategy)
++
++
++@pytest.fixture
++def lab():
++    from offline_bootstrap import prepared_lab
++    from backend.v3.events import EventJournal
++    from backend.v3.executor.paper_close import close_paper
++    from isolation import RUN_ID
++    import intel_marks
++    with prepared_lab(now_ms=T) as (run, cfg):
++        j = EventJournal(run / 'journal.db')
++        # V2: APT SHORT chiusa allo stop
++        r2 = _open(j, RUN_ID, 'APTUSDT', -1, '0.4', '0.404', '20000', 21, T + M, 'decision-v2')
++        close_paper(portfolio_id='brain', run_id=RUN_ID, position_id=r2.position_id, exit_price=D('0.404'),
++                    reason='stop', fee_bps=D('6'), journal=j, now_ms=T + 30 * M)
++        # V3: PEPE LONG aperta
++        r3 = _open(j, RUN_ID, 'PEPEUSDT', 1, '0.00001', '0.0000095', '100000000', 15, T + 40 * M, 'decision-v3',
++                   strategy=V3_SNAP)
++        intel = run / 'intel'
++        intel.mkdir(mode=0o700, exist_ok=True)
++        now = T + 100 * M
++        pos = [SimpleNamespace(position_id=r3.position_id, symbol='PEPEUSDT', side=1, entry=D('0.00001'),
++                               opened_ms=T + 40 * M)]
++        bars = [SimpleNamespace(open_time_ms=now - 3 * M + k * M, high=D('0.0000106'), low=D('0.0000101'),
++                                close=D('0.0000104')) for k in range(2)]
++        doc = intel_marks.compute(pos, now_ms=now, minute_bars_of=lambda s: bars, window_bars_of=lambda s: ())
++        intel_marks.write(intel, doc)
++        (intel / 'status.json').write_text(json.dumps({
++            'published_ms': now - 5 * M, 'radar': {'ok': 27, 'symbols': 27, 'top': ['PEPEUSDT'], 'coverage': {'missing': []}},
++            'forecast': {'issued_ms': now - 5 * M, 'stale': False, 'models': {'kronos-mini': {'status': 'research'}}},
++            'ghost': {'refused_closed': 3, 'refused_avg_r': 0.2}, 'memory': {'events': 1}}))
++        (intel / 'current.json').write_text(json.dumps({'setups': {'CONT_LONG': {'n': 4, 'avg_r': 0.5, 'state': 'learning',
++                                                                                 'open': 1}}}))
++        yield run, cfg, now, r2.position_id, r3.position_id
++
++
++def _build(run, now):
++    from evx_dashboard_snapshot import snapshot
++    from evx_dashboard_insights import insights, validate
++    from evx_dashboard_export import project
++    snap = snapshot(run, now_ms=now)
++    ins = validate(insights(run, now_ms=now, finance=snap['finance']))
++    return snap, project(snap), ins
++
++
++def test_positions_are_marked_with_stop_target_partial_and_protections(lab):
++    run, cfg, now, pid2, pid3 = lab
++    snap, proj, ins = _build(run, now)
++    assert snap['finance']['equity'] is None                          # la contabilita' verificata non cambia
++    p = ins['positions']
++    assert p['status'] == 'ok' and p['unpriced'] == []
++    row = p['positions'][0]
++    assert row['symbol'] == 'PEPEUSDT' and row['version'] == 'V3' and row['setup'] == 'CONT_LONG'
++    assert row['strategy_id'] == 'S07' and row['leverage'] == 15
++    assert D(row['price']) == D('0.0000104') and row['price_at_ms'] == now - M
++    assert D(row['pnl_gross_usdt']) == D('40.00')                     # (0,0000104 - 0,00001) x 1e8
++    assert D(row['pnl_net_est_usdt']) < D(row['pnl_gross_usdt'])      # commissioni stimate
++    assert D(row['r_now']) == D('0.80') and D(row['r_best']) == D('1.20')
++    assert D(row['take_profit']) == D('0.000011') and row['take_profit_r'] == '2'
++    assert row['partial']['at_r'] == '1' and row['partial']['done'] is False
++    assert row['break_even_active'] is True and row['trailing_active'] is False
++    assert row['stop_reason'] == 'break_even' and D(row['stop_current']) > D('0.00001')   # stesso calcolo delle uscite
++    assert row['duration_min'] == 60
++
++
++def test_results_are_separated_v2_v3_and_equity_is_marked(lab):
++    run, cfg, now, pid2, pid3 = lab
++    snap, proj, ins = _build(run, now)
++    r = ins['results']
++    v2, v3, tot = r['by_version']['V2'], r['by_version']['V3'], r['total']
++    assert v2['closed_positions'] == 1 and v2['losses'] == 1 and D(v2['realized_pnl_usdt']) < 0 and v2['open_positions'] == 0
++    assert v3['closed_positions'] == 0 and v3['open_positions'] == 1 and D(v3['unrealized_net_est_usdt']) > 0
++    assert D(tot['realized_pnl_usdt']) == D(snap['finance']['realized_pnl']).quantize(D('0.01'))
++    assert D(tot['equity_marked_net_est_usdt']) == D(tot['settled_equity_usdt']) + D(tot['unrealized_net_est_usdt'])
++
++
++def test_stale_or_missing_prices_are_never_shown_as_current(lab):
++    run, cfg, now, pid2, pid3 = lab
++    snap, proj, ins = _build(run, now + 10 * M)                      # prezzi vecchi di oltre 5 minuti
++    row = ins['positions']['positions'][0]
++    assert row['price'] is None and row['pnl_net_est_usdt'] is None and ins['positions']['unpriced'] == ['PEPEUSDT']
++    assert ins['results']['total']['equity_marked_net_est_usdt'] is None
++
++
++def test_fusion_is_the_operational_intel_publication(lab):
++    run, cfg, now, pid2, pid3 = lab
++    snap, proj, ins = _build(run, now)
++    f = ins['fusion']
++    assert f['status'] == 'ok' and f['radar_ok'] == 27 and f['setups_v3']['CONT_LONG']['n'] == 4
++    assert snap['fusion'] == {'status': 'unavailable'}                # il vecchio indicatore di ricerca: non collegato
++
++
++def test_page_shows_readable_positions_results_and_fusion(lab):
++    from evx_dashboard_page import render
++    run, cfg, now, pid2, pid3 = lab
++    snap, proj, ins = _build(run, now)
++    html = render({'status': 'ready', 'snapshot': proj}, {'status': 'ready', 'insights': ins}, 'tok').decode()
++    for text in ('Equity (posizioni valorizzate)', 'Complessivo', '>V2<', '>V3<', 'V3 · CONT_LONG · S07',
++                 'P&amp;L netto stimato', 'Rendimento sul margine', 'pareggio da 1,0 R: attivo',
++                 'trailing da 1,5 R a 0,8 R: non ancora', '35 % a 1,0 R', '1 h 00 min', 'Fusion Intelligence',
++                 'Attiva', '27/27 mercati', 'CONT_LONG', 'Chiudi (PAPER)', '0,00001040'):
++        assert text in html, text
++    body = html.split('<main>')[1]
++    assert not re.search(r"\{'|\{&#x27;|': ", body)                   # nessun dizionario grezzo nella pagina
++
++
++def test_page_without_insights_keeps_the_previous_safe_behaviour(lab):
++    from evx_dashboard_page import render
++    run, cfg, now, pid2, pid3 = lab
++    snap, proj, ins = _build(run, now)
++    html = render({'status': 'ready', 'snapshot': proj}, {'status': 'unavailable'}, None).decode()
++    assert 'Equity non disponibile' in html and 'Approfondimenti non disponibili' in html
++
++
++def test_intel_marks_step_uses_the_exit_public_channel(tmp_path, monkeypatch):
++    """Il servizio intel scarica l'ultima candela da 1 minuto chiusa con il canale pubblico delle uscite."""
++    import evx_lab_fixtures as fx
++    import intel_marks
++    from evx_intel_service import IntelService
++    sc = tmp_path / 'sc.json'
++    sc.write_text(json.dumps({'base': {'ETHUSDT': '2000'}}))
++    fx.install_market(sc, patch=monkeypatch.setattr)
++    state = tmp_path / 'intel'
++    state.mkdir()
++    svc = SimpleNamespace(clock=lambda: T + 37 * M + 5_000, windows={}, state=state,
++                          portfolio=SimpleNamespace(positions={'p1': SimpleNamespace(
++                              position_id='p1', symbol='ETHUSDT', side=-1, entry=D('2000'), opened_ms=T + 20 * M)}))
++    doc = IntelService.marks_step(svc)
++    m = doc['marks']['p1']
++    assert m['bar_close_ms'] == T + 37 * M and D(m['price']) > 0 and doc['failed'] == {}
++    assert intel_marks.read(state, now_ms=T + 37 * M + 5_000)['marks']['p1']['price'] == m['price']

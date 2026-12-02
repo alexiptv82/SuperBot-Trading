@@ -3212,3 +3212,117 @@ def test_budget_v3_oggi_pieno_senza_riavvii_e_giorni_successivi_invariati(v2_in_
     host.ora = int(domani) + 5_000
     assert T.collaudo_quota(host, reg(host)) == s0['quote_per_giorno_utc'][domani]
     assert json.loads(host.p(T.AUTH_EVX).read_text())['expires_at_ms'] == c['scadenze_per_giorno_utc'][domani]
+
+
+# ---------------------------------------------------------------- 02/12: dashboard a caldo
+@pytest.fixture
+def dash_pronto(v2_in_corso, monkeypatch):
+    """Collaudo V3 in corso (passa-a-v3), poi il pacchetto della dashboard pronto."""
+    host, a3 = v2_in_corso
+    assert T.main(['passa-a-v3'], host=host) == 0
+    pk = T.HERE
+    (pk / 'dash').mkdir()
+    file_d = {}
+    for rel, txt in (('dash/evx-dash-20261202.patch', 'dp'), ('dash/messaggio-commit.txt', 'dm'),
+                     ('dash/superbot-evx-ops', 'OPS DASH\n'), ('dash/collector.py', 'COLLECTOR DASH\n')):
+        (pk / rel).write_text(txt)
+        file_d[rel] = T.sha256_file(pk / rel)
+    monkeypatch.setattr(T, 'FILE_DASH', file_d)
+    src = host.p('/root/evx-src-dash')
+    with T._umask(0o077):
+        (src / 'evolution-x/install').mkdir(parents=True)
+        (src / 'evolution-x/evx_exit_service.py').write_text('print("uscite v3")\n')
+        (src / 'evolution-x/evx_dashboard_page.py').write_text('print("pagina v3")\n')
+        (src / 'evolution-x/install/avvio.sh').write_text('#!/bin/sh\n')
+        os.chmod(src / 'evolution-x/install/avvio.sh', 0o700)
+        _git(src, 'init', '-q')
+        _git(src, 'add', '-A')
+        _git(src, 'commit', '-q', '-m', 'v3')
+        base = _git(src, 'rev-parse', 'HEAD').strip()
+        (src / 'evolution-x/evx_dashboard_page.py').write_text('print("pagina nuova")\n')
+        (src / 'evolution-x/intel_marks.py').write_text('print("prezzi")\n')
+        _git(src, 'add', '-A')
+        _git(src, 'commit', '-q', '-m', 'dash')
+    stage_v3 = Path(os.readlink(host.root / 'opt/superbot-evx-current')).name
+    ad = dict(T.ATTESI_DASH, commit_base=base, stage_base=stage_v3, sorgente_nuova='/root/evx-src-dash',
+              commit_nuovo='e' * 40, stage_nuovo=T._hash_stage(src, _git(src, 'ls-files').splitlines()))
+    monkeypatch.setattr(T, 'ATTESI_DASH', ad)
+    prima = T.prepara_sorgente
+    monkeypatch.setattr(T, 'prepara_sorgente',
+                        lambda h, r, a=None: src if a and a.get('registro') == 'dash_utc' else prima(h, r, a))
+    for u, pid in ((T.RUNNER, '4242'), (USCITE, '3131')):
+        host.units[u]['MainPID'] = pid
+    intel = host.p(T.RUN_EVX + '/intel')
+    intel.mkdir(parents=True, exist_ok=True)
+    (intel / 'marks.json').write_text(json.dumps({'schema': 'EVX_MARKS_V1', 'published_ms': host.ora, 'marks': {}}))
+    vecchio = host._dispatch
+
+    def dispatch(cmd):
+        out = vecchio(cmd)
+        if cmd[0] == '/usr/local/sbin/superbot-evx-ops':
+            st = json.loads(out.stdout)
+            if Path(os.readlink(host.root / 'opt/superbot-evx-current')).name == ad['stage_nuovo']:
+                st['versione'] = {'commit': ad['commit_nuovo']}
+            return host._cp(json.dumps(st))
+        return out
+    host._dispatch = dispatch
+    host.calls.clear()
+    return host, ad
+
+
+def test_dashboard_a_caldo_riavvia_solo_intel_e_dashboard(dash_pronto):
+    host, ad = dash_pronto
+    col0 = reg(host).stato()['collaudo']
+    assert T.main(['dashboard-v3'], host=host) == 0
+    s = reg(host).stato()
+    assert s['evx_stage'] == ad['stage_nuovo'] and s['dash_utc']
+    assert Path(os.readlink(host.root / 'opt/superbot-evx-current')).name == ad['stage_nuovo']
+    assert _restart(host) == list(ad['riavvia'])                    # mai runner ne' uscite
+    assert host.p('/usr/local/sbin/superbot-evx-ops').read_text() == 'OPS DASH\n'
+    assert s['collaudo'] == col0 and not host.p(T.RUN_EVX + '/pause.flag').exists()   # collaudo invariato
+    assert not any(c[:2] == ['systemctl', 'stop'] for c in host.calls)
+    assert T.main(['dashboard-v3'], host=host) == 1                                   # non si ripete
+
+
+def test_dashboard_rifiutata_se_lo_stage_cambia_file_del_runner(dash_pronto):
+    host, ad = dash_pronto
+    src = host.p('/root/evx-src-dash')
+    with T._umask(0o077):
+        (src / 'evolution-x/evx_exit_service.py').write_text('print("uscite cambiate")\n')
+        _git(src, 'add', '-A')
+        _git(src, 'commit', '-q', '-m', 'tocca le uscite')
+    assert T.main(['dashboard-v3'], host=host) == 1
+    assert _restart(host) == [] and not any(c[3:4] == ['install'] for c in host.calls)
+
+
+def test_dashboard_riavvio_del_runner_rilevato_e_ritorno_alla_v3(dash_pronto):
+    host, ad = dash_pronto
+    vecchio = host._dispatch
+
+    def dispatch(cmd):
+        if cmd[:2] == ['systemctl', 'restart'] and cmd[2] == 'superbot-evx-dashboard-web.service':
+            host.units[T.RUNNER]['MainPID'] = '9999'          # simulazione: il runner e' ripartito (non deve accadere)
+        return vecchio(cmd)
+    host._dispatch = dispatch
+    assert T.main(['dashboard-v3'], host=host) == 1
+    s = reg(host).stato()
+    assert s['evx_stage'] == ad['stage_base'] and not s.get('dash_utc')
+    assert Path(os.readlink(host.root / 'opt/superbot-evx-current')).name == ad['stage_base']
+    assert USCITE not in _restart(host) and T.RUNNER not in _restart(host)
+
+
+def test_dashboard_senza_prezzi_pubblicati_torna_alla_v3(dash_pronto, monkeypatch):
+    host, ad = dash_pronto
+    host.p(T.RUN_EVX + '/intel/marks.json').unlink()
+    assert T.main(['dashboard-v3'], host=host) == 1
+    assert reg(host).stato()['evx_stage'] == ad['stage_base']
+    assert USCITE not in _restart(host) and T.RUNNER not in _restart(host)
+
+
+def test_rollback_evx_dalla_dashboard_torna_alla_v3_senza_toccare_runner_e_uscite(dash_pronto):
+    host, ad = dash_pronto
+    assert T.main(['dashboard-v3'], host=host) == 0
+    host.calls.clear()
+    assert T.main(['rollback-evx'], host=host) == 0
+    assert reg(host).stato()['evx_stage'] == ad['stage_base']
+    assert set(_restart(host)) == set(ad['riavvia'])
