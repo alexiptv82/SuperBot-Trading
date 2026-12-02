@@ -1,3 +1,10 @@
+## 02/12/2026 10:07 UTC — Evolution X V3 sperimentale: rilascio unico preparato e provato (NON installato)
+- Voce: [diario/2026-12-02_1007_evolution-x-v3-rilascio-preparato.md](diario/2026-12-02_1007_evolution-x-v3-rilascio-preparato.md). Pacchetto: `rilascio/evolution-x/transizione-fusion-20261129/` (`V3-20261202.md`, `COMANDO-V3.txt`, `v3/`); ramo `claude/evx-collaudo-riparti-20261201` @ `295e3781`.
+- Commit `00d4e6cc`, stage `519391a8a4aca979`, transizione.py `8bcd2ea2`. Strategia V3 = versione Live Evolution (rollback a V2 senza reset); rischio, leva, Guardian, budget invariati.
+- Scanner 27 mercati/15 min, DeepSeek sui migliori candidati (90 s), selettivita' per esposizione, stop ATR + struttura, target 1,8-2 R per setup, Ghost per setup, Forecast consultivi, radar parziale.
+- E8: causa trovata (observer riavviato 2 volte e buco = CRITICO; invio Telegram nel poll; battito delle uscite datato a inizio tick lungo con posizioni aperte; monitor non ritentato). Corretta nel rilascio senza allentare le regole delle aperture.
+- Test: transizione 205/205; suite EVX 1.392 (6 preesistenti d'ambiente); backend 1.508/1.508. Nulla eseguito sulla VPS; collaudo V2 invariato.
+
 ## 02/12/2026 09:47 Europe/Rome — Avvisi Telegram intermittenti ancora riferiti, diagnosi aperta
 - Voce: [diario/2026-12-02_0947_checkpoint-doppio-avvisi-telegram-persistenti.md](diario/2026-12-02_0947_checkpoint-doppio-avvisi-telegram-persistenti.md).
 - Alle 09:19 circa il proprietario riferisce di ricevere ancora messaggi Telegram intermittenti: fatto registrato come segnalazione utente, non diagnosi tecnica.
