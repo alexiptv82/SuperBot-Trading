@@ -1848,10 +1848,10 @@ index 0000000..38e2083
 +    sys.exit(main(sys.argv[1:]))
 diff --git a/backend/v3/x2/lab/esperimenti.jsonl b/backend/v3/x2/lab/esperimenti.jsonl
 new file mode 100644
-index 0000000..b08e37c
+index 0000000..2e77665
 --- /dev/null
 +++ b/backend/v3/x2/lab/esperimenti.jsonl
-@@ -0,0 +1,22 @@
+@@ -0,0 +1,23 @@
 +{"id": "E1", "data": "2026-12-02", "famiglia": "storico Falco/Toro", "ipotesi": "Le 93 operazioni Golden avevano un vantaggio riconoscibile prima dell'ingresso", "dati": "positions.csv (357 operazioni, audit 27/10) + candele 5m per 11 mercati (205 operazioni coperte)", "metodo": "rilettura degli ingressi storici sul simulatore X2; deriva dopo l'ingresso; profilo dei giorni", "risultato": "Golden +0,56 R (93 op. in 4 giorni): 12/10 +1.219 USDT (93 % vincenti) e 14/10 +974 (82 %), 13/10 e 15/10 in perdita. Erano le due giornate di ribasso generale (paniere -6,7 % e -3,1 %, 9 mercati su 9 in calo). Volume >= 2x non discrimina (+0,60 vs +0,66 R; dopo: -0,52 vs -0,11). Ore 12-24 UTC +1,35 R, 0-12 UTC -0,52 R. Dopo il 16/10: -0,26 R, commissioni 841 USDT su -1.342 netti. Simulatore X2 vs storico reale: stesso esito stop/bersaglio 58/59 e 113/117, R reale +0,652 vs simulato +0,643 (corr. 0,96).", "verdetto": "escluso", "conoscenza": "Golden = esposizione short in due giornate di ribasso generale (beta di mercato), non un segnale. Circa 2-4 scommesse indipendenti, non 93. Il simulatore riproduce la storia reale: gli short sono calcolati correttamente.", "output": "data/x2/ricerca (exp_golden)"}
 +{"id": "E3", "data": "2026-12-02", "famiglia": "momentum serie storica", "ipotesi": "Il rendimento passato (1h-14g) prevede quello futuro (1h-3g) dello stesso mercato", "dati": "ricerca 2025-12-01 -> 2026-11-01, 9 mercati Select, candele 5m (Bitget pubblico)", "metodo": "mappa segno(passato k) x futuro h su tutte le candele da 15m; errore robusto a blocchi di 2-7 giorni", "risultato": "Nessuna cella significativa: massimo |t| 2,1 (3g -> 4h: -5,1 bp, inversione). 12h -> 12h +5,1 bp (t 0,9); 7g -> 24h +14,8 bp (t 1,2). La prima mappa (una sola fase oraria) dava t 5: era rumore di campionamento.", "verdetto": "escluso", "conoscenza": "Sotto le 48 ore non c'e' deriva sfruttabile: tutto sotto i 16 bp di costo. Campionare una sola fase oraria gonfia i t.", "output": "E3bis-mappa-corretta.txt"}
 +{"id": "E4", "data": "2026-12-02", "famiglia": "forza relativa", "ipotesi": "I mercati piu' forti dell'universo continuano a battere i piu' deboli (1h-14g)", "dati": "ricerca 2025-12-01 -> 2026-11-01, 9 mercati Select, candele 5m (Bitget pubblico)", "metodo": "segno(rendimento relativo passato) x rendimento relativo futuro, errore a blocchi", "risultato": "Inversione piccola e costante: da -0,3 a -6,7 bp (t fino a -2,8; 73-91 % dei mesi). Mai oltre i costi (due gambe = 32 bp).", "verdetto": "escluso", "conoscenza": "Fra questi 9 mercati non c'e' momentum trasversale; c'e' una lieve inversione, troppo piccola per essere operata.", "output": "E3bis-mappa-corretta.txt"}
@@ -1869,11 +1869,163 @@ index 0000000..b08e37c
 +{"id": "R1", "data": "2026-12-02", "famiglia": "replay di portafoglio", "ipotesi": "S1-S7 con il motore X2 (valore atteso adattivo, profili, protezione profitti) su 11 mesi, replay corretto", "dati": "ricerca 2025-12-01 -> 2026-11-01, 9 mercati Select, candele 5m (Bitget pubblico); 19.975 candidati", "metodo": "RiskManager effettivo, ordini in attesa, senza pavimento del capitale (ricerca), 21 giorni di solo Ghost", "risultato": "Ghost netto per operazione (11 mesi): S1 -0,014/-0,044 R; S2 -0,05/-0,08; S3 -0,06/-0,08; S4 -0,21; S6 -0,03/-0,05; S7 +0,02/-0,03. Lordo: LONG -0,011 R, SHORT +0,040 R; costi 0,056 R con ordine limite. Portafoglio senza pavimento: X2 adattivo 1.473 op., -0,053 R, -1.798 USDT (calo 94,5 % del picco); soglia +0,10 R: -0,038 R; Selettivo -0,067; Dinamico -0,055; Offensivo -0,106; solo mercato -0,110; senza protezione -0,071; senza filtro -0,080; S6 regole V3 senza AI -0,083. Con il pavimento a 1.400 ogni variante si ferma a -600 USDT. Commissioni 1.511 USDT.", "verdetto": "escluso", "conoscenza": "Su 11 mesi con mercati misti le strategie valgono circa zero lordo e perdono i costi (0,05-0,12 R). Gli short non sono peggiori dei long: il «gli short perdono sempre» del blocco 1 era il periodo rialzista giugno-ottobre.", "output": "replay-ricerca-S1-S7-v2-senza-pavimento.json, replay-ricerca-S1-S7-v2-pavimento-1400.json"}
 +{"id": "E21", "data": "2026-12-02", "famiglia": "flusso degli ordini", "ipotesi": "Lo sbilanciamento fra acquisti e vendite a mercato (Binance futures) prevede il prezzo", "dati": "ricerca 2025-12-01 -> 2026-11-01, 9 mercati Select, candele 5m (Bitget pubblico) + candele Binance con volume comprato a mercato", "metodo": "z dello sbilanciamento a 15m/1h/4h/24h sulla propria storia a 7 giorni; assorbimento; scambi grandi; capitolazione + ritorno dei compratori", "risultato": "Continuazione: no, lieve inversione di 1-2 bp a 1 ora (t -2,8). Assorbimento: nulla. Scambi grandi: +19/+52 bp (n 119, t <= 1,5). Capitolazione + ritorno dei compratori: deriva +90 bp a 24h (t 3,9; 73 % dei mesi) contro +78 della sola reazione di prezzo; come operazione con stop: +0,10 R (t 0,9).", "verdetto": "debole", "conoscenza": "Il flusso aggressivo non anticipa il prezzo a questi orizzonti. Migliora di poco l'ingresso sul rimbalzo, che pero' resta non raccoglibile con stop <= 3,4 %.", "output": "E21-flusso-ordini.txt"}
 +{"id": "E22", "data": "2026-12-02", "famiglia": "long contro short", "ipotesi": "Gli short perdono per un difetto del simulatore o delle regole", "dati": "ricerca 2025-12-01 -> 2026-11-01, 9 mercati Select, candele 5m (Bitget pubblico); 18.587 candidati eseguiti", "metodo": "Ghost per lato: netto, lordo, costi, stop, MFE/MAE, per regime, strategia e mese; test di simmetria; storico reale", "risultato": "LONG -0,066 R (lordo -0,011), SHORT -0,015 R (lordo +0,040); costi 0,056 R per entrambi; stop colpito 58 %/56 %; MFE mediano 0,94/1,01 R. Short nei mesi in cui BTC scende +0,078 R (t 0,8), nei mesi in cui sale -0,221 (t -2,3). Long nei mesi in salita -0,039, in discesa -0,119.", "verdetto": "escluso", "conoscenza": "Nessun difetto: LONG e SHORT sono simmetrici e su 11 mesi gli short non sono peggiori. Il risultato dipende dalla direzione del mese (beta): perfino sapendo in anticipo il verso del mese, queste regole renderebbero +0,08 R.", "output": "E22-short-contro-long.txt"}
-+{"id": "E23", "data": "2026-12-02", "famiglia": "posizionamento", "ipotesi": "Open interest, rapporto long/short e funding (Binance) prevedono il prezzo", "dati": "ricerca 2025-12-01 -> 2026-11-01, 9 mercati Select, candele 5m (Bitget pubblico) + metriche Binance a 5m e funding completo", "metodo": "cinque ipotesi dichiarate prima (liquidazioni, nuove posizioni, folla, grandi contro folla, funding); blocchi >= 4 volte l'orizzonte", "risultato": "Liquidazioni (OI in crollo, prezzo giu) -> LONG: +43 bp a 24h (t 1,9). OI in forte crescita in un rialzo: -49 bp a 24h (t -2,1; 82 % dei mesi). Folla lunga all'estremo (z>=3): il prezzo SALE di 274 bp in 72h (t 3,1; 82 % dei mesi), cioe' il contrario di «contro la folla». Grandi contro folla e funding: t <= 1,5.", "verdetto": "da_verificare", "conoscenza": "Sono gli indizi piu' interessanti, ma su 80 celle un t di 3 e' al limite del caso. La folla resta lunga dopo i cali: e' ancora il rimbalzo, visto da un altro lato.", "output": "E23-posizionamento.txt"}
++{"id": "E23", "data": "2026-12-02", "famiglia": "posizionamento", "ipotesi": "Open interest, rapporto long/short e funding (Binance) prevedono il prezzo", "dati": "ricerca 2025-12-01 -> 2026-11-01, 9 mercati Select, candele 5m (Bitget pubblico) + metriche Binance a 5m e funding completo", "metodo": "cinque ipotesi dichiarate prima (liquidazioni, nuove posizioni, folla, grandi contro folla, funding); blocchi >= 4 volte l'orizzonte", "risultato": "Liquidazioni (OI in crollo, prezzo giu) -> LONG: +43 bp a 24h (t 1,9). OI in forte crescita in un rialzo: -49 bp a 24h (t -2,1; 82 % dei mesi). Folla lunga all'estremo (z>=3): il prezzo SALE di 274 bp in 72h (t 3,1; 82 % dei mesi), cioe' il contrario di «contro la folla». Grandi contro folla e funding: t <= 1,5.", "verdetto": "debole", "conoscenza": "Sono gli indizi piu' interessanti, ma su 80 celle un t di 3 e' al limite del caso. La folla resta lunga dopo i cali: e' ancora il rimbalzo, visto da un altro lato. AGGIORNAMENTO 02/12: provato sul campione lungo in E27, nessuna delle tre regole e' sostenuta.", "output": "E23-posizionamento.txt"}
 +{"id": "E24", "data": "2026-12-02", "famiglia": "volatilita'", "ipotesi": "Dopo un'esplosione di volatilita' (ATR 4h >= 1,5 volte la media) la deriva e' positiva (ipotesi della revisione)", "dati": "ricerca 2025-12-01 -> 2026-11-01, 9 mercati Select, candele 5m (Bitget pubblico)", "metodo": "LONG 12/24h con stop 3,4 %; controlli: SHORT sullo stesso segnale e LONG senza condizione", "risultato": "LONG +0,036 R (t 0,4) contro -0,067 senza condizione; SHORT -0,230 R (t -3,2).", "verdetto": "debole", "conoscenza": "Regola NEGATIVA ben sostenuta: non aprire short dopo un'esplosione di volatilita'. Il lato long non e' significativo.", "output": "E24-E25-ipotesi-revisione.txt"}
 +{"id": "E25", "data": "2026-12-02", "famiglia": "inversione del residuo", "ipotesi": "Agli estremi, il mercato piu' debole rispetto a BTC recupera sul piu' forte (ipotesi della revisione)", "dati": "ricerca 2025-12-01 -> 2026-11-01, 9 mercati Select, candele 5m (Bitget pubblico)", "metodo": "residuo a 24h con beta a 30 giorni; LONG il piu' debole / SHORT il piu' forte per 24h, 32 bp per le due gambe", "risultato": "Oltre 2 deviazioni: +79 bp netti (t 0,9; 5 mesi su 8); oltre 3: +148 bp (t 1,1; n 213).", "verdetto": "da_verificare", "conoscenza": "Verso giusto e ampiezza sufficiente a pagare i costi, ma campione piccolo: da provare sullo storico lungo a 4 ore prima di crederci.", "output": "E24-E25-ipotesi-revisione.txt"}
-+{"id": "E26", "data": "2026-12-02", "famiglia": "posizionamento", "ipotesi": "Gli indizi di E23 reggono come operazioni con stop, costi e funding reale", "dati": "ricerca 2025-12-01 -> 2026-11-01, 9 mercati Select, candele 5m (Bitget pubblico) + metriche Binance", "metodo": "primo segnale dell'episodio, stop 3,4 % o 2 %, durata 12-72h", "risultato": "Folla lunga z>=3 -> LONG: +0,25 R a 24h (n 44; t 1,1), +0,47 R con stop 2 % (t 1,3); z>=2,5: zero. SHORT su OI in crescita: -0,05/+0,03 R. LONG dopo liquidazioni: zero.", "verdetto": "debole", "conoscenza": "Come operazioni non regge nulla. Resta un solo indizio (folla lunga all'estremo), con 44 episodi: da seguire in Ghost e da provare sul 2021-25.", "output": "E26-posizionamento-operazioni.txt"}
++{"id": "E26", "data": "2026-12-02", "famiglia": "posizionamento", "ipotesi": "Gli indizi di E23 reggono come operazioni con stop, costi e funding reale", "dati": "ricerca 2025-12-01 -> 2026-11-01, 9 mercati Select, candele 5m (Bitget pubblico) + metriche Binance", "metodo": "primo segnale dell'episodio, stop 3,4 % o 2 %, durata 12-72h", "risultato": "Folla lunga z>=3 -> LONG: +0,25 R a 24h (n 44; t 1,1), +0,47 R con stop 2 % (t 1,3); z>=2,5: zero. SHORT su OI in crescita: -0,05/+0,03 R. LONG dopo liquidazioni: zero.", "verdetto": "debole", "conoscenza": "Come operazioni non regge nulla. Resta un solo indizio (folla lunga all'estremo), con 44 episodi: da seguire in Ghost e da provare sul 2021-25. AGGIORNAMENTO 02/12: prova sul 2021-25 eseguita (E27): non sostenuto come operazione.", "output": "E26-posizionamento-operazioni.txt"}
++{"id": "E27", "data": "2026-12-02", "famiglia": "posizionamento", "ipotesi": "L'indizio «folla lunga all'estremo -> LONG» (E23/E26) regge sul campione lungo, con criterio fissato prima", "dati": "zona storico 2021-12 -> 2025-06 (prima di ogni riserva), 9 mercati Select, candele 4h Bitget + metriche orarie e funding dell'archivio pubblico Binance (SUI dal 05/2023); 64.500 operazioni di controllo", "metodo": "regola e criterio dichiarati prima di leggere i dati: LONG con z a 30 giorni del rapporto long/short dei conti >= 3, stop 3,4 %, 24h/72h, costi 16 bp + funding reale; sostegno = R >= +0,10, t >= 2,5, almeno 3 anni positivi, eccesso sul controllo. Controllo incondizionato su tutte le 6 fasi; blocchi >= 14 giorni. Variante di robustezza aggiunta DOPO (segnale in una qualsiasi delle 4 ore), dichiarata come tale.", "risultato": "Regola dichiarata: 40 episodi, -0,124 R a 24h (t -0,4), -0,033 R a 72h. Soglia 2,5: 163 episodi, -0,063 / -0,112 R. Controllo LONG senza condizione: -0,050 R (t -2,5) / -0,040 R. Robustezza (qualsiasi ora): 61 episodi, +0,005 / -0,008 R; solo dopo un calo: -0,09 / -0,01 R. Deriva SENZA stop: +121 bp a 24h, +218 bp a 72h (t 1,4), controllo -7 / +12 bp. Stop colpito nel 46 % (24h) e 70 % (72h) dei casi. SHORT con open interest in crescita e prezzo su: -0,095 R (n 1.123; t -2,7). LONG dopo crollo dell'open interest: -0,029 R (controllo -0,064).", "verdetto": "escluso", "conoscenza": "Criterio non raggiunto: come operazione con lo stop consentito (<= 3,4 %) la «folla lunga» vale zero su due campioni indipendenti messi insieme. La deriva ha lo stesso segno e la stessa grandezza nei due campioni (+2 % circa in 72h) ma arriva dentro una volatilita' che colpisce lo stop 7 volte su 10: non e' catturabile con la leva minima 15x; servirebbe uno stop piu' largo (leva piu' bassa a pari rischio), che e' una modifica della politica e spetta al proprietario. Segnale raro (15-45 episodi l'anno su 9 mercati): anche se reggesse, non cambierebbe il risultato del bot. Lo SHORT sull'open interest in crescita e' escluso con evidenza (negativo in 4 anni su 5). Da non riprovare con piccole variazioni; solo osservazione in Ghost sul mercato corrente.", "output": "E27-folla-storico.txt"}
 +{"id": "M1", "data": "2026-12-02", "famiglia": "metodo", "ipotesi": "Regole di metodo emerse dalla revisione indipendente (Opus) e dalle verifiche", "dati": "tutte le prove", "metodo": "controllo incrociato dei risultati", "risultato": "Tre errori trovati e corretti: mappa campionata su una sola fase oraria (E3); media «per grappolo» distorta (E12); tendenza provata su un solo giorno di partenza (E18).", "verdetto": "strumento", "conoscenza": "1) ogni regola a cadenza fissa si prova su TUTTE le fasi; 2) media semplice + errore robusto a blocchi lunghi almeno 4 volte l'orizzonte; 3) un t sotto 3 dopo decine di prove non e' evidenza; 4) ogni ipotesi ha un controllo speculare o incondizionato; 5) una deriva in bp non e' un vantaggio finche' non regge come operazione con stop e costi.", "output": "revisione Opus del 02/12/2026"}
+diff --git a/backend/v3/x2/lab/exp_crowd_history.py b/backend/v3/x2/lab/exp_crowd_history.py
+new file mode 100644
+index 0000000..f902153
+--- /dev/null
++++ b/backend/v3/x2/lab/exp_crowd_history.py
+@@ -0,0 +1,145 @@
++"""ESPERIMENTO E27 - l'indizio «folla lunga all'estremo» (E23/E26) sul campione LUNGO 2021-01 -> 2025-06 (prima di ogni
++riserva): candele a 4 ore Bitget + metriche orarie e funding dell'archivio pubblico Binance.
++
++    python -m backend.v3.x2.lab.exp_crowd_history DIR_4H DIR_METRICHE_STORICO
++
++Regole e criterio FISSATI PRIMA di guardare questi dati (02/12/2026):
++ A  LONG alla chiusura di una candela a 4 ore quando lo z a 30 giorni del rapporto long/short dei conti e' >= 3
++    (primo segnale dell'episodio, poi 24 ore di pausa per mercato); ingresso all'apertura successiva; stop 3,4 %
++    (il massimo consentito dalla leva autorizzata); uscita dopo 24 oppure 72 ore; costi 16 bp + funding reale.
++ Controlli: LONG senza condizione (stesso stop e durata); soglia 2,5; speculare SHORT con z <= -3.
++ Secondarie: B SHORT con open interest in forte crescita (z a 7 giorni della variazione a 4 ore >= 2) e prezzo in
++    rialzo; C LONG con open interest in crollo (z <= -2,5) e prezzo in calo. Durata 24 ore.
++ SOSTEGNO per A: R netto >= +0,10 con t >= 2,5 (blocchi di almeno 14 giorni), anni positivi >= 3 fra quelli con almeno
++    10 operazioni, ed eccesso sul controllo incondizionato chiaramente positivo. Altrimenti: escluso.
++Un dato rilevato all'ora h si usa dalla chiusura a 4 ore successiva (mai lo stesso istante)."""
++import csv
++import json
++import sys
++import time
++from pathlib import Path
++
++import numpy as np
++
++from backend.v3.x2.lab import rs
++from backend.v3.x2.lab.exp_long_history import SYMS
++from backend.v3.x2.lab.exp_swing import load, trade
++
++H1, H4, DAY = 3_600_000, 14_400_000, 86_400_000
++
++
++def zroll(x, w):
++    """z di x sulla finestra mobile delle w osservazioni precedenti (inclusa l'attuale), ignorando i vuoti."""
++    out = np.full(len(x), np.nan)
++    ok = np.isfinite(x)
++    cs, cq, cn = np.cumsum(np.where(ok, x, 0.0)), np.cumsum(np.where(ok, x * x, 0.0)), np.cumsum(ok)
++    for i in range(w, len(x)):
++        n = cn[i] - cn[i - w]
++        if n < w // 2 or not ok[i]:
++            continue
++        m = (cs[i] - cs[i - w]) / n
++        v = (cq[i] - cq[i - w]) / n - m * m
++        out[i] = (x[i] - m) / np.sqrt(max(v, 1e-18))
++    return out
++
++
++def main(argv) -> int:
++    T, P = load(argv[0])                                   # T = aperture delle candele a 4 ore
++    S, N = P["c"].shape
++    c = P["c"]
++    Tc = T + H4
++    mdir = Path(argv[1])
++    fund = json.loads((mdir / "funding.json").read_text()) if (mdir / "funding.json").exists() else {}
++    Z = np.full((S, N), np.nan)                            # z della folla, noto alla chiusura della candela
++    ZM = np.full((S, N), np.nan)                           # massimo dello z nelle 4 ore della candela (robustezza)
++    OZ = np.full((S, N), np.nan)                           # z della variazione a 4 ore dell'open interest
++    have = []
++    for si, s in enumerate(SYMS):
++        path = mdir / f"{s}_metrics_1h.csv"
++        if not path.exists():
++            continue
++        have.append(s)
++        a = np.array([[float(x) if x else np.nan for x in r] for r in list(csv.reader(open(path)))[1:]])
++        t = a[:, 0].astype(np.int64)
++        grid = np.arange(t[0], t[-1] + 1, H1)
++        ls, oi = np.full(len(grid), np.nan), np.full(len(grid), np.nan)
++        idx = ((t - t[0]) // H1).astype(int)
++        ls[idx], oi[idx] = a[:, 5], a[:, 1]
++        z = zroll(np.log(np.where(ls > 0, ls, np.nan)), 720)
++        d4 = np.full(len(grid), np.nan)
++        d4[4:] = np.log(np.where(oi[4:] > 0, oi[4:], np.nan) / np.where(oi[:-4] > 0, oi[:-4], np.nan))
++        oz = zroll(d4, 168)
++        j = ((Tc - H1 - t[0]) // H1).astype(int)           # rilevazione dell'ora PRECEDENTE la chiusura
++        ok = (j >= 0) & (j < len(grid))
++        Z[si, ok], OZ[si, ok] = z[j[ok]], oz[j[ok]]
++        zz = np.where(np.isfinite(z), z, -np.inf)
++        zm = np.full(len(grid), -np.inf)
++        for k in range(4):
++            zm[k:] = np.maximum(zm[k:], zz[:len(grid) - k])
++        ZM[si, ok] = np.where(np.isfinite(zm[j[ok]]), zm[j[ok]], np.nan)
++    print(f"mercati con metriche: {len(have)}/{len(SYMS)}; candele 4h {N}; copertura z folla {np.isfinite(Z).mean():.0%}")
++    r4 = np.full_like(c, np.nan)
++    r4[:, 1:] = np.log(c[:, 1:] / c[:, :-1])
++    FT = {si: np.array(fund.get(s, []), dtype=float) for si, s in enumerate(SYMS)}
++
++    def run(sig, side, hold, stop_frac=0.034, pause=6, phase=None):
++        R, TT, B, W = [], [], [], []
++        for s in range(S):
++            last = -10**9
++            for i in np.flatnonzero(sig[s]):
++                if phase is not None and i % pause != phase:
++                    continue
++                if i - last < pause or i + 1 >= N or not np.isfinite(P["o"][s, i + 1]):
++                    continue
++                last = i
++                e0 = P["o"][s, i + 1]
++                r = trade(P, s, i + 1, side, stop_frac * e0, hold)
++                if r is None:
++                    continue
++                g, bars, why = r
++                t0, t1 = T[i + 1], T[i + 1] + bars * H4
++                f = FT[s]
++                paid = side * f[(f[:, 0] > t0) & (f[:, 0] <= t1), 1].sum() * 1e4 if len(f) else 0.0
++                net = g * 1e4 - 16 - paid
++                R.append(net / (stop_frac * 1e4 + 16)); B.append(net); TT.append(Tc[i]); W.append(why)
++        return np.array(R), np.array(TT), np.array(B), np.array(W)
++
++    def show(lab, res, hold):
++        R, TT, B, W = res
++        if len(R) < 15:
++            print(f"  {lab:54s} n={len(R)}"); return
++        n, m, t = rs.crse(R, TT, max(14 * DAY, 4 * hold * H4))
++        yr = (TT // (365.25 * DAY)).astype(int) + 1970
++        ys = [(int(y), int((yr == y).sum()), float(R[yr == y].mean())) for y in np.unique(yr)]
++        pos = sum(1 for _, k, v in ys if k >= 10 and v > 0); tot = sum(1 for _, k, _v in ys if k >= 10)
++        print(f"  {lab:54s} R {m:+.3f} [t{t:+5.1f}|anni+ {pos}/{tot}|n{n}]  bp {B.mean():+7.1f}  vincenti {np.mean(R > 0):4.0%}  stop {np.mean(W == 'stop'):4.0%}  "
++              + " ".join(f"{y}:{v:+.2f}({k})" for y, k, v in ys))
++
++    fin = np.isfinite(Z)
++    for hold, hn in ((6, "24h"), (18, "72h")):
++        print(f"\nA  durata {hn}")
++        show("LONG folla lunga z>=3 (regola dichiarata)", run(Z >= 3.0, 1, hold), hold)
++        show("LONG folla lunga z>=2,5", run(Z >= 2.5, 1, hold), hold)
++        allp = [run(fin, 1, hold, phase=k) for k in range(6)]
++        show("controllo: LONG senza condizione (tutte le 6 fasi)", tuple(np.concatenate([x[j] for x in allp]) for j in range(4)), hold)
++        for k in range(6):
++            show(f"   fase {k}", allp[k], hold)
++        show("speculare: SHORT folla corta z<=-3", run(Z <= -3.0, -1, hold), hold)
++        show("contrario: SHORT folla lunga z>=3", run(Z >= 3.0, -1, hold), hold)
++    print("\nD  ROBUSTEZZA AGGIUNTA DOPO AVER VISTO A (la regola A, campionata ogni 4 ore, perde gli episodi brevi):")
++    print("   segnale = z >= 3 in una qualsiasi delle 4 ore della candela; stesso criterio di sostegno")
++    r24 = np.full_like(c, np.nan); r24[:, 6:] = np.log(c[:, 6:] / c[:, :-6])
++    for hold, hn in ((6, "24h"), (18, "72h")):
++        show(f"LONG folla lunga (qualsiasi ora) {hn}", run(ZM >= 3.0, 1, hold), hold)
++        show(f"  ... solo dopo un calo a 24 ore {hn}", run((ZM >= 3.0) & (r24 < 0), 1, hold), hold)
++        show(f"  ... senza stop (deriva pura) {hn}", run(ZM >= 3.0, 1, hold, stop_frac=0.99), hold)
++        show(f"  controllo senza stop, tutte le fasi {hn}", tuple(np.concatenate([x[j] for x in [run(fin, 1, hold, stop_frac=0.99, phase=k) for k in range(6)]]) for j in range(4)), hold)
++    print("\nB/C  open interest (durata 24h)")
++    show("B SHORT: open interest in crescita (z>=2), prezzo su", run((OZ >= 2.0) & (r4 > 0), -1, 6), 6)
++    show("C LONG: open interest in crollo (z<=-2,5), prezzo giu", run((OZ <= -2.5) & (r4 < 0), 1, 6), 6)
++    show("controllo C: LONG dopo calo a 4 ore senza condizione OI", run(np.isfinite(OZ) & (r4 < 0), 1, 6), 6)
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main(sys.argv[1:]))
 diff --git a/backend/v3/x2/lab/exp_drift_map.py b/backend/v3/x2/lab/exp_drift_map.py
 new file mode 100644
 index 0000000..627c78b
@@ -3790,10 +3942,10 @@ index 0000000..6aa2cba
 +    sys.exit(main(sys.argv[1:]))
 diff --git a/backend/v3/x2/lab/fetch_binance_metrics.py b/backend/v3/x2/lab/fetch_binance_metrics.py
 new file mode 100644
-index 0000000..b45289a
+index 0000000..0f1a323
 --- /dev/null
 +++ b/backend/v3/x2/lab/fetch_binance_metrics.py
-@@ -0,0 +1,101 @@
+@@ -0,0 +1,108 @@
 +"""Scarica dall'archivio PUBBLICO di Binance (data.binance.vision, nessuna chiave) le metriche a 5 minuti dei futures:
 +open interest, rapporto long/short dei conti e dei grandi operatori, rapporto dei volumi a mercato; e lo storico
 +completo del funding. SOLO il periodo di ricerca (le riserve non si scaricano).
@@ -3822,6 +3974,8 @@ index 0000000..b45289a
 +ARCHIVE = "https://data.binance.vision/data/futures/um/daily/metrics/{s}/{s}-metrics-{d}.zip"
 +FUNDING = "https://fapi.binance.com/fapi/v1/fundingRate?symbol={s}&startTime={a}&endTime={b}&limit=1000"
 +DAY = 86_400_000
++STORICO = (calendar.timegm(time.strptime("2021-01-01", "%Y-%m-%d")) * 1000,
++           calendar.timegm(time.strptime("2025-06-01", "%Y-%m-%d")) * 1000)
 +
 +
 +def get(url: str, tries: int = 5) -> bytes:
@@ -3846,14 +4000,19 @@ index 0000000..b45289a
 +    ap = argparse.ArgumentParser(description=__doc__)
 +    ap.add_argument("--out-dir", required=True)
 +    ap.add_argument("--symbols", default=",".join(X2Config().symbols))
++    ap.add_argument("--zone", choices=("ricerca", "storico"), default="ricerca",
++                    help="storico = 2021-01-01 -> 2025-06-01 (prima di ogni riserva), una rilevazione all'ora")
 +    a = ap.parse_args(argv)
-+    lo, hi = PERIODS["ricerca"]
++    hourly = a.zone == "storico"
++    lo, hi = PERIODS["ricerca"] if a.zone == "ricerca" else STORICO
++    if not (hi <= PERIODS["riserva_storica"][1] and hi <= STORICO[1] or (lo, hi) == PERIODS["ricerca"]):
++        raise SystemExit("intervallo non consentito")          # mai dentro le riserve
 +    out = Path(a.out_dir)
 +    out.mkdir(parents=True, exist_ok=True)
 +    fpath = out / "funding.json"
 +    funding = json.loads(fpath.read_text()) if fpath.exists() else {}
 +    for sym in a.symbols.split(","):
-+        path = out / f"{sym}_metrics_5m.csv"
++        path = out / f"{sym}_metrics_{'1h' if hourly else '5m'}.csv"
 +        if not path.exists():
 +            rows, missing = [], 0
 +            for day in range(lo, hi, DAY):
@@ -3867,10 +4026,10 @@ index 0000000..b45289a
 +                    if r[0] == "create_time":
 +                        continue
 +                    ms = calendar.timegm(time.strptime(r[0], "%Y-%m-%d %H:%M:%S")) * 1000
-+                    if lo <= ms < hi:
++                    if lo <= ms < hi and (not hourly or ms % 3_600_000 == 0):
 +                        rows.append((ms, r[2], r[3], r[4], r[5], r[6], r[7]))
 +                time.sleep(0.12)
-+            rows.sort()
++            rows = sorted({r[0]: r for r in rows}.values())    # alcune giornate dell'archivio hanno righe doppie
 +            with path.open("w", newline="", encoding="utf-8") as f:
 +                w = csv.writer(f, lineterminator="\n")
 +                w.writerow(["time_ms", "oi", "oi_value", "top_ls_accounts", "top_ls_positions", "ls_accounts", "taker_ls"])

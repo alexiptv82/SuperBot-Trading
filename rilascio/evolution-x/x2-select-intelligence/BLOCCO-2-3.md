@@ -1,13 +1,13 @@
 # Evolution X 2.0 — Select Intelligence · Blocchi 2 e 3 (02/12/2026)
 
 Stato: **laboratorio**. Nulla installato, collaudo V3 invariato, nessuna chiamata AI a pagamento.
-Sorgente: copia locale `wt-x2`, ramo `x2/select-intelligence`, commit `098cd81` (base = stage installato
+Sorgente: copia locale `wt-x2`, ramo `x2/select-intelligence`, commit `10f8b3b` (base = stage installato
 `529095dce691e191`). Qui: `src/` (file leggibili), `evx-x2-blocchi-1-3.patch` (differenza completa rispetto alla
 base; sostituisce `evx-x2-blocco1.patch`), `risultati/ricerca/` (output di ogni esperimento, così come è uscito).
 
 **In una riga:** il replay è stato corretto e verificato anche da una revisione indipendente (Opus); su 11 mesi di
 storico e oltre venti esperimenti **non esiste oggi un vantaggio validato**, né nelle strategie del blocco 1 né nelle nuove
-ipotesi; restano tre indizi deboli da seguire in Ghost. L'infrastruttura per confrontare Quant, Opus, Fable e
+ipotesi; restano due indizi deboli da seguire in Ghost (il terzo, la «folla lunga», è stato provato sul campione lungo e non ha retto: E27). L'infrastruttura per confrontare Quant, Opus, Fable e
 DeepSeek sugli stessi punti di decisione è pronta e non ha ancora speso nulla.
 
 R = perdita allo stop, costi inclusi, come la calcola il RiskManager. «t» = media divisa per il suo errore; dopo
@@ -54,7 +54,7 @@ prezzo); passo quantità e nozionale minimo sono uguali per tutti i mercati.
 
 Dati: 9 mercati Select + ETH, candele a 5 minuti (Bitget pubblico) per 18 mesi senza buchi; candele a 4 ore dal 2021
 a metà 2025; flusso degli ordini a mercato, open interest, rapporto long/short e funding dagli archivi pubblici
-Binance (solo periodo di ricerca). Registro completo: `src/backend/v3/x2/lab/esperimenti.jsonl` (22 voci).
+Binance (solo periodo di ricerca). Registro completo: `src/backend/v3/x2/lab/esperimenti.jsonl` (23 voci).
 
 | Famiglia | Esito | Numero chiave |
 |---|---|---|
@@ -70,7 +70,9 @@ Binance (solo periodo di ricerca). Registro completo: `src/backend/v3/x2/lab/esp
 | LightGBM sulla direzione a 12 ore | escluso | correlazione fuori campione +0,001 |
 | Tendenza a 28 giorni (2021–2025) | escluso | +0,20 R su una fase di partenza, +0,02 R (t 0,7) su tutte |
 | Flusso degli ordini a mercato | debole | 1–2 bp; migliora di poco l'ingresso sul rimbalzo |
-| Open interest, folla, funding | da verificare | folla lunga all'estremo: +0,25 R su 44 episodi (t 1,1) |
+| Open interest, folla, funding (11 mesi) | debole | folla lunga all'estremo: +0,25 R su 44 episodi (t 1,1) |
+| Folla lunga sul campione lungo 2021–2025 (E27) | escluso | 40 episodi, −0,12 R a 24 ore; con il segnale a ogni ora 61 episodi, 0,00 R |
+| SHORT con open interest in crescita, 2021–2025 (E27) | escluso | −0,095 R su 1.123 operazioni (t −2,7) |
 | Esplosione di volatilità | debole | LONG +0,04 R; **SHORT −0,23 R (t −3,2)** |
 | Inversione del residuo rispetto a BTC, estremi | da verificare | +79/+148 bp netti (t ≈ 1) |
 
@@ -144,13 +146,28 @@ un mese all'altro. Nessun altro algoritmo provato fa meglio (regressione lineare
 
 Nessuna è validata. In ordine di interesse, da seguire in Ghost e da provare su un campione più lungo:
 
-1. **Folla lunga all'estremo dopo un calo** (rapporto long/short dei conti, z a 30 giorni ≥ 3) → LONG: +0,25 R a 24
-   ore, 44 episodi, t 1,1. Lo storico pubblico di queste metriche esiste dal 2021: è la prossima prova utile.
-2. **Capitolazione ampia + ritorno dei compratori a mercato** → LONG: deriva +90 bp a 24 ore (t 3,9), come operazione
+1. **Capitolazione ampia + ritorno dei compratori a mercato** → LONG: deriva +90 bp a 24 ore (t 3,9), come operazione
    +0,10 R (t 0,9). Mai su un crollo isolato di un solo mercato (−0,21 R, t −2,3).
-3. **Inversione del residuo rispetto a BTC agli estremi** (neutrale al mercato): +79/+148 bp netti, t ≈ 1.
+2. **Inversione del residuo rispetto a BTC agli estremi** (neutrale al mercato): +79/+148 bp netti, t ≈ 1.
 
-Limite strutturale emerso: la leva minima autorizzata (15×) impone stop entro il 3,6 %, mentre l'ATR giornaliero
+**Provata e caduta: la «folla lunga all'estremo»** (rapporto long/short dei conti, z a 30 giorni ≥ 3 → LONG). Sugli 11
+mesi dava +0,25 R su 44 episodi (t 1,1). Prova sul campione lungo, dicembre 2021 – maggio 2025, con regola e criterio
+scritti prima di leggere i dati (R ≥ +0,10, t ≥ 2,5, almeno tre anni positivi, eccesso sul controllo):
+
+| Regola (stop 3,4 %, costi e funding reali) | Episodi | R a 24 ore | R a 72 ore |
+|---|---|---|---|
+| Dichiarata: segnale alla chiusura delle candele a 4 ore | 40 | −0,124 | −0,033 |
+| Soglia 2,5 | 163 | −0,063 | −0,112 |
+| Robustezza (aggiunta dopo): segnale in una qualsiasi ora | 61 | +0,005 | −0,008 |
+| Controllo: LONG senza condizione, tutte le fasi | 64.529 | −0,050 | −0,040 |
+
+Criterio non raggiunto: esclusa come regola. Un dato resta utile: **senza stop** il prezzo dopo il segnale sale di
+121 bp in 24 ore e di 218 bp in 72 ore (61 episodi, t 1,4; controllo −7 / +12 bp), stessa direzione e stessa grandezza
+degli 11 mesi di ricerca. Il movimento però arriva dentro una volatilità che colpisce lo stop consentito nel 46 % dei
+casi a 24 ore e nel 70 % a 72 ore. Inoltre il segnale è raro (15–45 episodi l'anno su nove mercati): anche se
+reggesse non cambierebbe il risultato del bot. Output: `risultati/ricerca/E27-folla-storico.txt`.
+
+Limite strutturale emerso (confermato da E27): la leva minima autorizzata (15×) impone stop entro il 3,6 %, mentre l'ATR giornaliero
 mediano è 4,9 %. Gli effetti misurati maturano in 12–72 ore e con questo stop una parte consistente del movimento viene persa per strada.
 
 ## 7. Confronto Quant / Opus Hybrid / Fable Hybrid
@@ -203,7 +220,7 @@ gratuito.
 | Replay con RiskManager effettivo e ordini in attesa | Chiamate reali ai modelli e collegamento al Credit Guardian |
 | Periodi di ricerca e riserve applicati dal codice | Aggiunte alla dashboard |
 | Strato AI condiviso, tabellone ombra, budget cumulativo | Diagnostica delle uscite |
-| Memoria degli esperimenti (22 voci) | Ordini limite nel runner (oggi apre solo a mercato) |
+| Memoria degli esperimenti (23 voci) | Ordini limite nel runner (oggi apre solo a mercato) |
 | Raccolta dei dati di posizionamento (preparata, non pianificata) | |
 | Correzione Telegram del take profit (blocco 1, non installata) | |
 
