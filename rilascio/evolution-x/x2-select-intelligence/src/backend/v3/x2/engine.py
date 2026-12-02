@@ -226,8 +226,14 @@ class X2Engine:
                     mode, best = m, e
         return mode, best
 
-    def decide(self, cand: Candidate, pf: Portfolio) -> Decision:
+    def decide(self, cand: Candidate, pf: Portfolio, *, profile_hint: Optional[str] = None) -> Decision:
+        """``profile_hint`` = profilo suggerito dallo stratega AI che ha CONFERMATO o proposto l'ingresso (configurazioni
+        ibride): sostituisce il filtro del valore atteso e orienta il profilo, ma tetti, rallentamento dopo le perdite,
+        protezione dei profitti e RiskManager restano identici. Senza suggerimento decide il motore quantitativo."""
         c, d = self.cfg, self.day
+        if profile_hint is not None and profile_hint not in PROFILES:
+            raise ValueError("invalid_profile")
+        ai = profile_hint is not None
         mode, est = self.choose_mode(cand)
         base = dict(mode=mode, ev=est.ev, n=est.n, p_fill=est.p_fill)
         if cand.symbol not in c.symbols:
@@ -242,11 +248,13 @@ class X2Engine:
         if d.realized <= -c.day_stop_fraction * ref:
             return Decision(False, "x2_day_loss_stop", **base)
         explore = est.n < c.explore_n
-        if not explore and est.ev < c.ev_min:
+        if not explore and not ai and est.ev < c.ev_min:
             return Decision(False, "x2_ev_below_min", **base)
         # profilo: dalla qualita' misurata; in esplorazione e dopo perdite il piu' prudente
         if c.fixed_profile is not None:
             profile = c.fixed_profile
+        elif ai:
+            profile = profile_hint
         elif explore:
             profile = "SELETTIVO"
         elif est.ev >= c.ev_offensive and est.n >= c.offensive_min_n:
@@ -275,7 +283,7 @@ class X2Engine:
             risk = min(risk, budget)
         if risk < c.min_risk_fraction:
             return Decision(False, "x2_risk_room_exhausted", profile=profile, profit_mode=pmode, explore=explore, **base)
-        code = "x2_explore" if explore else "x2_open_slowed" if slowed else "x2_open"
+        code = "x2_ai_open" if ai else "x2_explore" if explore else "x2_open_slowed" if slowed else "x2_open"
         return Decision(True, code, profile=profile, risk_fraction=risk, profit_mode=pmode,
                         floor_secured=ps["floor_secured"], explore=explore, **base)
 

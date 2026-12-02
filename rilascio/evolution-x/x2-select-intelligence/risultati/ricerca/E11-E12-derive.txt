@@ -1,0 +1,121 @@
+E11 RIMBALZO: calo >= z ATR in una candela da 15m con volume >= v volte la media di 24 ore
+
+ z>=2.0 volume>=3.0x: 1464 eventi
+  dalla chiusura dell'evento (bp):
+     +15m     -0.9 [t -0.3|grappoli  500|eventi  1464|mesi+  45%]
+     +1h      +2.6 [t +0.6|grappoli  500|eventi  1464|mesi+  55%]
+     +2h      +9.4 [t +1.8|grappoli  500|eventi  1464|mesi+  73%]
+     +4h      +8.9 [t +1.2|grappoli  500|eventi  1464|mesi+  55%]
+     +8h     +11.4 [t +1.2|grappoli  500|eventi  1464|mesi+  73%]
+     +12h    +14.8 [t +1.2|grappoli  500|eventi  1464|mesi+  55%]
+     +24h    +17.3 [t +1.1|grappoli  500|eventi  1464|mesi+  64%]
+     +48h     -7.5 [t -0.4|grappoli  498|eventi  1461|mesi+  55%]
+  ingresso subito   -> +24h:   +17.3 [t +1.1|grappoli  500|eventi  1464|mesi+  64%]
+  ingresso dopo 1h  -> +24h:   +13.1 [t +0.9|grappoli  500|eventi  1464|mesi+  91%]
+  ingresso dopo 2h  -> +24h:    +6.0 [t +0.4|grappoli  500|eventi  1464|mesi+  55%]
+  ingresso dopo 4h  -> +24h:    +4.7 [t +0.3|grappoli  500|eventi  1464|mesi+  55%]
+
+ z>=3.0 volume>=3.0x: 622 eventi
+  dalla chiusura dell'evento (bp):
+     +15m     -8.9 [t -1.8|grappoli  219|eventi   622|mesi+  27%]
+     +1h      -3.2 [t -0.4|grappoli  219|eventi   622|mesi+  45%]
+     +2h      -3.2 [t -0.3|grappoli  219|eventi   622|mesi+  55%]
+     +4h      +7.0 [t +0.6|grappoli  219|eventi   622|mesi+  73%]
+     +8h     +33.7 [t +2.6|grappoli  219|eventi   622|mesi+  91%]
+     +12h    +35.7 [t +2.3|grappoli  219|eventi   622|mesi+  82%]
+     +24h    +51.2 [t +2.4|grappoli  219|eventi   622|mesi+  82%]
+     +48h    +32.3 [t +1.2|grappoli  218|eventi   621|mesi+  82%]
+  ingresso subito   -> +24h:   +51.2 [t +2.4|grappoli  219|eventi   622|mesi+  82%]
+  ingresso dopo 1h  -> +24h:   +52.3 [t +2.9|grappoli  219|eventi   622|mesi+  82%]
+  ingresso dopo 2h  -> +24h:   +54.4 [t +3.0|grappoli  219|eventi   622|mesi+  82%]
+  ingresso dopo 4h  -> +24h:   +48.0 [t +2.5|grappoli  219|eventi   622|mesi+  91%]
+
+ z>=3.0 volume>=5.0x: 521 eventi
+  dalla chiusura dell'evento (bp):
+     +15m     -4.2 [t -0.8|grappoli  192|eventi   521|mesi+  27%]
+     +1h      -0.1 [t -0.0|grappoli  192|eventi   521|mesi+  55%]
+     +2h      +0.9 [t +0.1|grappoli  192|eventi   521|mesi+  45%]
+     +4h     +10.7 [t +0.9|grappoli  192|eventi   521|mesi+  73%]
+     +8h     +37.5 [t +2.6|grappoli  192|eventi   521|mesi+  82%]
+     +12h    +34.5 [t +2.1|grappoli  192|eventi   521|mesi+  73%]
+     +24h    +57.8 [t +2.6|grappoli  192|eventi   521|mesi+  82%]
+     +48h    +41.3 [t +1.4|grappoli  191|eventi   520|mesi+  82%]
+  ingresso subito   -> +24h:   +57.8 [t +2.6|grappoli  192|eventi   521|mesi+  82%]
+  ingresso dopo 1h  -> +24h:   +55.0 [t +2.9|grappoli  192|eventi   521|mesi+  82%]
+  ingresso dopo 2h  -> +24h:   +56.6 [t +2.9|grappoli  192|eventi   521|mesi+  82%]
+  ingresso dopo 4h  -> +24h:   +49.4 [t +2.4|grappoli  192|eventi   521|mesi+  82%]
+
+ z>=4.0 volume>=3.0x: 275 eventi
+  dalla chiusura dell'evento (bp):
+     +15m     -4.9 [t -0.8|grappoli  105|eventi   275|mesi+  45%]
+     +1h      -7.6 [t -0.7|grappoli  105|eventi   275|mesi+  36%]
+     +2h      -3.1 [t -0.2|grappoli  105|eventi   275|mesi+  64%]
+     +4h      -4.1 [t -0.3|grappoli  105|eventi   275|mesi+  45%]
+     +8h     +35.5 [t +1.8|grappoli  105|eventi   275|mesi+  73%]
+     +12h    +40.9 [t +2.0|grappoli  105|eventi   275|mesi+  91%]
+     +24h    +73.4 [t +2.6|grappoli  105|eventi   275|mesi+  82%]
+     +48h    +40.5 [t +1.0|grappoli  105|eventi   275|mesi+  73%]
+  ingresso subito   -> +24h:   +73.4 [t +2.6|grappoli  105|eventi   275|mesi+  82%]
+  ingresso dopo 1h  -> +24h:   +81.2 [t +3.3|grappoli  105|eventi   275|mesi+  73%]
+  ingresso dopo 2h  -> +24h:   +76.7 [t +3.0|grappoli  105|eventi   275|mesi+  73%]
+  ingresso dopo 4h  -> +24h:   +79.3 [t +2.9|grappoli  105|eventi   275|mesi+  82%]
+
+ E11 come operazione (z>=3, volume>=3x): LONG, costi 16 bp, in R e in bp
+  ritardo   0m stop 1.5 ATR1h durata 12h: R    -0.0 [t -0.5|grappoli  219|eventi   622|mesi+  45%]   bp  -12.3
+  ritardo   0m stop 1.5 ATR1h durata 24h: R    +0.0 [t +0.0|grappoli  219|eventi   622|mesi+  36%]   bp   +6.1
+  ritardo   0m stop 1.5 ATR1h durata 48h: R    -0.1 [t -1.0|grappoli  218|eventi   621|mesi+  36%]   bp   +0.2
+  ritardo   0m stop 2.5 ATR1h durata 12h: R    -0.0 [t -0.8|grappoli  219|eventi   622|mesi+  45%]   bp   -8.3
+  ritardo   0m stop 2.5 ATR1h durata 24h: R    -0.0 [t -0.6|grappoli  219|eventi   622|mesi+  36%]   bp   +9.5
+  ritardo   0m stop 2.5 ATR1h durata 48h: R    -0.1 [t -1.4|grappoli  218|eventi   621|mesi+  36%]   bp   +2.9
+  ritardo   0m stop 4.0 ATR1h durata 12h: R    -0.0 [t -0.4|grappoli  219|eventi   622|mesi+  64%]   bp   +0.8
+  ritardo   0m stop 4.0 ATR1h durata 24h: R    -0.0 [t -0.0|grappoli  219|eventi   622|mesi+  55%]   bp  +28.1
+  ritardo   0m stop 4.0 ATR1h durata 48h: R    -0.1 [t -1.0|grappoli  218|eventi   621|mesi+  36%]   bp  +27.4
+  ritardo  60m stop 1.5 ATR1h durata 12h: R    +0.0 [t +0.5|grappoli  219|eventi   622|mesi+  82%]   bp  +19.0
+  ritardo  60m stop 1.5 ATR1h durata 24h: R    -0.0 [t -0.1|grappoli  219|eventi   622|mesi+  45%]   bp  +15.9
+  ritardo  60m stop 1.5 ATR1h durata 48h: R    -0.1 [t -1.1|grappoli  218|eventi   621|mesi+  27%]   bp  +16.0
+  ritardo  60m stop 2.5 ATR1h durata 12h: R    +0.0 [t +0.6|grappoli  219|eventi   622|mesi+  73%]   bp  +27.8
+  ritardo  60m stop 2.5 ATR1h durata 24h: R    +0.0 [t +0.1|grappoli  219|eventi   622|mesi+  55%]   bp  +32.9
+  ritardo  60m stop 2.5 ATR1h durata 48h: R    -0.0 [t -0.6|grappoli  218|eventi   621|mesi+  45%]   bp  +32.9
+  ritardo  60m stop 4.0 ATR1h durata 12h: R    +0.0 [t +0.3|grappoli  219|eventi   622|mesi+  64%]   bp  +31.1
+  ritardo  60m stop 4.0 ATR1h durata 24h: R    -0.0 [t -0.0|grappoli  219|eventi   622|mesi+  55%]   bp  +46.4
+  ritardo  60m stop 4.0 ATR1h durata 48h: R    -0.0 [t -0.8|grappoli  218|eventi   621|mesi+  45%]   bp  +44.5
+  ritardo 120m stop 1.5 ATR1h durata 12h: R    +0.1 [t +0.7|grappoli  219|eventi   622|mesi+  45%]   bp  +21.5
+  ritardo 120m stop 1.5 ATR1h durata 24h: R    -0.0 [t -0.0|grappoli  219|eventi   622|mesi+  55%]   bp  +29.5
+  ritardo 120m stop 1.5 ATR1h durata 48h: R    -0.0 [t -0.2|grappoli  218|eventi   621|mesi+  45%]   bp  +37.9
+  ritardo 120m stop 2.5 ATR1h durata 12h: R    +0.0 [t +0.6|grappoli  219|eventi   622|mesi+  73%]   bp  +26.4
+  ritardo 120m stop 2.5 ATR1h durata 24h: R    +0.0 [t +0.2|grappoli  219|eventi   622|mesi+  55%]   bp  +42.1
+  ritardo 120m stop 2.5 ATR1h durata 48h: R    -0.0 [t -0.3|grappoli  218|eventi   621|mesi+  45%]   bp  +41.4
+  ritardo 120m stop 4.0 ATR1h durata 12h: R    +0.0 [t +0.5|grappoli  219|eventi   622|mesi+  82%]   bp  +30.5
+  ritardo 120m stop 4.0 ATR1h durata 24h: R    +0.0 [t +0.6|grappoli  219|eventi   622|mesi+  55%]   bp  +59.0
+  ritardo 120m stop 4.0 ATR1h durata 48h: R    -0.0 [t -0.2|grappoli  218|eventi   621|mesi+  45%]   bp  +49.8
+
+E12 MOMENTUM di mezza giornata: decisione ogni 4 ore; segno(12h) concorde con segno(4h); mossa forte = oltre la mediana mobile di |12h| a 30 giorni
+  tutte                    LONG  +4h :    -2.0 [t -0.4|grappoli 1161|eventi  5358|mesi+  36%]
+  tutte                    SHORT +4h :    +2.3 [t +0.6|grappoli 1207|eventi  5683|mesi+  55%]
+  tutte                    LONG  +12h:   -32.9 [t -3.5|grappoli  535|eventi  5348|mesi+  20%]
+  tutte                    SHORT +12h:   -25.5 [t -3.0|grappoli  557|eventi  5683|mesi+  10%]
+  tutte                    LONG  +24h:   -70.6 [t -4.1|grappoli  298|eventi  5342|mesi+  20%]
+  tutte                    SHORT +24h:   -50.5 [t -3.2|grappoli  301|eventi  5675|mesi+  10%]
+  forti                    LONG  +4h :    +2.5 [t +0.4|grappoli  823|eventi  2932|mesi+  40%]
+  forti                    SHORT +4h :    -0.9 [t -0.2|grappoli  808|eventi  3257|mesi+  20%]
+  forti                    LONG  +12h:   -30.5 [t -2.6|grappoli  423|eventi  2930|mesi+  30%]
+  forti                    SHORT +12h:   -22.3 [t -2.3|grappoli  440|eventi  3257|mesi+  30%]
+  forti                    LONG  +24h:   -80.6 [t -4.1|grappoli  269|eventi  2928|mesi+  20%]
+  forti                    SHORT +24h:   -51.7 [t -3.2|grappoli  273|eventi  3256|mesi+  10%]
+  molto forti (2x mediana) LONG  +4h :    -0.4 [t -0.0|grappoli  513|eventi  1398|mesi+  30%]
+  molto forti (2x mediana) SHORT +4h :    -0.9 [t -0.1|grappoli  446|eventi  1585|mesi+  50%]
+  molto forti (2x mediana) LONG  +12h:   -39.8 [t -2.6|grappoli  304|eventi  1397|mesi+  20%]
+  molto forti (2x mediana) SHORT +12h:   -11.3 [t -0.9|grappoli  277|eventi  1585|mesi+  30%]
+  molto forti (2x mediana) LONG  +24h:  -101.2 [t -3.9|grappoli  216|eventi  1396|mesi+  20%]
+  molto forti (2x mediana) SHORT +24h:   -55.4 [t -2.6|grappoli  195|eventi  1585|mesi+  10%]
+
+ E12 come operazione (mosse forti): stop k ATR1h, uscita a tempo 12h, costi 16 bp
+  stop 1.5 durata  8h: LONG R    -0.2 [t -6.0|grappoli  424|eventi  2931|mesi+  10%]   SHORT R    -0.3 [t -8.8|grappoli  440|eventi  3257|mesi+   0%]
+  stop 1.5 durata 12h: LONG R    -0.2 [t -5.1|grappoli  424|eventi  2931|mesi+  20%]   SHORT R    -0.3 [t -6.5|grappoli  440|eventi  3257|mesi+   0%]
+  stop 1.5 durata 24h: LONG R    -0.2 [t -3.8|grappoli  424|eventi  2930|mesi+  30%]   SHORT R    -0.3 [t -5.4|grappoli  440|eventi  3257|mesi+  10%]
+  stop 2.5 durata  8h: LONG R    -0.2 [t -6.0|grappoli  423|eventi  2930|mesi+   0%]   SHORT R    -0.2 [t -8.2|grappoli  440|eventi  3257|mesi+   0%]
+  stop 2.5 durata 12h: LONG R    -0.2 [t -5.2|grappoli  423|eventi  2930|mesi+  10%]   SHORT R    -0.2 [t -5.8|grappoli  440|eventi  3257|mesi+   0%]
+  stop 2.5 durata 24h: LONG R    -0.2 [t -4.0|grappoli  423|eventi  2928|mesi+  20%]   SHORT R    -0.2 [t -4.3|grappoli  439|eventi  3256|mesi+  20%]
+  stop 4.0 durata  8h: LONG R    -0.1 [t -5.7|grappoli  423|eventi  2930|mesi+  10%]   SHORT R    -0.1 [t -7.8|grappoli  440|eventi  3257|mesi+   0%]
+  stop 4.0 durata 12h: LONG R    -0.1 [t -4.8|grappoli  423|eventi  2930|mesi+  20%]   SHORT R    -0.1 [t -4.3|grappoli  440|eventi  3257|mesi+  10%]
+  stop 4.0 durata 24h: LONG R    -0.1 [t -3.8|grappoli  423|eventi  2928|mesi+  20%]   SHORT R    -0.1 [t -3.4|grappoli  439|eventi  3256|mesi+  20%]

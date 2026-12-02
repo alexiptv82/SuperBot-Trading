@@ -1,0 +1,20 @@
+campione denso: 68652 righe, 27 caratteristiche, 11 mesi
+mese     n     IC lgbm  IC lineare   LONG decimo alto (bp)   SHORT decimo basso (bp)
+03     6696   +0.052    +0.021         -18.1                  +22.5
+04     6480   -0.027    -0.091         -55.2                  -11.6
+05     6696   +0.066    -0.079          -1.1                  +13.8
+06     6480   -0.002    -0.045        -119.2                   +9.1
+07     6696   +0.007    +0.094         -13.8                   +7.0
+08     6696   -0.103    -0.048         +10.2                 -155.8
+09     6480   +0.059    +0.024         +47.4                  -30.8
+10     6597   -0.043    +0.009          -4.9                  -29.6
+
+FUORI CAMPIONE (bp netti per operazione da 12 ore; t robusto a blocchi di 3 giorni):
+  LightGBM  LONG  decimo alto          -19.1 [t -1.1| 75%|n5284]
+  LightGBM  SHORT decimo basso         -22.0 [t -1.2| 50%|n5284]
+  lineare   LONG  decimo alto          -26.9 [t -1.6| 88%|n5284]
+  lineare   SHORT decimo basso         -13.8 [t -1.1| 62%|n5284]
+  momentum  LONG  (12h piu' forte)     -14.9 [t -0.8| 75%|n5284]
+  momentum  SHORT (12h piu' debole)    -20.6 [t -1.7| 62%|n5284]
+  IC medio: LightGBM +0.0012 (mesi + 50%), lineare -0.0145 (mesi + 50%)
+  caratteristiche piu' usate: btc_r24h 13%, atr_ratio 11%, r14d 11%, r3d 9%, r7d 9%, vol24_7d 8%, breadth24 6%, pos7d 5%, btc_r4h 5%, gap_e200 4%

@@ -1,0 +1,4 @@
+regolamenti: 165 (55 giorni), funding medio +0.66 bp, |funding| p90 1.00 bp, massimo 2.7 bp
+ +8h : contro il segno    -1.0 [t -0.1| 50%|n1485]   solo funding estremo (20 %)    -3.9 [t -0.2| 50%|n796]   classifica fra mercati    -0.9 [t -0.3| 50%|n1485]
+ +24h: contro il segno    -1.8 [t -0.1| 50%|n1485]   solo funding estremo (20 %)   -11.0 [t -0.3| 50%|n796]   classifica fra mercati    +0.8 [t +0.2| 50%|n1485]
+ +72h: contro il segno    +5.8 [t +0.1| 50%|n1485]   solo funding estremo (20 %)   -33.4 [t -0.3| 50%|n796]   classifica fra mercati    -7.6 [t -0.5| 50%|n1485]

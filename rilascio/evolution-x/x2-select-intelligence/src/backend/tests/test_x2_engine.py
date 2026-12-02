@@ -332,8 +332,12 @@ def test_portfolio_accounting_is_exact_and_deterministic(ledger):
     by_key = {(r.cand.symbol, r.cand.strategy, r.cand.side, r.cand.at_ms): r for r in ledger}
     for t in a.trades:
         o = by_key[(t.symbol, t.strategy, t.side, t.at_ms)].outcomes[t.mode]
-        assert t.pnl == pytest.approx(t.risk_usd * o.r_net, abs=1e-6)       # USDT = rischio x R, costi inclusi
+        # USDT = rischio x R, costi inclusi. Con ordine limite il prezzo previsto e' quello eseguito: uguaglianza
+        # esatta. A mercato la quantita' nasce dal prezzo noto alla decisione e l'esecuzione e' all'apertura
+        # successiva con slippage: il rischio reale differisce di poco dal preventivo (mai usato il prezzo futuro).
+        assert t.pnl == pytest.approx(t.risk_usd * o.r_net, rel=1e-6 if t.mode != MARKET else 0.08, abs=0.02)
         assert t.risk_usd <= 2000 * 0.043 + 1e-6                            # mai oltre il rischio autorizzato
+        assert 15 <= t.leverage <= 50 and t.margin <= 400 + 1e-6
     assert sum(d[1] for d in a.days) == pytest.approx(sum(t.pnl for t in a.trades))
 
 

@@ -1,0 +1,24 @@
+A  LONG con folla lunga all'estremo (rapporto conti, z a 30 giorni)
+  z>=2.5 stop 3.4% durata 24h: R  -0.006 [t -0.1| 67%|n102]  bp    -2.3  vincenti  42%  stop  34%
+  z>=2.5 stop 3.4% durata 72h: R  -0.065 [t -0.4| 50%|n102]  bp   -23.0  vincenti  36%  stop  58%
+  z>=2.5 stop 2.0% durata 24h: R  -0.091 [t -0.7| 67%|n102]  bp   -19.6  vincenti  36%  stop  54%
+  z>=2.5 stop 2.0% durata 72h: R  -0.056 [t -0.3| 67%|n102]  bp   -12.2  vincenti  26%  stop  73%
+  z>=3.0 stop 3.4% durata 24h: R  +0.250 [t +1.1|  0%|n44]  bp   +89.1  vincenti  48%  stop  30%
+  z>=3.0 stop 3.4% durata 72h: R  +0.185 [t +0.6|  0%|n44]  bp   +65.9  vincenti  43%  stop  50%
+  z>=3.0 stop 2.0% durata 24h: R  +0.474 [t +1.3|  0%|n44]  bp  +102.5  vincenti  43%  stop  50%
+  z>=3.0 stop 2.0% durata 72h: R  +0.357 [t +0.9|  0%|n44]  bp   +77.0  vincenti  34%  stop  64%
+   controllo: LONG senza condizione ogni 24 ore, stop 3,4 %, 72h: R  -0.107 [t -1.0| 82%|n3003]  bp   -38.2  vincenti  34%  stop  55%
+   speculare: SHORT con folla corta all'estremo (z<=-3), stop 3,4 %, 72h: R  +0.026 [t +0.1|100%|n32]  bp    +9.1  vincenti  38%  stop  62%
+
+B  SHORT con open interest in forte crescita (4h) e prezzo in rialzo
+  z>=2.0 stop 3.4% durata 12h: R  -0.048 [t -1.4| 55%|n734]  bp   -17.0  vincenti  47%  stop  20%
+  z>=2.0 stop 3.4% durata 24h: R  -0.041 [t -0.9| 55%|n734]  bp   -14.6  vincenti  46%  stop  32%
+  z>=3.0 stop 3.4% durata 12h: R  -0.032 [t -0.6| 55%|n306]  bp   -11.3  vincenti  46%  stop  25%
+  z>=3.0 stop 3.4% durata 24h: R  +0.025 [t +0.4| 45%|n306]  bp    +8.8  vincenti  50%  stop  33%
+   speculare: LONG con open interest in crescita e prezzo in calo, 24h: R  -0.076 [t -1.5| 64%|n578]  bp   -27.0  vincenti  43%  stop  32%
+
+C  LONG dopo liquidazioni (open interest in crollo in 1h, prezzo in calo)
+  z<=-2.5 stop 3.4% durata 12h: R  +0.002 [t +0.0| 55%|n964]  bp    +0.6  vincenti  47%  stop  16%
+  z<=-2.5 stop 3.4% durata 24h: R  -0.014 [t -0.3| 55%|n964]  bp    -5.0  vincenti  44%  stop  29%
+  z<=-4.0 stop 3.4% durata 12h: R  -0.028 [t -0.5| 73%|n296]  bp    -9.8  vincenti  48%  stop  18%
+  z<=-4.0 stop 3.4% durata 24h: R  +0.007 [t +0.1| 45%|n296]  bp    +2.6  vincenti  43%  stop  29%

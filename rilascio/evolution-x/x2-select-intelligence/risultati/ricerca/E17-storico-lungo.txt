@@ -1,0 +1,35 @@
+4 ore: 2021-01-01 -> 2025-05-31, 9672 candele, 9 mercati
+
+A. TENDENZA (serie storica): segno(passato k) x futuro h
+ k=12h   12h:   +4.8 [t +1.8|anni 5/5|n79030]  24h:   -3.1 [t -0.8|anni 4/5|n79003]  3g:   +6.0 [t +0.8|anni 3/5|n78895]  7g:   +6.1 [t +0.5|anni 3/5|n78679]
+ k=24h   12h:   -3.9 [t -1.3|anni 4/5|n79003]  24h:   -4.4 [t -0.8|anni 4/5|n78976]  3g:   +8.1 [t +0.8|anni 3/5|n78868]  7g:   +4.6 [t +0.3|anni 3/5|n78652]
+ k=3g    12h:   +7.3 [t +2.1|anni 4/5|n78895]  24h:  +11.6 [t +1.8|anni 4/5|n78868]  3g:  +15.6 [t +0.9|anni 4/5|n78760]  7g:   +8.2 [t +0.3|anni 2/5|n78544]
+ k=7g    12h:   +7.7 [t +2.1|anni 4/5|n78679]  24h:  +13.1 [t +1.8|anni 4/5|n78652]  3g:  +21.8 [t +1.0|anni 4/5|n78544]  7g:  +37.6 [t +0.9|anni 4/5|n78328]
+ k=14g   12h:   +9.0 [t +2.3|anni 5/5|n78301]  24h:  +15.3 [t +2.0|anni 5/5|n78274]  3g:  +30.9 [t +1.4|anni 4/5|n78166]  7g:  +45.7 [t +1.0|anni 4/5|n77950]
+ k=28g   12h:   +6.9 [t +1.8|anni 4/5|n77545]  24h:  +13.9 [t +1.8|anni 4/5|n77518]  3g:  +40.7 [t +1.9|anni 4/5|n77410]  7g: +100.3 [t +2.2|anni 5/5|n77194]
+ k=56g   12h:   +3.1 [t +0.8|anni 5/5|n76033]  24h:   +6.7 [t +0.8|anni 5/5|n76006]  3g:  +20.6 [t +0.9|anni 5/5|n75898]  7g:  +52.5 [t +1.1|anni 5/5|n75682]
+ k=112g  12h:   +0.1 [t +0.0|anni 2/5|n73009]  24h:   -0.0 [t -0.0|anni 3/5|n72982]  3g:   -1.9 [t -0.1|anni 3/5|n72874]  7g:  -12.2 [t -0.2|anni 3/5|n72658]
+
+A2. come sopra per lato, k=28g h=7g: dopo rialzo / dopo ribasso (rendimento del mercato)
+   dopo rialzo  +106.8 [t +1.3|anni 3/5|n36428]   dopo ribasso   -94.6 [t -1.3|anni 3/5|n40754]   sempre   +15.3 [t +0.2|anni 3/5|n78706]
+
+B. FORZA RELATIVA: (passato k - media dei mercati) -> (futuro h - media), segno
+ k=24h   24h:   +1.7 [t +0.9|anni 3/5|n78976]  7g:   +0.3 [t +0.1|anni 3/5|n78652]  14g:   +8.2 [t +0.9|anni 3/5|n78274]  
+ k=7g    24h:   +3.2 [t +1.2|anni 4/5|n78652]  7g:   -5.9 [t -0.4|anni 3/5|n78328]  14g:  +28.6 [t +1.2|anni 3/5|n77950]  
+ k=28g   24h:   +2.4 [t +0.8|anni 3/5|n77518]  7g:  +19.4 [t +1.1|anni 3/5|n77194]  14g:  +49.3 [t +1.7|anni 4/5|n76816]  
+ k=56g   24h:   +2.3 [t +0.8|anni 3/5|n76006]  7g:  +17.5 [t +1.0|anni 3/5|n75682]  14g:  +17.2 [t +0.6|anni 3/5|n75304]  
+
+C. CAPITOLAZIONE a 4 ore (calo >= z ATR, volume >= 2x la media di 7 giorni): rendimento successivo (LONG)
+ z>=2.0: 4h:  +48.3 [t +1.6|anni 3/5|n407]  12h:  +83.3 [t +1.6|anni 4/5|n407]  24h:  +58.4 [t +0.8|anni 4/5|n407]  3g:  +48.9 [t +0.6|anni 4/5|n407]  7g:  -47.5 [t -0.4|anni 2/5|n407]
+ speculare (impennata, SHORT) z>=2.0: 4h:  -27.6 [t -1.5|anni 4/5|n439]  12h:  -60.6 [t -2.4|anni 4/5|n439]  24h:  -44.9 [t -1.0|anni 4/5|n439]  3g:  -96.5 [t -1.6|anni 4/5|n438]  7g: -105.1 [t -1.0|anni 3/5|n438]
+ z>=3.0: 4h:  +74.1 [t +2.0|anni 2/2|n134]  12h: +169.9 [t +2.6|anni 2/2|n134]  24h: +105.9 [t +1.0|anni 2/2|n134]  3g: +101.4 [t +0.8|anni 2/2|n134]  7g:  -38.2 [t -0.2|anni 1/2|n134]
+ speculare (impennata, SHORT) z>=3.0: 4h:  -92.1 [t -2.7|anni 2/2|n146]  12h: -104.1 [t -2.6|anni 2/2|n146]  24h:  -42.0 [t -0.7|anni 1/2|n146]  3g:  -76.4 [t -0.9|anni 1/2|n146]  7g:  -61.4 [t -0.4|anni 1/2|n146]
+
+D. RSI a 4 ore estremo: rendimento nel verso dell'inversione
+ RSI<=25 LONG : 24h:  +86.0 [t +1.4|anni 4/5|n1373]  3g:  +40.0 [t +0.4|anni 4/5|n1371]  7g: +205.7 [t +1.6|anni 4/5|n1371]
+ RSI>=75 SHORT: 24h:  -50.7 [t -2.0|anni 4/5|n1714]  3g: -117.2 [t -2.0|anni 4/5|n1714]  7g: -232.1 [t -1.8|anni 3/5|n1714]
+ RSI<=20 LONG : 24h: +240.4 [t +2.8|anni 4/4|n459]  3g: +135.8 [t +0.9|anni 3/4|n459]  7g: +438.2 [t +2.4|anni 4/4|n459]
+ RSI>=80 SHORT: 24h:   -9.1 [t -0.2|anni 3/5|n626]  3g: -140.0 [t -1.7|anni 4/5|n626]  7g: -375.1 [t -2.6|anni 3/5|n626]
+
+E. per anno, tendenza k=28g -> h=7g (bp):
+   2021: +222  2022: +66  2023: +82  2024: +88  2025: +46

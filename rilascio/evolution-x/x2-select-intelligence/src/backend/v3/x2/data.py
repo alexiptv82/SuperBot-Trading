@@ -7,9 +7,10 @@ non valide le caratteristiche calcolate a cavallo di un buco).
 from __future__ import annotations
 
 import csv
+from array import array
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Sequence
+from typing import Optional, Sequence
 
 M5, M15, H1, H4 = 300_000, 900_000, 3_600_000, 14_400_000
 
@@ -46,15 +47,37 @@ class Series:
         return Series(self.step_ms, self.t[:n], self.o[:n], self.h[:n], self.l[:n], self.c[:n], self.v[:n])
 
 
-def load_csv(path, step_ms: int) -> Series:
-    """CSV del laboratorio (``fetch_candles``): open_time_ms, open, high, low, close, volume."""
-    s = Series(step_ms)
+def load_csv(path, step_ms: int, start_ms: Optional[int] = None, end_ms: Optional[int] = None,
+             into: Optional[Series] = None) -> Series:
+    """CSV del laboratorio (``fetch_candles``): open_time_ms, open, high, low, close, volume.
+
+    ``start_ms``/``end_ms``: entrano in memoria SOLO le candele con ``start_ms <= apertura`` e chiusura ``<= end_ms``
+    (cio' che sta fuori dal periodo consentito non viene letto: e' cosi' che un periodo riservato resta riservato).
+    ``into``: prosegue una serie gia' caricata (file successivi dello stesso mercato, in ordine di tempo)."""
+    s = into if into is not None else Series(step_ms, array("q"), array("d"), array("d"), array("d"), array("d"),
+                                             array("d"))
     with Path(path).open(newline="", encoding="utf-8") as f:
         rows = csv.reader(f)
         if next(rows) != ["open_time_ms", "open", "high", "low", "close", "volume"]:
             raise ValueError("invalid_header")
         for r in rows:
-            s.append(int(r[0]), float(r[1]), float(r[2]), float(r[3]), float(r[4]), float(r[5]))
+            t = int(r[0])
+            if (start_ms is not None and t < start_ms) or (end_ms is not None and t + step_ms > end_ms):
+                continue
+            s.append(t, float(r[1]), float(r[2]), float(r[3]), float(r[4]), float(r[5]))
+    return s
+
+
+def load_market(dirs: Sequence, symbol: str, step_ms: int = M5, start_ms: Optional[int] = None,
+                end_ms: Optional[int] = None) -> Series:
+    """Lo stesso mercato da piu' cartelle in ordine di tempo (storico esteso + storico recente)."""
+    s = None
+    for d in dirs:
+        path = Path(d) / f"{symbol}_{step_ms // 60_000}m.csv"
+        if path.exists():
+            s = load_csv(path, step_ms, start_ms, end_ms, into=s)
+    if s is None:
+        raise FileNotFoundError(symbol)
     return s
 
 

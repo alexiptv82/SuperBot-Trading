@@ -1,0 +1,35 @@
+ricerca: 18587 candidati eseguiti con ordine limite (tutte le strategie)
+ LONG : netto  -0.066 [t -1.1| 64%|n8273]  lordo -0.011  costi 0.056 R  stop mediano 144 bp  stop iniziale colpito 58%  MFE mediano 0.94 R  MFE>=1R 49%  MFE>=2R 22%  MAE mediano 1.02 R  durata mediana 6.0 h
+ SHORT: netto  -0.015 [t -0.2| 55%|n10314]  lordo +0.040  costi 0.056 R  stop mediano 137 bp  stop iniziale colpito 56%  MFE mediano 1.01 R  MFE>=1R 50%  MFE>=2R 23%  MAE mediano 1.01 R  durata mediana 6.2 h
+
+ per regime (netto R, n):
+  MIXED       LONG -0.134 (  579)   SHORT -0.107 (  586)
+  RANGE       LONG -0.109 ( 1605)   SHORT -0.090 ( 1949)
+  SHOCK       LONG -0.199 (  103)   SHORT -0.393 (   77)
+  SQUEEZE     LONG -0.285 (  485)   SHORT -0.143 (  601)
+  TREND_DOWN  LONG +0.049 (  321)   SHORT +0.030 ( 6930)
+  TREND_UP    LONG -0.030 ( 5180)   SHORT -0.078 (  171)
+
+ per strategia (netto R, n):
+  S1_PULLBACK   LONG -0.052 ( 3060)   SHORT +0.013 ( 4295)
+  S2_SQUEEZE    LONG -0.104 ( 1440)   SHORT -0.012 ( 1887)
+  S3_RELSTR     LONG -0.086 ( 1215)   SHORT -0.059 ( 1117)
+  S4_RANGE      LONG -0.261 (  130)   SHORT -0.155 (  142)
+  S6_MOMENTUM   LONG -0.056 ( 1946)   SHORT -0.034 ( 2652)
+  S7_MACRO_DIP  LONG +0.018 (  482)   SHORT -0.051 (  221)
+
+ per mese: rendimento di BTC, poi netto R di LONG e SHORT (n)
+  12: BTC   -2.1 %   LONG -0.395 ( 307)   SHORT -0.276 ( 704)
+  01: BTC   -4.8 %   LONG +0.065 ( 852)   SHORT +0.286 (1130)
+  02: BTC  -21.8 %   LONG -0.405 ( 231)   SHORT +0.231 (1411)
+  03: BTC   +1.4 %   LONG -0.286 ( 882)   SHORT +0.101 ( 914)
+  04: BTC  +13.5 %   LONG -0.239 ( 901)   SHORT -0.575 ( 542)
+  05: BTC   -2.5 %   LONG +0.067 ( 680)   SHORT -0.113 ( 948)
+  06: BTC  -18.4 %   LONG -0.346 ( 399)   SHORT +0.123 (1509)
+  07: BTC   +7.5 %   LONG -0.067 (1211)   SHORT -0.279 ( 581)
+  08: BTC  +19.9 %   LONG +0.202 (1011)   SHORT -0.224 ( 693)
+  09: BTC   +7.7 %   LONG +0.099 (1389)   SHORT -0.351 ( 503)
+  10: BTC   -7.6 %   LONG -0.218 ( 410)   SHORT +0.015 (1379)
+
+ SHORT nei mesi in cui BTC scende:  +0.078 [t +0.8| 67%|n7081]   LONG nei mesi in cui BTC sale:  -0.039 [t -0.5| 60%|n5394]
+ SHORT nei mesi in cui BTC sale:    -0.221 [t -2.3| 80%|n3233]   LONG nei mesi in cui BTC scende:  -0.119 [t -1.4| 67%|n2879]

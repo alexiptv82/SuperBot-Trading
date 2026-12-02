@@ -1,0 +1,10 @@
+ricerca: 2010 candele a 4 ore, 9 mercati; ATR giornaliero mediano 4.9 %
+T  TENDENZA a 28 giorni confermata a 7 giorni (tutte le 42 fasi di partenza, per non dipendere dal giorno)
+  stop 1 ATR giorn., 3 giorni                    R -0.008 [t -0.1|mesi+ 5/11|n3436]  bp    +0.5  vincenti  42%  stop  32%
+  stop 1 ATR giorn., 7 giorni                    R +0.008 [t +0.0|mesi+ 4/11|n3388]  bp    -5.2  vincenti  36%  stop  52%
+  stop 2 ATR giorn., 3 giorni                    R -0.008 [t -0.2|mesi+ 4/11|n3429]  bp    -1.1  vincenti  45%  stop  10%
+  stop 2 ATR giorn., 7 giorni                    R -0.009 [t -0.1|mesi+ 3/11|n3360]  bp    -9.0  vincenti  43%  stop  24%
+  stop STRETTO 3,4 % (leva autorizzata), 3 giorni R -0.010 [t -0.1|mesi+ 5/11|n3442]  bp    -3.6  vincenti  36%  stop  49%
+  stop STRETTO 3,4 % (leva autorizzata), 7 giorni R -0.007 [t -0.0|mesi+ 4/11|n3412]  bp    -2.5  vincenti  28%  stop  67%
+  solo LONG, 1 ATR, 3 giorni                     R -0.081 [t -1.0|mesi+ 3/9|n1638]  bp   -39.8  vincenti  38%  stop  36%
+  solo SHORT, 1 ATR, 3 giorni                    R +0.059 [t +0.4|mesi+ 4/10|n1798]  bp   +37.3  vincenti  46%  stop  29%

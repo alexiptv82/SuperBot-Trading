@@ -1,5 +1,8 @@
 # Evolution X 2.0 — Select Intelligence · Blocco 1 (02/12/2026)
 
+> **Aggiornamento del 02/12 sera:** i numeri di questo blocco sono superati da `BLOCCO-2-3.md` (replay corretto, 11 mesi di
+> ricerca, nuova ripartizione dei periodi: l'«ultimo terzo» qui citato non è più la riserva).
+
 Stato: **laboratorio**. Nulla installato, collaudo V3 invariato, nessuna spesa AI. Sorgente di sviluppo: copia locale
 `wt-x2`, ramo `x2/select-intelligence` (base = stage installato `529095dce691e191`), commit `8b47412`.
 Qui: `src/` (file nuovi, leggibili), `evx-x2-blocco1.patch` (differenza completa rispetto alla base), `risultati/`.

@@ -84,16 +84,20 @@ def simulate(s5: Series, k0: int, cand: Candidate, mode: str, cost: CostModel, f
         off = 0.0 if mode == LIMIT_CLOSE else cost.pullback_atr * cand.atr15
         limit = cand.ref_price - side * off
         exp = cost.limit_expiry_bars if mode == LIMIT_CLOSE else cost.pullback_expiry_bars
-        kf = None
+        kf, cut = None, k0 + exp > n                            # la finestra dell'ordine supera la fine dei dati
         for k in range(k0, min(k0 + exp, n)):
             if k > k0 and s5.t[k] - s5.t[k - 1] != s5.step_ms:
-                break                                           # buco: l'ordine si considera ritirato
+                cut = True                                      # buco: non si sa che cosa sia successo
+                break
             through = (s5.l[k] < limit * (1 - cost.limit_pen_bp / 1e4)) if side == 1 else \
                       (s5.h[k] > limit * (1 + cost.limit_pen_bp / 1e4))
             if through:
                 kf = k
                 break
         if kf is None:
+            if cut:                                             # non e' un «non eseguito» genuino: non conta e non insegna
+                out.truncated, out.reason = True, "truncated"
+                return out
             out.release_ms = cand.at_ms + exp * s5.step_ms
             return out
         fill, fee_in, slip_in, favorable_from = limit, cost.maker_bp, 0.0, kf + 1
@@ -107,7 +111,9 @@ def simulate(s5: Series, k0: int, cand: Candidate, mode: str, cost: CostModel, f
     hold_ms = None if plan.max_hold_hours is None else plan.max_hold_hours * 3_600_000
     exit_fee = cost.taker_bp
     limit_fee = cost.maker_bp if cost.tp_maker else cost.taker_bp
-    be_px = fill + side * fill * (fee_in + exit_fee + cost.slip_bp) / 1e4      # pareggio comprensivo dei costi
+    # pareggio come il servizio delle uscite (``exits.protected_stop``): due commissioni piene + slippage dello stop,
+    # qualunque sia stata la commissione d'ingresso effettiva
+    be_px = fill + side * fill * (2 * cost.taker_bp + cost.slip_bp) / 1e4
 
     def protected(best: float) -> tuple:
         stop, kind = stop0, "stop"
@@ -175,7 +181,7 @@ def simulate(s5: Series, k0: int, cand: Candidate, mode: str, cost: CostModel, f
     if remaining > 0:                                           # storia finita o buco: non e' un esito
         out.truncated = True
         out.reason = "truncated"
-        leg(last, remaining, s5.c[last], "truncated", 0.0)
+        leg(last, remaining, s5.c[last], "truncated", exit_fee)
     out.exit_ms = out.legs[-1][0]
     fund = 0.0
     for ms, rate in _funding_between(funding, out.fill_ms, out.exit_ms):

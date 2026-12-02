@@ -1,0 +1,19 @@
+ricerca: 19936 candidati (MARKET), 39 caratteristiche, mesi 11; R medio -0.059
+mese    n    B0      B1 (n)        L1 (n)        L2 top20%    IC
+03    1889  -0.106  +0.051 ( 956)  -0.118 ( 782)  -0.409 ( 125)  +0.062
+04    1567  -0.392  -0.530 ( 605)  -0.472 ( 574)  -0.640 (  97)  +0.065
+05    1772  -0.052  -0.150 ( 837)  -0.191 ( 774)  -0.105 ( 407)  +0.038
+06    2048  +0.012  +0.154 (1270)  -0.002 ( 736)  -0.034 ( 488)  -0.003
+07    1954  -0.171  -0.384 ( 443)  -0.340 ( 500)  -0.291 ( 175)  -0.105
+08    1851  -0.009  -0.245 ( 473)  -0.027 ( 196)  -0.041 ( 121)  +0.006
+09    1991  -0.038  -0.517 ( 283)  +0.008 ( 362)  +0.057 ( 248)  +0.098
+10    1915  -0.044  -0.043 ( 291)  -0.255 ( 547)  -0.298 ( 447)  -0.209
+
+FUORI CAMPIONE, tutti i mesi di prova (R netto per operazione; t robusto a blocchi di 3 giorni):
+  tutti i candidati             -0.093 [t -1.8| 88%|n14987]
+  base semplice (gruppi > 0)    -0.126 [t -1.3| 75%|n5158]
+  LightGBM previsione > 0       -0.184 [t -2.6| 88%|n4471]
+  LightGBM 20 % migliore        -0.165 [t -1.7| 88%|n2108]
+  LightGBM 20 % peggiore        -0.021 [t -0.3| 50%|n3669]
+  IC medio -0.0059 (mesi positivi 62%)
+  caratteristiche piu' usate: ret7d 14%, ret14d 10%, adx1h 9%, ret7d_dir 8%, atr_ratio 7%, ret14d_dir 6%, atr1h_bp 5%, atr15_bp 5%, rsi1h 3%, ret24h_dir 3%, hour 3%, breadth 3%

@@ -1,0 +1,13 @@
+E24 esplosione di volatilita' (ATR 4h / media 7 giorni >= 1,5), stop 3,4 %, costi 16 bp + funding ipotizzato
+  12h LONG  sul segnale        R +0.036 [t +0.4|mesi+ 2/6|n459]  bp  +13.0
+  12h SHORT sul segnale        R -0.230 [t -3.2|mesi+ 2/6|n459]  bp  -81.9
+  12h LONG  senza condizione   R -0.067 [t -3.1|mesi+ 2/11|n17613]  bp  -23.7
+  24h LONG  sul segnale        R +0.042 [t +0.2|mesi+ 3/6|n459]  bp  +14.9
+  24h SHORT sul segnale        R -0.207 [t -1.6|mesi+ 3/6|n459]  bp  -73.8
+  24h LONG  senza condizione   R -0.086 [t -2.2|mesi+ 2/11|n17586]  bp  -30.5
+
+E25 inversione del residuo rispetto a BTC (estremi), LONG il piu' debole / SHORT il piu' forte, 24 ore, 32 bp
+  soglia media + 0 dev.: netto   -31.1 bp [t -1.0|mesi+ 5/10|n2612]  (lordo +0.9)
+  soglia media + 1 dev.: netto    +3.4 bp [t +0.1|mesi+ 5/9|n960]  (lordo +35.4)
+  soglia media + 2 dev.: netto   +79.1 bp [t +0.9|mesi+ 5/8|n446]  (lordo +111.1)
+  soglia media + 3 dev.: netto  +148.5 bp [t +1.1|mesi+ 3/6|n213]  (lordo +180.5)
