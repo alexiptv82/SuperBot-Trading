@@ -1,3 +1,11 @@
+## 02/12/2026 05:49 Europe/Rome — Checkpoint doppio: prima operazione riferita, revisione V3 e riallineamento Library
+- Voce: [diario/2026-12-02_0549_checkpoint-doppio-prima-operazione-revisione-v3.md](diario/2026-12-02_0549_checkpoint-doppio-prima-operazione-revisione-v3.md).
+- Novità: il proprietario riferisce la prima posizione in perdita e giudica EVX troppo frenato; simbolo/PnL/causa non verificati in questa esecuzione. Ricostruzione sola lettura pronta, non provata eseguita.
+- Revisione verificata: nessun edge dimostrato per Falco/Toro/Brain; Brain V3 98 operazioni, lordo +658, commissioni 857, netto −199. Proposta V3 solo analisi: scanner 27 mercati/15 min, confronto candidati, prompt con stop minimo, selettività per esposizione; nulla attivato.
+- Collaudo PAPER: decisione registrata fino al 03/12 15:19:20 UTC senza modifiche operative; nessun controllo live VPS in questo checkpoint.
+- RC84 #80 invariata open/draft/non merged; extbackup `3dc2116...` preparato non installato; age `ESITO: VERIFICA OK` resta prova locale PC, non VPS/off-host.
+- Library risultava ferma alla v179 del 30/11: questo checkpoint ne dispone il riallineamento preservando tutto lo storico.
+
 ## 02/12/2026 — Revisione strategica EVX e proposta V3 (solo analisi, nulla modificato)
 - Voce: [diario/2026-12-02_0502_revisione-strategica-evx-v3.md](diario/2026-12-02_0502_revisione-strategica-evx-v3.md).
 - **Classici:** nessun vantaggio dimostrato.
