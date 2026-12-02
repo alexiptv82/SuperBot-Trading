@@ -2731,6 +2731,18 @@ def v3_pronto(pipeline_pronto, monkeypatch):
     host, att = pipeline_pronto
     assert T.main(['pipeline'], host=host) == 0
     assert T.main(['collaudo-termina'], host=host) == 0
+    return _prepara_v3(host, att, monkeypatch)
+
+
+@pytest.fixture
+def v2_in_corso(pipeline_pronto, monkeypatch):
+    """Oggi: collaudo V2 in corso (pipeline), pacchetto V3 pronto."""
+    host, att = pipeline_pronto
+    assert T.main(['pipeline'], host=host) == 0
+    return _prepara_v3(host, att, monkeypatch)
+
+
+def _prepara_v3(host, att, monkeypatch):
     pk = T.HERE
     (pk / 'v3').mkdir()
     prop = {'id': T.V3_PROPOSTA, 'text': 'V3', 'action': 'new_version', 'version': 'V3', 'parent': 'V2',
@@ -2739,7 +2751,8 @@ def v3_pronto(pipeline_pronto, monkeypatch):
     file_v3 = {}
     for rel, txt in (('v3/evx-v3-20261202.patch', 'v3p'), ('v3/messaggio-commit.txt', 'v3m'),
                      ('v3/superbot-evx-ops', 'OPS V3\n'), ('v3/collector.py', 'COLLECTOR V3\n'),
-                     ('v3/strategia-v3.json', json.dumps(prop))):
+                     ('v3/strategia-v3.json', json.dumps(prop)), ('v3/statistiche_collaudo.py', 'print(1)'),
+                     ('v3/ricostruisci_operazioni.py', 'print(2)')):
         (pk / rel).write_text(txt)
         file_v3[rel] = T.sha256_file(pk / rel)
     monkeypatch.setattr(T, 'FILE_V3', file_v3)
@@ -2762,7 +2775,12 @@ def v3_pronto(pipeline_pronto, monkeypatch):
                         lambda h, r, a=None: src if a and a.get('registro') == 'v3_utc' else prima(h, r, a))
     vecchio = host._dispatch
 
+    host.rapporto_cmd = []
+
     def dispatch(cmd):
+        if cmd[:2] == ['sh', '-c'] and 'runuser -u superbot-evx-brain' in cmd[2]:
+            host.rapporto_cmd.append(cmd[2])
+            return host._cp(json.dumps({'riepilogo': {'aperture_PAPER': 1}}))
         out = vecchio(cmd)
         if cmd[0] == '/usr/local/sbin/superbot-evx-ops':          # lo strumento V3 riconosce lo stage V3
             st = json.loads(out.stdout)
@@ -2776,14 +2794,29 @@ def v3_pronto(pipeline_pronto, monkeypatch):
     host.strategia_rifiutata = False
     sleep = host.sleep
 
+    # journal della run (solo le tabelle lette da transizione.py): versioni di strategia scritte dal runner finto
+    import sqlite3
+    with sqlite3.connect(run / 'journal.db') as db:
+        db.execute('CREATE TABLE v3_events(seq INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, payload_json TEXT)')
+    host.runner_fermo = False
+
+    def scrivi_evento(kind, payload):
+        with sqlite3.connect(run / 'journal.db') as db:
+            db.execute('INSERT INTO v3_events(kind, payload_json) VALUES(?, ?)', (kind, json.dumps(payload)))
+    host.scrivi_evento = scrivi_evento
+
     def sleep_e_runner(s):
-        """Il runner applica la richiesta di strategia fra due tick (anche in pausa)."""
+        """Il runner applica la richiesta di strategia fra due tick (anche in pausa) e la scrive nel journal."""
         req = run / 'strategy_request.json'
-        if req.exists():
+        if req.exists() and not host.runner_fermo:
             r = json.loads(req.read_text())
             p = r['proposal']
             host.strategie.append(p)
             ok = not host.strategia_rifiutata
+            if ok:
+                if p['action'] == 'new_version':
+                    scrivi_evento('strategy_version', {'version': p['version'], 'parent': p['parent']})
+                scrivi_evento('strategy_switch', {'from': p['parent'], 'to': p['version']})
             (run / 'strategy_result.json').write_text(json.dumps(
                 {'ok': ok, 'from': p['parent'], 'to': p['version']} if ok else {'ok': False, 'error': 'rifiutata'}))
             req.unlink()
@@ -2908,3 +2941,203 @@ def test_finestra_della_sonda_v3_su_giri_da_15_minuti(v3_pronto):
     host.ora = base + 15 * 60_000 + 5_000          # 5 s dopo l'inizio di un giro da 15 minuti
     attesa = T._attendi_finestra_sonda(host, reg(host), T.CICLO_V3_MS)
     assert attesa == 40_000
+
+
+
+def _restart(host):
+    return [c[2] for c in host.calls if c[:2] == ['systemctl', 'restart']]
+
+
+def test_v3_ripresa_dopo_sonda_fallita_senza_reinstallare(v3_pronto):
+    host, a3 = v3_pronto
+    host.prova = dict(PROVA_V3, ok=False, error='soglie')
+    assert T.main(['v3'], host=host) == 1
+    s = reg(host).stato()
+    assert s['v3_utc'] and s['evx_stage'] == a3['stage_nuovo'] and not s.get('v3_attiva_utc')
+    host.calls.clear()
+    host.prova = dict(PROVA_V3)
+    assert T.main(['v3'], host=host) == 0                       # ripresa: sonda e attivazione, nessuna installazione
+    assert _restart(host) == [] and reg(host).stato()['v3_attiva_utc']
+    assert [p['version'] for p in host.strategie] == ['V3']
+    assert T.versioni_journal(host) == ('V3', {'V2', 'V3'})
+
+
+def test_v3_richiesta_non_applicata_in_tempo_si_ritira_e_si_riprende(v3_pronto):
+    host, a3 = v3_pronto
+    host.runner_fermo = True
+    assert T.main(['v3'], host=host) == 1
+    assert not host.p(T.RUN_EVX + '/strategy_request.json').exists()          # ritirata: nessuna attivazione tardiva
+    assert T.versioni_journal(host) == ('V2', {'V2'}) and not reg(host).stato().get('v3_attiva_utc')
+    host.runner_fermo = False
+    host.calls.clear()
+    assert T.main(['v3'], host=host) == 0 and _restart(host) == []
+    assert T.versioni_journal(host)[0] == 'V3'
+
+
+def test_v3_ripresa_con_versione_gia_registrata_o_gia_attiva(v3_pronto):
+    host, a3 = v3_pronto
+    host.prova = dict(PROVA_V3, ok=False)
+    assert T.main(['v3'], host=host) == 1
+    host.prova = dict(PROVA_V3)
+    host.scrivi_evento('strategy_version', {'version': 'V3', 'parent': 'V2'})   # registrata, non attiva
+    assert T.main(['v3'], host=host) == 0
+    assert [(p['action'], p['version']) for p in host.strategie] == [('activate', 'V3')]
+    assert T.versioni_journal(host)[0] == 'V3'
+
+
+def test_v3_gia_attiva_nel_journal_nessuna_nuova_richiesta(v3_pronto):
+    host, a3 = v3_pronto
+    host.prova = dict(PROVA_V3, ok=False)
+    assert T.main(['v3'], host=host) == 1
+    host.prova = dict(PROVA_V3)
+    host.scrivi_evento('strategy_version', {'version': 'V3', 'parent': 'V2'})
+    host.scrivi_evento('strategy_switch', {'from': 'V2', 'to': 'V3'})
+    assert T.main(['v3'], host=host) == 0 and host.strategie == []
+    assert T.main(['v3'], host=host) == 1                                          # attiva: non si ripete
+
+
+def test_v3_ripresa_rifiutata_con_posizioni_o_budget(v3_pronto):
+    host, a3 = v3_pronto
+    host.prova = dict(PROVA_V3, ok=False)
+    assert T.main(['v3'], host=host) == 1
+    host.prova = dict(PROVA_V3)
+    host.posizioni = [{'symbol': 'BTCUSDT'}]
+    assert T.main(['v3'], host=host) == 1 and host.strategie == []
+
+
+def _collaudo_v3_avviato(host):
+    assert T.main(['v3'], host=host) == 0
+    assert T.main(['collaudo-v3'], host=host) == 0
+    return reg(host).stato()['collaudo']
+
+
+def _scan(at, scanned=27):
+    return {'at_ms': at, 'slot_ms': at - 20_000, 'scanned': scanned, 'errors': 27 - scanned, 'cards': 0,
+            'candidates': 0, 'admitted': 0}
+
+
+@pytest.mark.parametrize('caso,atteso,fermato', [
+    ('scanner_senza_setup', 'verificato', False),       # V3 sana senza candidati: NON si ferma
+    ('scanner_vecchio', 'fermato', True),
+    ('scanner_prima_avvio', 'fermato', True),
+    ('copertura_bassa', 'fermato', True),
+    ('guasto', 'fermato', True),
+])
+def test_verifica_dal_vivo_v3_distingue_scanner_e_ai(v3_pronto, caso, atteso, fermato):
+    host, a3 = v3_pronto
+    col = _collaudo_v3_avviato(host)
+    host.ora = col['inizio_ms'] + 126 * 60_000                                   # ultimo controllo (125 minuti)
+    an = {'status': 'scanner_no_setup', 'last_analysed': 0, 'last_ai_ms': None, 'last_scan': _scan(host.ora - 60_000)}
+    if caso == 'scanner_vecchio':
+        an['last_scan'] = _scan(host.ora - 50 * 60_000)
+    elif caso == 'scanner_prima_avvio':
+        an['last_scan'] = _scan(col['inizio_ms'] - 1)
+    elif caso == 'copertura_bassa':
+        an['last_scan'] = _scan(host.ora - 60_000, scanned=20)
+    elif caso == 'guasto':
+        an['status'] = 'starved'
+    host.analisi = an
+    assert T.collaudo_verifica(host, reg(host)) == atteso
+    s = reg(host).stato()
+    assert bool(s['collaudo'].get('terminato_utc')) == fermato
+    if not fermato:
+        assert s['collaudo']['verificato_dal_vivo'] and not s['collaudo'].get('ai_verificata_dal_vivo')
+        assert 'prosegue' in s['collaudo']['ai_verifica_nota']
+
+
+def test_verifica_dal_vivo_v3_registra_le_chiamate_ai_a_parte(v3_pronto):
+    host, a3 = v3_pronto
+    col = _collaudo_v3_avviato(host)
+    host.ora = col['inizio_ms'] + 36 * 60_000
+    host.analisi = {'status': 'scanner_no_setup', 'last_analysed': 0, 'last_ai_ms': None,
+                    'last_scan': _scan(host.ora - 30_000)}
+    assert T.collaudo_verifica(host, reg(host)) == 'verificato'                   # scanner verificato, AI non ancora
+    host.ora += 30 * 60_000
+    host.analisi = {'status': 'ok', 'last_analysed': 2, 'last_ai_ms': host.ora - 10_000,
+                    'last_scan': _scan(host.ora - 10_000)}
+    assert T.collaudo_verifica(host, reg(host)) == 'verificato'
+    c = reg(host).stato()['collaudo']
+    assert c['ai_verificata_dal_vivo'] and c['verifica_ai']['last_analysed'] == 2
+    assert T.collaudo_verifica(host, reg(host)) == 'nulla da fare'
+
+
+def test_verifica_dal_vivo_v2_invariata(pipeline_pronto):
+    host, att = pipeline_pronto
+    assert T.main(['pipeline'], host=host) == 0
+    col = reg(host).stato()['collaudo']
+    host.ora = col['inizio_ms'] + 126 * 60_000
+    host.analisi = {'status': 'scanner_no_setup', 'last_analysed': 0}       # in V2 non vale: si ferma come prima
+    assert T.collaudo_verifica(host, reg(host)) == 'fermato'
+
+
+
+def test_passa_a_v3_comando_unico_dalla_v2_in_corso_al_collaudo_v3(v2_in_corso):
+    host, a3 = v2_in_corso
+    assert not reg(host).stato()['collaudo'].get('terminato_utc')
+    assert T.main(['passa-a-v3'], host=host) == 0
+    s = reg(host).stato()
+    # rapporto V2 in sola lettura come superbot-evx-brain, poi V2 terminata e conservata
+    assert len(host.rapporto_cmd) == 2 and all('python -I -' in c for c in host.rapporto_cmd)
+    rap = json.loads(Path(s['rapporto_v2']).read_text())
+    assert rap['statistiche']['riepilogo']['aperture_PAPER'] == 1
+    prec = s['collaudi_precedenti'][-1]
+    assert prec['terminato_utc'] and 'passaggio alla V3' in prec['motivo']
+    # V3 installata (uscite per prime), sonda una sola volta, strategia attiva, collaudo V3 in corso
+    assert s['evx_stage'] == a3['stage_nuovo'] and s['v3_attiva_utc']
+    assert sum(1 for c in host.calls if c and c[0] == 'systemd-run') == 1
+    _uscite_prima_e_sane(host)
+    col = s['collaudo']
+    assert col['motivo_ripartenza'] == 'collaudo PAPER della V3' and col['tetto_totale_usd'] == '3.00'
+    assert col['tetti_giornalieri_usd'] == {'deepseek': '1.00', 'claude': '0.50'}
+    assert not host.p(T.RUN_EVX + '/pause.flag').exists()
+    assert T.main(['passa-a-v3'], host=host) == 1                                   # collaudo V3 gia' in corso
+
+
+def test_passa_a_v3_attende_la_chiusura_naturale_delle_posizioni(v2_in_corso):
+    host, a3 = v2_in_corso
+    host.posizioni = [{'symbol': 'ETHUSDT'}]
+    attese = []
+    sleep = host.sleep
+
+    def chiude_dopo(s):
+        attese.append(s)
+        if attese.count(T.PASSO_POSIZIONI_S) == 5:
+            host.posizioni = []                     # chiusura naturale (stop o target) dal servizio delle uscite
+        sleep(s)
+    host.sleep = chiude_dopo
+    assert T.main(['passa-a-v3'], host=host) == 0
+    assert attese.count(T.PASSO_POSIZIONI_S) == 5                     # attesa a passi di 60 s, poi prosegue
+    run = host.p(T.RUN_EVX)
+    assert not list(run.glob('close_request*')) and not list(run.glob('*close*.json'))      # mai chiusure forzate
+
+
+def test_passa_a_v3_posizioni_oltre_il_tempo_massimo_e_ripresa(v2_in_corso, monkeypatch):
+    host, a3 = v2_in_corso
+    host.posizioni = [{'symbol': 'ETHUSDT'}]
+    monkeypatch.setattr(T, 'ATTESA_POSIZIONI_S', 300)
+    assert T.main(['passa-a-v3'], host=host) == 1
+    s = reg(host).stato()
+    assert s['collaudo']['terminato_utc'] and s['evx_stage'] != a3['stage_nuovo']   # V2 ferma, nulla installato
+    host.posizioni = []
+    assert T.main(['passa-a-v3'], host=host) == 0                                  # ripresa: niente secondo rapporto
+    assert len(host.rapporto_cmd) == 2 and reg(host).stato()['v3_attiva_utc']
+
+
+def test_passa_a_v3_sonda_fallita_e_ripresa(v2_in_corso):
+    host, a3 = v2_in_corso
+    host.prova = dict(PROVA_V3, ok=False)
+    assert T.main(['passa-a-v3'], host=host) == 1
+    s = reg(host).stato()
+    assert s['v3_utc'] and not s.get('v3_attiva_utc') and host.p(T.RUN_EVX + '/pause.flag').exists()
+    assert not host.p(T.AUTH_EVX).exists()                                          # nessuna spesa
+    host.prova = dict(PROVA_V3)
+    host.calls.clear()
+    assert T.main(['passa-a-v3'], host=host) == 0 and _restart(host).count(USCITE) == 0
+    assert reg(host).stato()['collaudo']['motivo_ripartenza'] == 'collaudo PAPER della V3'
+
+
+def test_passa_a_v3_rifiutato_con_pacchetto_alterato_senza_toccare_la_v2(v2_in_corso):
+    host, a3 = v2_in_corso
+    (T.HERE / 'v3/statistiche_collaudo.py').write_text('alterato')
+    assert T.main(['passa-a-v3'], host=host) == 1
+    assert not reg(host).stato()['collaudo'].get('terminato_utc') and host.rapporto_cmd == []

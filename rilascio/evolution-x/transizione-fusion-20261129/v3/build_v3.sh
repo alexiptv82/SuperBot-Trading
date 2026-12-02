@@ -82,6 +82,9 @@ OPS=$(sha256sum "$PK/v3/superbot-evx-ops" | cut -d' ' -f1)
 PATCH=$(sha256sum "$PK/v3/evx-v3-20261202.patch" | cut -d' ' -f1)
 MSG=$(sha256sum "$PK/v3/messaggio-commit.txt" | cut -d' ' -f1)
 STRAT=$(sha256sum "$PK/v3/strategia-v3.json" | cut -d' ' -f1)
+cp "$PK/statistiche_collaudo.py" "$PK/ricostruisci_operazioni.py" "$PK/v3/"
+STAT=$(sha256sum "$PK/v3/statistiche_collaudo.py" | cut -d' ' -f1)
+RICOS=$(sha256sum "$PK/v3/ricostruisci_operazioni.py" | cut -d' ' -f1)
 # transizione.py: valori della pipeline (gia' installata) + valori della V3
 python3 - "$SP/pipeline-tmpl/transizione.py.tmpl" "$PK/transizione.py" "$PV" <<PY
 import json, sys
@@ -93,7 +96,8 @@ for k, val in {'__ALBERO__': v['albero'], '__COMMIT__': v['commit'], '__STAGE__'
                '__SHA_OPS__': v['sha']['ops'], '__SHA_COLLECTOR__': v['sha']['collector'],
                '__V3_ALBERO__': '$ALBERO', '__V3_COMMIT__': '$COMMIT', '__V3_STAGE__': '$STAGE', '__V3_SHORT__': '$SHORT',
                '__V3_SHA_PATCH__': '$PATCH', '__V3_SHA_MSG__': '$MSG', '__V3_SHA_OPS__': '$OPS',
-               '__V3_SHA_COLLECTOR__': '$COL', '__V3_SHA_STRATEGIA__': '$STRAT', '__V3_PROPOSTA_ID__': '$PROPOSTA'}.items():
+               '__V3_SHA_COLLECTOR__': '$COL', '__V3_SHA_STRATEGIA__': '$STRAT', '__V3_PROPOSTA_ID__': '$PROPOSTA',
+               '__V3_SHA_STAT__': '$STAT', '__V3_SHA_RICOS__': '$RICOS'}.items():
     s = s.replace(k, val)
 open(dst, 'w').write(s)
 PY
@@ -106,22 +110,22 @@ cat > "$SP/v3-valori.json" <<J
 J
 cat "$SP/v3-valori.json"
 cat > "$PK/COMANDO-V3.txt" <<C
-# EVOLUTION X V3 SPERIMENTALE (02/12/2026): DA ESEGUIRE SOLO DOPO L'APPROVAZIONE OPERATIVA DEL PROPRIETARIO,
-# DOPO LA FINE DEL COLLAUDO V2 (03/12 15:19:20 UTC) E CON EVX SENZA POSIZIONI APERTE.
+# EVOLUTION X V3: PASSAGGIO ANTICIPATO DALLA V2 E COLLAUDO PAPER DI 48 ORE (02/12/2026). UN SOLO COMANDO, DA ESEGUIRE
+# SOLO CON L'AUTORIZZAZIONE OPERATIVA FINALE DEL PROPRIETARIO (passaggio alla V3 + nuova spesa AI fino a 3,00 USD).
 # Sorgente: /root/evx-src-c7d2819 (installata) + patch -> commit ${SHORT} (${COMMIT}), stage superbot-evx-stage-${STAGE}.
-# Fa: controlli (PAPER, pausa, budget zero, 0 posizioni, uscite sane, preflight) -> backup EVX verificato due volte ->
-# stage nuovo -> riavvio delle USCITE (per prime, verificate sane), poi runner, observer, intel, dashboard -> 10 campioni
-# -> SONDA SENZA SPESA con la strategia V3 applicata a una run di laboratorio (scanner 27 mercati, DeepSeek solo sui
-# candidati, prompt V3, uscite con presa parziale) -> attivazione della strategia V3 nella run (evento nel journal,
-# rollback a V2 possibile senza reset). Alla fine EVX resta IN PAUSA con budget AI ZERO.
-# Rischio, leva, margini, capitale, Profit/Credit Guardian, Risk Manager, mercati e modello NON cambiano.
-# Un errore durante l'installazione riporta EVX allo stage della pipeline (uscite per prime, poi il resto).
-# Esito: /var/lib/superbot-transizione-esito/esito.json (lo legge Claude Code).
-sudo install -d -m 700 /root/superbot-transizione-pacchetto/v3 && sudo cp $PK/transizione.py /root/superbot-transizione-pacchetto/ && sudo cp $PK/v3/evx-v3-20261202.patch $PK/v3/messaggio-commit.txt $PK/v3/superbot-evx-ops $PK/v3/collector.py $PK/v3/strategia-v3.json /root/superbot-transizione-pacchetto/v3/ && printf '%s\n' '$TR  transizione.py' '$PATCH  v3/evx-v3-20261202.patch' '$MSG  v3/messaggio-commit.txt' '$OPS  v3/superbot-evx-ops' '$COL  v3/collector.py' '$STRAT  v3/strategia-v3.json' | sudo sh -c 'cd /root/superbot-transizione-pacchetto && sha256sum -c -' && sudo systemd-run --unit=superbot-transizione-v3 --collect /usr/bin/python3 -I /root/superbot-transizione-pacchetto/transizione.py v3 && sudo journalctl -f -o cat -u superbot-transizione-v3
-#
-# COLLAUDO PAPER DELLA V3 (NUOVA SPESA AI: solo con l'autorizzazione esplicita del proprietario). Stessi tetti del
-# collaudo V2: DeepSeek 1,00 + Claude 0,50 USD al giorno, 48 ore effettive, 3,00 USD complessivi; sonda V3 rifatta prima.
-# sudo systemd-run --unit=superbot-transizione-collaudo-v3 --collect /usr/bin/python3 -I /root/superbot-transizione-pacchetto/transizione.py collaudo-v3 && sudo journalctl -f -o cat -u superbot-transizione-collaudo-v3
+# Passi automatici (riprendibile: rilanciato dopo un'interruzione salta quelli gia' fatti):
+#  1. rapporto finale della V2 in sola lettura (/var/lib/superbot-transizione-esito/rapporto-v2-*.json);
+#  2. fine anticipata del collaudo V2: pausa, autorizzazione di spesa ritirata e conservata, uscite sempre attive;
+#  3. verifica delle posizioni aperte: se ce ne sono si ATTENDE la loro chiusura naturale (mai forzata, max 12 h);
+#  4. controlli (PAPER, pausa, budget zero, uscite sane, preflight), backup EVX verificato due volte, stage V3, riavvio
+#     delle USCITE per prime (verificate sane), poi runner, observer, intel, dashboard; 10 campioni;
+#  5. sonda senza spesa con la strategia V3 su una run di laboratorio; attivazione della strategia V3 nel journal;
+#  6. collaudo PAPER V3 di 48 ore: DeepSeek 1,00 + Claude 0,50 USD al giorno, 3,00 USD complessivi; verifica dal vivo
+#     dello scanner a 35/65/95/125 minuti (scanner_no_setup e' un esito valido); fine automatica.
+# Rischio, leva, margini, capitale, Risk Manager, Profit/Credit Guardian, journal, memoria e uscite: invariati.
+# Un errore durante l'installazione riporta EVX allo stage della pipeline in pausa (uscite per prime).
+# Esito: /var/lib/superbot-transizione-esito/esito.json (lo legge Claude Code). Ctrl-C ferma solo la visualizzazione.
+sudo install -d -m 700 /root/superbot-transizione-pacchetto/v3 && sudo cp $PK/transizione.py /root/superbot-transizione-pacchetto/ && sudo cp $PK/v3/evx-v3-20261202.patch $PK/v3/messaggio-commit.txt $PK/v3/superbot-evx-ops $PK/v3/collector.py $PK/v3/strategia-v3.json $PK/v3/statistiche_collaudo.py $PK/v3/ricostruisci_operazioni.py /root/superbot-transizione-pacchetto/v3/ && printf '%s\\n' '$TR  transizione.py' '$PATCH  v3/evx-v3-20261202.patch' '$MSG  v3/messaggio-commit.txt' '$OPS  v3/superbot-evx-ops' '$COL  v3/collector.py' '$STRAT  v3/strategia-v3.json' '$STAT  v3/statistiche_collaudo.py' '$RICOS  v3/ricostruisci_operazioni.py' | sudo sh -c 'cd /root/superbot-transizione-pacchetto && sha256sum -c -' && sudo systemd-run --unit=superbot-transizione-v3 --collect /usr/bin/python3 -I /root/superbot-transizione-pacchetto/transizione.py passa-a-v3 && sudo journalctl -f -o cat -u superbot-transizione-v3
 #
 # Ritorno alla strategia V2 (nuove aperture; nessun reset):   sudo /usr/bin/python3 -I /root/superbot-transizione-pacchetto/transizione.py rollback-v3
 # Ritorno anche al codice della pipeline (EVX in pausa):       sudo /usr/bin/python3 -I /root/superbot-transizione-pacchetto/transizione.py rollback-evx

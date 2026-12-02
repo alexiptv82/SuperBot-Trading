@@ -1331,10 +1331,18 @@ index c9f86f6..42601ee 100644
      'volatility, momentum, volume, costs, funding and better uses of the capital. Use CLOSE when the thesis is '
      'invalidated or the risk of giving back the profit outweighs the expected continuation; PARTIAL_CLOSE to bank the '
 diff --git a/backend/v3/runner/wiring.py b/backend/v3/runner/wiring.py
-index 603b91b..139680d 100644
+index 603b91b..732ae13 100644
 --- a/backend/v3/runner/wiring.py
 +++ b/backend/v3/runner/wiring.py
-@@ -176,7 +176,7 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
+@@ -162,6 +162,7 @@ class Built:
+     ledger: BudgetLedger
+     metered: MeteredTransport
+     mandate: MandateFile
++    v3: object = None                  # Evolution X V3: schede del giro (sola lettura per la sorveglianza)
+ 
+ 
+ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
+@@ -176,7 +177,7 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
                   evx_no_spend: bool = False,
                   evx_research_status: Optional[Callable[[int], dict]] = None,
                   evx_spend=None, evx_context=None, evx_priority=None, evx_proposal_sink=None,
@@ -1343,7 +1351,7 @@ index 603b91b..139680d 100644
      """Assembla tutto. ``get_json`` e ``inner_transport`` sono iniettabili (prove offline); ``view_params`` serve solo ai test.
      ``strategy`` (Brain Live Evolution, ``strategy_versions.Effective``): ``config`` resta la BASE della run (verificata
      contro la run preparata); il runner lavora con la configurazione della versione attiva, aggiunge le sue note al
-@@ -205,7 +205,7 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
+@@ -205,7 +206,7 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
          raise ValueError("invalid_evx_research_scope")
      # EX-10 Evolution X intelligence hooks (Fusion context, radar priority, Ghost proposal sink): EVX run only,
      # advisory only. They never bypass the Risk Manager, the Guardian or the commit gates.
@@ -1352,7 +1360,7 @@ index 603b91b..139680d 100644
          raise ValueError("invalid_evx_intel_scope")
  
      def _cap(provider: str, configured: int) -> int:
-@@ -249,8 +249,12 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
+@@ -249,8 +250,12 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
      ledger = BudgetLedger(str(data_dir / "budget.db"))
      vp = view_params if view_params is not None else load_market_params()
      menu = build_menu(load_library())
@@ -1366,7 +1374,7 @@ index 603b91b..139680d 100644
      elif evx_no_spend:
          ds_inner = deny_transport
      else:
-@@ -266,6 +270,14 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
+@@ -266,6 +271,14 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
      # ------------------------------------------------------------------ Brain unico (schema 3, 24/11)
      unico = config.unico
      last_guardian: dict = {"state": "NORMAL"}
@@ -1381,7 +1389,7 @@ index 603b91b..139680d 100644
  
      def reserve_of(summary, at_ms: int) -> Decimal:
          """Salvadanaio: profitti accantonati a mezzanotte, esclusi dal capitale che il Brain usa."""
-@@ -333,12 +345,20 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
+@@ -333,12 +346,20 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
          if unico is not None and unico.guidance:
              from backend.v3.brain_market.deepseek_l5 import UNICO_GUIDANCE
              from backend.v3.unico import parse_reasons
@@ -1404,7 +1412,7 @@ index 603b91b..139680d 100644
          ds_analyst = DeepSeekL5Analyst(
              transport=metered, model=config.model,
              outcomes_source=lambda: archived_outcomes + extract_outcomes(journal, PORTFOLIO_ID, run_id).outcomes,
-@@ -351,7 +371,8 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
+@@ -351,7 +372,8 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
                                                market_view=lambda sym, t: market_view_of(sym, t),
                                                portfolio_state=portfolio_state, policy=unico.entry,
                                                roundtrip_cost_bp=config.risk_policy.estimated_roundtrip_cost_bp,
@@ -1414,7 +1422,7 @@ index 603b91b..139680d 100644
          analyst = MarketEntryAnalyst(ds_analyst)
      else:
          raise ValueError("invalid_analyst")
-@@ -391,12 +412,19 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
+@@ -391,12 +413,19 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
                                  clock_ms=clock_ms, guard_inputs=open_guard_inputs(), desk_mode=desk_mode)
  
      def safety_open_commit(decision):
@@ -1435,7 +1443,7 @@ index 603b91b..139680d 100644
  
      def open_guard_inputs() -> dict:
          # Split mode only. The *real* on-disk exit owner is checked again under
-@@ -446,6 +474,8 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
+@@ -446,6 +475,8 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
                                                          else Decimal("0.35")))
              except Exception:
                  pass                                        # una revisione fallita non ferma il giro delle aperture
@@ -1444,7 +1452,7 @@ index 603b91b..139680d 100644
          return run_brain_cycle(
              now_ms=now_ms, journal=journal, run_id=run_id, symbols=config.symbols, store=store,
              bars_holder=holder, analyst=analyst, view_params=vp, risk_policy=config.risk_policy,
-@@ -466,11 +496,57 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
+@@ -466,11 +497,57 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
              reserve_of=reserve_of if unico is not None and unico.piggy is not None else None,
              priority=_priority(slot_start), skip=_skip(slot_start))
  
@@ -1503,7 +1511,7 @@ index 603b91b..139680d 100644
              return None
          pacer = None
          if evx_pacing is not None:
-@@ -481,6 +557,12 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
+@@ -481,6 +558,12 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
              pacer = evx_pacing(slot_start_ms, n_open)
  
          def skip(symbol, t):
@@ -1516,7 +1524,7 @@ index 603b91b..139680d 100644
              if evx_selection is not None:
                  chosen = evx_selection(slot_start_ms)
                  if isinstance(chosen, (list, tuple)) and bool(chosen) and symbol not in chosen:
-@@ -489,6 +571,8 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
+@@ -489,6 +572,8 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
          return skip
  
      def _priority(slot_start_ms):
@@ -1525,6 +1533,15 @@ index 603b91b..139680d 100644
          if evx_priority is None:
              return None
          try:
+@@ -540,7 +625,7 @@ def build_runner(*, data_dir: Path, run_id: str, config: RunnerConfig,
+         if exit_mode == "sidecar" else None,
+         fresh_clock_ms=clock_ms if exit_mode == "sidecar" else None,
+         evx_research_status=evx_research_status)
+-    return Built(runner, journal, ledger, metered, mandate)
++    return Built(runner, journal, ledger, metered, mandate, v3)
+ 
+ 
+ def _log(now_ms: int, r: TickResult, last: dict) -> None:
 diff --git a/backend/v3/strategy_versions.py b/backend/v3/strategy_versions.py
 index 68f63d9..6eead90 100644
 --- a/backend/v3/strategy_versions.py
@@ -1605,7 +1622,7 @@ index 97e864e..e87c1a8 100644
  
  # ----------------------------------------------------------------------------- quote dell'apertura
 diff --git a/evolution-x/analysis_watch.py b/evolution-x/analysis_watch.py
-index 9805020..d3cb9c2 100644
+index 9805020..2844832 100644
 --- a/evolution-x/analysis_watch.py
 +++ b/evolution-x/analysis_watch.py
 @@ -33,6 +33,9 @@ QUOTA_CYCLES = 6
@@ -1618,7 +1635,51 @@ index 9805020..d3cb9c2 100644
  LABEL = 'EVX PAPER'
  
  
-@@ -117,7 +120,18 @@ class AnalysisWatch:
+@@ -59,7 +62,9 @@ class AnalysisWatch:
+         self.st = {'schema': SCHEMA, 'status': 'starting', 'cycles': 0, 'empty_cycles_total': 0,
+                    'consecutive_empty': 0, 'empty_kind': None, 'empty_since_ms': None, 'last_cycle_ms': None,
+                    'last_analysed': None, 'last_reasons': {}, 'last_ok_ms': None, 'alerted': None,
+-                   'alerts_sent': 0, 'alert_failures': 0, 'updated_ms': self.started_ms}
++                   'alerts_sent': 0, 'alert_failures': 0, 'updated_ms': self.started_ms,
++                   # 02/12 (V3): salute dello scanner separata dalle chiamate AI
++                   'last_scan': None, 'last_ai_ms': None}
+         self._since_alert = 0
+         self._pending = None
+         self._lock = threading.Lock()                   # stato e file
+@@ -67,13 +72,22 @@ class AnalysisWatch:
+         self._write()
+ 
+     # ------------------------------------------------------------------ inputs
+-    def observe(self, now_ms, tick):
+-        """Chiamato dopo ogni tick del runner. Non solleva mai eccezioni verso il Brain."""
++    def observe(self, now_ms, tick, scan=None):
++        """Chiamato dopo ogni tick del runner. Non solleva mai eccezioni verso il Brain.
++        ``scan`` (V3): le schede del giro (evolution_v3.V3Cycle), registrate come salute dello scanner."""
+         try:
++            if scan is not None and getattr(tick, 'cycle', None) is not None:
++                self._scan(now_ms, scan)
+             self._observe(now_ms, tick)
+         except Exception:
+             pass
+ 
++    def _scan(self, now_ms, scan):
++        cands = scan.candidates()
++        self.st['last_scan'] = {'at_ms': now_ms, 'slot_ms': scan.slot_ms, 'scanned': scan.scanned,
++                                'errors': len(scan.errors), 'cards': len(scan.cards), 'candidates': len(cands),
++                                'admitted': min(len(cands), scan.policy.max_ai_per_cycle)}
++
+     def _observe(self, now_ms, tick):
+         cycle = getattr(tick, 'cycle', None)
+         failed = 'cycle_failed' in str(getattr(tick, 'last_error', '') or '')
+@@ -107,6 +121,7 @@ class AnalysisWatch:
+         st['cycles'] += 1
+         st.update(last_cycle_ms=now_ms, last_analysed=analysed, last_reasons=dict(reasons.most_common(6)))
+         if analysed > 0:
++            st['last_ai_ms'] = now_ms
+             was = st['alerted']
+             n = st['consecutive_empty']
+             st.update(status='ok', consecutive_empty=0, empty_kind=None, empty_since_ms=None, last_ok_ms=now_ms,
+@@ -117,7 +132,18 @@ class AnalysisWatch:
                              f'{_hm(now_ms)} (ferma per {n} giri).', 'recovery')
              self._write(now_ms)
              return
@@ -1638,6 +1699,15 @@ index 9805020..d3cb9c2 100644
          if st['consecutive_empty'] == 0 or st['empty_kind'] != kind:
              st.update(consecutive_empty=0, empty_since_ms=now_ms, empty_kind=kind)
              if st['alerted'] in ('fault', 'quota') and st['alerted'] != kind:
+@@ -216,7 +242,7 @@ def read_status(root, *, now_ms, cycle_ms):
+         return {'status': 'invalid'}, 'stato dell\'analisi dei mercati non valido'
+     out = {k: d.get(k) for k in ('status', 'cycles', 'last_cycle_ms', 'last_analysed', 'last_reasons',
+                                  'consecutive_empty', 'empty_kind', 'empty_since_ms', 'last_ok_ms', 'alerted',
+-                                 'alerts_sent', 'alert_failures', 'updated_ms')}
++                                 'alerts_sent', 'alert_failures', 'updated_ms', 'last_scan', 'last_ai_ms')}
+     anomaly = None
+     if d.get('status') == 'starved':
+         anomaly = (f"runner: nessun mercato analizzato da {d.get('consecutive_empty')} giri "
 diff --git a/evolution-x/budget_pacing.py b/evolution-x/budget_pacing.py
 index 11ce98c..1bcf019 100644
 --- a/evolution-x/budget_pacing.py
@@ -1860,7 +1930,7 @@ index 218c8a6..62e0e5d 100644
  
  
 diff --git a/evolution-x/evx_runner_service.py b/evolution-x/evx_runner_service.py
-index e734e38..bbef8b1 100644
+index e734e38..3e381f4 100644
 --- a/evolution-x/evx_runner_service.py
 +++ b/evolution-x/evx_runner_service.py
 @@ -58,7 +58,9 @@ def build(root, *, clock, spend=None, feed=None, fusion_mailbox=None, intel=True
@@ -1892,6 +1962,15 @@ index e734e38..bbef8b1 100644
          if alert_send is not None:
              # trading notifications from the journal, informative only, own thread (never blocking)
              from backend.v3.events import EventJournal
+@@ -182,7 +186,7 @@ def serve(root, *, clock, stop, notify, spend=None, socket_path=FUSION_SOCKET, l
+                     with feed.cycle(now):
+                         tick = built.runner.tick(now)
+                     _log(now, tick, logged)              # one line per cycle/close/new error: codes only
+-                    watch.observe(clock(), tick)
++                    watch.observe(clock(), tick, scan=built.v3)
+                     notify('STATUS=runner_' + tick.state if tick.state in ('running', 'paused', 'halted')
+                            else 'STATUS=runner_unknown')
+                     notify('WATCHDOG=1')
 diff --git a/evolution-x/exit_alerts.py b/evolution-x/exit_alerts.py
 index cc8be76..88bdcc8 100644
 --- a/evolution-x/exit_alerts.py
@@ -2226,10 +2305,10 @@ index 59a0212..d1b067a 100644
 +    assert set(out['skipped']) <= {'scanner_no_setup', 'scanner_rank_cut'}
 diff --git a/evolution-x/test_evx_v3_intel.py b/evolution-x/test_evx_v3_intel.py
 new file mode 100644
-index 0000000..32d5be2
+index 0000000..fc3bd37
 --- /dev/null
 +++ b/evolution-x/test_evx_v3_intel.py
-@@ -0,0 +1,136 @@
+@@ -0,0 +1,160 @@
 +"""V3 (02/12/2026): Ghost per setup, copertura parziale del radar, pacing a portafoglio vuoto, sorveglianza
 +dell'analisi con lo scanner, Forecast consultivi. Solo funzioni e file temporanei: nessuna rete."""
 +import json
@@ -2366,6 +2445,30 @@ index 0000000..32d5be2
 +    c = ctx['forecasts']['research']['kronos']['consultative']
 +    assert c['direction'] == 'LONG' and c['q50_30m_bps'] == 20.0 and c['authority'] == 'none_advisory_research'
 +    assert ctx['forecasts']['validated'] == {} and ctx['agreement']['validated_forecast_bias'] == []
++
++
++def test_analysis_watch_records_scanner_health_separately_from_ai(tmp_path):
++    from decimal import Decimal
++    from analysis_watch import AnalysisWatch, read_status
++    from backend.v3.evolution_v3 import EvolutionPolicy, V3Cycle
++    scan = V3Cycle(EvolutionPolicy('v3', 90, 55, 6), roundtrip_cost_bp=Decimal('16'),
++                   max_cost_fraction_r=Decimal('0.3'), max_open_risk_fraction=Decimal('0.12'))
++    scan.slot_ms, scan.scanned, scan.errors = T0, 27, {}
++    w = AnalysisWatch(tmp_path, cycle_ms=900_000, clock=lambda: T0, background=False)
++    cyc = SimpleNamespace(decisions=(), errors=tuple((f'S{k}', 'scanner_no_setup') for k in range(27)), skipped_open=())
++    w.observe(T0 + 25_000, SimpleNamespace(cycle=cyc, last_error=None, state='running'), scan=scan)
++    st, anomaly = read_status(tmp_path, now_ms=T0 + 30_000, cycle_ms=900_000)
++    assert st['status'] == 'scanner_no_setup' and anomaly is None
++    assert st['last_scan'] == {'at_ms': T0 + 25_000, 'slot_ms': T0, 'scanned': 27, 'errors': 0, 'cards': 0,
++                               'candidates': 0, 'admitted': 0}
++    assert st['last_ai_ms'] is None
++    cyc2 = SimpleNamespace(decisions=(('ETHUSDT', 'OPEN', 'approved', 'x'),), errors=(), skipped_open=())
++    w.observe(T0 + 925_000, SimpleNamespace(cycle=cyc2, last_error=None, state='running'), scan=scan)
++    st, _ = read_status(tmp_path, now_ms=T0 + 930_000, cycle_ms=900_000)
++    assert st['last_ai_ms'] == T0 + 925_000 and st['last_scan']['at_ms'] == T0 + 925_000
++    # senza giro (tick fra due giri) la scansione non si aggiorna
++    w.observe(T0 + 930_000, SimpleNamespace(cycle=None, last_error=None, state='running'), scan=scan)
++    assert read_status(tmp_path, now_ms=T0 + 931_000, cycle_ms=900_000)[0]['last_scan']['at_ms'] == T0 + 925_000
 diff --git a/evolution-x/test_evx_v3_runtime.py b/evolution-x/test_evx_v3_runtime.py
 new file mode 100644
 index 0000000..c48807c

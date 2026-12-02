@@ -2428,16 +2428,72 @@ def collaudo_quota(host, reg):
     return quote[giorno]
 
 
+SCANNER_MIN_MERCATI = 25           # come la sonda: al piu' 2 mercati senza dati in un giro
+SCANNER_MAX_ETA_MS = 2 * 15 * 60_000 + 5 * 60_000     # due giri V3 + 5 minuti
+
+
+def _scanner_sano(an, inizio_ms, now_ms):
+    """V3: ultima scansione successiva all'avvio del collaudo, recente e con copertura valida (None = sana)."""
+    sc = an.get('last_scan')
+    if not isinstance(sc, dict) or type(sc.get('at_ms')) is not int:
+        return 'nessuna scansione registrata'
+    if sc['at_ms'] < inizio_ms:
+        return 'ultima scansione precedente all\'avvio del collaudo'
+    if now_ms - sc['at_ms'] > SCANNER_MAX_ETA_MS:
+        return f'ultima scansione vecchia di {(now_ms - sc["at_ms"]) // 60_000} minuti'
+    if (sc.get('scanned') or 0) < SCANNER_MIN_MERCATI:
+        return f'copertura dello scanner insufficiente ({sc.get("scanned")}/27)'
+    return None
+
+
+def _verifica_v3(host, reg, col, an, now, ultimo):
+    """Collaudo V3: lo scanner decide la salute; le chiamate AI si verificano a parte e non fermano mai il collaudo
+    (scanner_no_setup e' un risultato valido: nessun setup = nessuna spesa)."""
+    if an.get('status') in ('starved', 'no_cycle'):
+        reg.log('collaudo', 'verifica V3 NON superata: runner senza analisi per guasto', analisi=an)
+        termina_collaudo(host, reg, motivo=f'analisi dei mercati non verificata dal vivo ({an.get("status")})')
+        return 'fermato'
+    ai = an.get('last_ai_ms')
+    if type(ai) is int and ai >= col['inizio_ms'] and not col.get('ai_verificata_dal_vivo'):
+        col['ai_verificata_dal_vivo'] = adesso()
+        col['verifica_ai'] = {k: an.get(k) for k in ('last_ai_ms', 'last_analysed', 'last_reasons')}
+        reg.log('collaudo', 'VERIFICATO DAL VIVO: chiamate AI sui candidati dello scanner', **col['verifica_ai'])
+    if not col.get('verificato_dal_vivo'):
+        motivo = _scanner_sano(an, col['inizio_ms'], now)
+        if motivo is None:
+            col['verificato_dal_vivo'] = adesso()
+            col['verifica'] = {k: an.get(k) for k in ('status', 'last_cycle_ms', 'last_scan', 'last_analysed', 'cycles')}
+            reg.log('collaudo', 'VERIFICATO DAL VIVO: lo scanner V3 analizza i mercati', **col['verifica'])
+        elif ultimo:
+            reg.salva(collaudo=col)
+            reg.log('collaudo', 'verifica V3 NON superata: collaudo fermato', motivo=motivo, analisi=an)
+            termina_collaudo(host, reg, motivo=f'scanner V3 non verificato dal vivo: {motivo}')
+            return 'fermato'
+        else:
+            reg.salva(collaudo=col)
+            reg.log('collaudo', 'verifica V3: scanner non ancora verificato', motivo=motivo)
+            return 'in attesa'
+    if ultimo and not col.get('ai_verificata_dal_vivo'):
+        col['ai_verifica_nota'] = 'nessun candidato analizzato dall\'AI nelle prime ore: scanner sano, collaudo prosegue'
+        reg.log('collaudo', 'verifica V3: AI non ancora chiamata (nessun candidato), il collaudo PROSEGUE')
+    reg.salva(collaudo=col)
+    return 'verificato'
+
+
 def collaudo_verifica(host, reg):
     """Timer dopo la ripartenza: il runner deve analizzare davvero; altrimenti, all'ultimo controllo, si ferma."""
     s = reg.stato()
     col = dict(s.get('collaudo') or {})
-    if not col.get('avviato_utc') or col.get('terminato_utc') or col.get('verificato_dal_vivo'):
+    v3 = col.get('motivo_ripartenza') == 'collaudo PAPER della V3'
+    fatto = col.get('verificato_dal_vivo') and (not v3 or col.get('ai_verificata_dal_vivo'))
+    if not col.get('avviato_utc') or col.get('terminato_utc') or fatto:
         return 'nulla da fare'
     st = evx_stato(host)
     an = st.get('analisi_mercati') or {}
     now = _ora_ms(host)
     ultimo = now >= col['inizio_ms'] + VERIFICA_DOPO_MIN[-1] * 60_000
+    if v3:
+        return _verifica_v3(host, reg, col, an, now, ultimo)
     if an.get('status') == 'ok' and (an.get('last_analysed') or 0) > 0:
         col['verificato_dal_vivo'] = adesso()
         col['verifica'] = {k: an.get(k) for k in ('last_cycle_ms', 'last_analysed', 'last_reasons', 'cycles')}
@@ -2591,13 +2647,13 @@ def riparti_dopo_sonda(host, reg):
 ATTESI_V3 = {
     'commit_base': 'c7d28192855df6d846e9d33fce98e7c656290db7',
     'albero_base': '76b07ddd76381d70c26020fbaf5b59f78bd9b376',
-    'albero_nuovo': 'c038b7d298475530cafe0dae9745a555b4f315b6',
-    'commit_nuovo': '00d4e6ccffb5fd0263c943161f5fc253fa045f1e',
+    'albero_nuovo': 'd478239a25572a5f8e062e2ad3a127504d0123a5',
+    'commit_nuovo': 'a136309796b47a86241a2bb71ca46dfccd9f03b9',
     'stage_base': 'superbot-evx-stage-85620ed4036602f6',
-    'stage_nuovo': 'superbot-evx-stage-519391a8a4aca979',
+    'stage_nuovo': 'superbot-evx-stage-b94a01eb9ee2e8c8',
     'data_commit': '1796169600 +0000',
     'sorgente_base': '/root/evx-src-c7d2819',
-    'sorgente_nuova': '/root/evx-src-00d4e6c',
+    'sorgente_nuova': '/root/evx-src-a136309',
     'patch': 'v3/evx-v3-20261202.patch',
     'messaggio': 'v3/messaggio-commit.txt',
     'ops': 'v3/superbot-evx-ops',
@@ -2610,11 +2666,13 @@ ATTESI_V3 = {
                 'superbot-evx-intel.service', 'superbot-evx-dashboard-publisher.service'),
 }
 FILE_V3 = {
-    'v3/evx-v3-20261202.patch': '64a70b258f051704954bd1c8e5b123701839c0829b72d7f95ecb74c1197d3b54',
+    'v3/evx-v3-20261202.patch': '12917f8db326689501e4aca7da6127c534d083535b11a2bbdb1e7316550be9f0',
     'v3/messaggio-commit.txt': 'f9e8b236e3f8708be9e46642baab1794bc510c75337896709e8757a507e1ade4',
-    'v3/superbot-evx-ops': '15956f311a00282aadafd177e6ce0619fdc515714f2e19f520b3d041dcdf33f9',
+    'v3/superbot-evx-ops': '0697389f0e65b4c0ebec9a74be4053d5dc4779c47e0b81539033fd369ad3da56',
     'v3/collector.py': '2acab72fb8f9810bbedace37d9c6228b8c78b66b870544ef58e6a323cd10a3d5',
     'v3/strategia-v3.json': '5342ed57729b759d4ac19f748cddc28974bb5af876a85215073288b4d771ceec',
+    'v3/statistiche_collaudo.py': 'd42b87c3595469bd60608f467bb8acdde3a2fc7317e5af215ecd454f18552c19',
+    'v3/ricostruisci_operazioni.py': '70609465c1a0b05045f94ec6ee8d84e7ac775cda060e855690aa78c2da458dfc',
 }
 V3_PROPOSTA = 'e3c0de0302'
 STRATEGIA_ATTESA_S = 120
@@ -2644,8 +2702,49 @@ def _scrivi_run(host, nome, obj, mode=0o640):
     return dst
 
 
+def versioni_journal(host):
+    """Sola lettura del journal della run: (versione attiva, versioni registrate). Stessa regola del runner
+    (strategy_versions.read_registry): attiva = ultimo strategy_switch verso una versione registrata; base = V2.
+    None se il journal non c'e' o non e' leggibile."""
+    import sqlite3
+    db = host.p(RUN_EVX + '/journal.db')
+    if not db.is_file():
+        return None
+    try:
+        con = sqlite3.connect(db.as_uri() + '?mode=ro', uri=True, timeout=10)
+        try:
+            righe = con.execute("SELECT kind, payload_json FROM v3_events WHERE kind IN "
+                                "('strategy_version', 'strategy_switch') ORDER BY seq").fetchall()
+        finally:
+            con.close()
+    except sqlite3.Error:
+        return None
+    attiva, registrate = 'V2', {'V2'}
+    for kind, raw in righe:
+        try:
+            pl = json.loads(raw)
+        except ValueError:
+            continue
+        if kind == 'strategy_version' and isinstance(pl.get('version'), str):
+            registrate.add(pl['version'])
+        elif kind == 'strategy_switch' and pl.get('to') in registrate:
+            attiva = pl['to']
+    return attiva, registrate
+
+
+def _ritira_richiesta(host, reg):
+    """Una richiesta non applicata in tempo si RITIRA: non deve poter cambiare strategia piu' tardi, a sorpresa."""
+    f = host.p(RUN_EVX) / 'strategy_request.json'
+    try:
+        f.unlink()
+        reg.log('v3', 'richiesta di strategia non applicata in tempo: ritirata')
+    except FileNotFoundError:
+        pass
+
+
 def _richiesta_strategia(host, reg, richiesta, attesa_versione):
-    """Scrive strategy_request.json e attende che il runner lo applichi (fra due tick, anche in pausa)."""
+    """Scrive strategy_request.json e attende che il runner lo applichi (fra due tick, anche in pausa). L'esito vero
+    e' la versione attiva nel journal: un timeout o un esito ambiguo si risolvono leggendolo, mai ripetendo alla cieca."""
     run = host.p(RUN_EVX)
     if (run / 'strategy_request.json').exists():
         raise Errore('c\'e\' gia\' una richiesta di strategia in attesa del runner')
@@ -2657,8 +2756,14 @@ def _richiesta_strategia(host, reg, richiesta, attesa_versione):
     ok = _attendi(host, lambda: (run / 'strategy_result.json').exists() and not (run / 'strategy_request.json').exists(),
                   STRATEGIA_ATTESA_S)
     if not ok:
+        _ritira_richiesta(host, reg)
+        v = versioni_journal(host)
+        if v is not None and v[0] == attesa_versione:
+            reg.log('v3', 'versione di strategia attiva (verificata nel journal)', a=attesa_versione)
+            return {'ok': True, 'to': attesa_versione, 'da_journal': True}
         raise Errore('il runner non ha applicato la richiesta di strategia entro '
-                     f'{STRATEGIA_ATTESA_S} s (runner attivo? vedi superbot-evx-ops stato)')
+                     f'{STRATEGIA_ATTESA_S} s (richiesta ritirata, nulla cambiato; runner attivo? vedi '
+                     'superbot-evx-ops stato). Si riprende con lo stesso comando.')
     res = json.loads((run / 'strategy_result.json').read_text())
     if res.get('ok') is not True or res.get('to') != attesa_versione:
         raise Errore(f'richiesta di strategia rifiutata dal runner: {json.dumps(res)[:300]}')
@@ -2681,9 +2786,16 @@ def installa_v3(host, reg):
     Alla fine EVX resta in PAUSA con budget AI zero: il collaudo V3 parte solo con ``collaudo-v3``."""
     attesi = ATTESI_V3
     s = reg.stato()
-    if s.get(attesi['registro']):
-        raise Errore('la V3 risulta gia\' installata')
-    if s.get('evx_stage') != attesi['stage_base'] or not s.get('pipeline_utc'):
+    corrente = Path(os.readlink(host.p('/opt/superbot-evx-current'))).name
+    # RIPRESA (02/12): codice V3 gia' installato ma sonda o attivazione fallite -> si rifanno SOLO sonda e attivazione,
+    # con EVX ancora in pausa, budget zero e senza posizioni; nessuna reinstallazione, nessun reset
+    riprendi = bool(s.get(attesi['registro'])) and s.get('evx_stage') == attesi['stage_nuovo'] \
+        and corrente == attesi['stage_nuovo']
+    if s.get('v3_attiva_utc'):
+        raise Errore('la V3 risulta gia\' installata e attiva')
+    if s.get(attesi['registro']) and not riprendi:
+        raise Errore(f'stato incoerente: V3 registrata ma stage corrente {corrente}')
+    if not riprendi and (s.get('evx_stage') != attesi['stage_base'] or not s.get('pipeline_utc')):
         raise Errore(f'punto di partenza inatteso: serve la pipeline {attesi["stage_base"]} installata')
     col = dict(s.get('collaudo') or {})
     if col.get('avviato_utc') and not col.get('terminato_utc'):
@@ -2697,15 +2809,34 @@ def installa_v3(host, reg):
     prop = _proposta_v3()
     if _sha_obj(prop['overlay']) != prop.get('overlay_sha'):
         raise Errore('proposta V3 alterata')
-    installa_evx(host, reg, attesi={**attesi, 'file': FILE_V3})
+    if riprendi:
+        cond = evx_condizioni(evx_stato(host))
+        cond.pop('mandato_non_approvato', None)
+        if not all(cond.values()):
+            raise Errore(f'ripresa rifiutata: EVX non e\' in pausa/PAPER/budget zero/senza posizioni: {cond}')
+        reg.log('v3', 'RIPRESA: codice V3 gia\' installato, si rifanno sonda e attivazione', stage=corrente)
+    else:
+        installa_evx(host, reg, attesi={**attesi, 'file': FILE_V3})
     # la proposta nella run: la sonda la applica a una run di LABORATORIO con il vero apply_request
     _scrivi_run(host, f'strategy_proposals/{V3_PROPOSTA}.json', prop)
     prova = prova_pipeline(host, reg, proposta=V3_PROPOSTA, ciclo_ms=CICLO_V3_MS)
     if prova.get('strategy_active') != 'V3' or not prova.get('v3'):
         raise Errore(f'la sonda non ha provato la V3: {json.dumps({k: prova.get(k) for k in ("strategy_active", "v3")})}')
     ora = _ora_ms(host)
-    _richiesta_strategia(host, reg, {'proposal': prop, 'approved_by': 'proprietario (transizione v3)',
-                                     'approved_at_ms': ora, 'reason': 'Evolution X V3 sperimentale (02/12/2026)'}, 'V3')
+    v = versioni_journal(host)
+    if v is not None and v[0] == 'V3':
+        reg.log('v3', 'strategia V3 gia\' attiva nel journal: nessuna nuova richiesta')
+    elif v is not None and 'V3' in v[1]:
+        # gia' registrata (tentativo precedente applicato a meta'): si attiva, non si registra di nuovo
+        _richiesta_strategia(host, reg, {'proposal': dict(prop, id=_id_richiesta(host), action='activate',
+                                                          parent=v[0], changes=[], created_ms=ora),
+                                         'approved_by': 'proprietario (transizione v3, ripresa)',
+                                         'approved_at_ms': ora, 'reason': 'Evolution X V3: ripresa dell\'attivazione'},
+                             'V3')
+    else:
+        _richiesta_strategia(host, reg, {'proposal': prop, 'approved_by': 'proprietario (transizione v3)',
+                                         'approved_at_ms': ora, 'reason': 'Evolution X V3 sperimentale (02/12/2026)'},
+                             'V3')
     if not _attendi(host, lambda: _battito_runner(host).get('state') in ('paused', 'running'), 120):
         b = _battito_runner(host)
         raise Errore(f'runner in stato inatteso dopo l\'attivazione della V3: {b.get("state")} {b.get("last_error")}')
@@ -2715,7 +2846,7 @@ def installa_v3(host, reg):
     return prova
 
 
-def collaudo_v3(host, reg):
+def collaudo_v3(host, reg, prova=None):
     """Collaudo PAPER della V3 (richiede l'autorizzazione di spesa del proprietario): controllo pre-avvio V3 rifatto,
     poi 48 ore effettive con gli stessi tetti giornalieri del collaudo V2 (1,00 + 0,50 USD; 3,00 USD complessivi).
     La spesa di OGGI gia' registrata resta nel conto della quota di oggi (stesso Credit Guardian)."""
@@ -2745,10 +2876,89 @@ def collaudo_v3(host, reg):
         raise Errore(f'collaudo V3 rifiutato, nulla toccato: {pb}')
     # solo la spesa di OGGI (stesso registro giornaliero); i giorni del collaudo V2 non riducono il collaudo V3
     oggi = {p: {'totale': v['oggi'], 'oggi': v['oggi']} for p, v in per.items() if v['oggi'] > 0}
-    prova = prova_pipeline(host, reg, proposta=V3_PROPOSTA, ciclo_ms=CICLO_V3_MS)     # controllo pre-avvio V3: se fallisce, resta in pausa
-    if prova.get('strategy_active') != 'V3' or not prova.get('v3'):
+    if prova is None:                                           # controllo pre-avvio V3: se fallisce, resta in pausa
+        prova = prova_pipeline(host, reg, proposta=V3_PROPOSTA, ciclo_ms=CICLO_V3_MS)
+    if prova.get('strategy_active') != 'V3' or not prova.get('v3') or not prova.get('ok'):
         raise Errore('la sonda non ha provato la V3: collaudo non avviato')
     return riparti_collaudo(host, reg, prova, precedente=oggi or None, motivo='collaudo PAPER della V3')
+
+
+RAPPORTO_V2_DIR = '/var/lib/superbot-transizione-esito'
+ATTESA_POSIZIONI_S = 12 * 3600           # chiusura NATURALE delle posizioni (stop/target/trailing): al massimo 12 ore
+PASSO_POSIZIONI_S = 60
+
+
+def rapporto_v2(host, reg):
+    """Sola lettura, prima di terminare la V2: statistiche del collaudo e ricostruzione delle operazioni (stessi script
+    gia' verificati), eseguiti come superbot-evx-brain. Il rapporto non blocca mai il passaggio."""
+    col = reg.stato().get('collaudo') or {}
+    dal = int(col.get('inizio_ms') or 0)
+    out = {'schema': 'evx-rapporto-v2', 'utc': adesso(), 'dal_ms': dal, 'collaudo': col}
+    for nome, rel in (('statistiche', 'v3/statistiche_collaudo.py'), ('operazioni', 'v3/ricostruisci_operazioni.py')):
+        r = host.run(['sh', '-c', f'cd / && exec runuser -u superbot-evx-brain -- /opt/superbot-evx-venv/bin/python -I - '
+                      f'{dal} < {HERE / rel}'], check=False, timeout=300)
+        try:
+            out[nome] = json.loads(r.stdout)
+        except ValueError:
+            out[nome] = {'errore': f'rc {r.returncode}', 'stderr': (r.stderr or '')[-300:]}
+    dst = host.p(RAPPORTO_V2_DIR) / f'rapporto-v2-{adesso()}.json'
+    dst.parent.mkdir(mode=0o755, exist_ok=True)
+    dst.write_text(json.dumps(out, default=str, indent=1))
+    os.chmod(dst, 0o644)
+    reg.salva(rapporto_v2=str(dst))
+    reg.log('v2', 'rapporto finale della V2 (sola lettura)', file=str(dst),
+            riepilogo=(out.get('statistiche') or {}).get('riepilogo'))
+    return dst
+
+
+def attendi_posizioni_chiuse(host, reg):
+    """EVX in pausa: nessuna nuova apertura; le uscite continuano. Si attende la chiusura NATURALE (mai forzata)."""
+    inizio = host.orologio()
+    ultimo_log = -1e9
+    while True:
+        st = evx_stato(host)
+        aperte = (st.get('capitale_posizioni') or {}).get('open_positions')
+        if aperte == []:
+            return 0
+        if not (st.get('uscite') or {}).get('exit_service_healthy'):
+            raise Errore('servizio delle uscite non sano mentre si attende la chiusura delle posizioni: verificare subito')
+        if host.orologio() - inizio >= ATTESA_POSIZIONI_S:
+            raise Errore(f'posizioni ancora aperte dopo {ATTESA_POSIZIONI_S // 3600} ore (nessuna chiusura forzata): '
+                         'la V2 resta terminata in pausa; rilanciare passa-a-v3 per riprendere')
+        if host.orologio() - ultimo_log >= 600:
+            ultimo_log = host.orologio()
+            reg.log('v3', 'attesa della chiusura naturale delle posizioni', aperte=len(aperte or []),
+                    simboli=[x.get('symbol') for x in (aperte or []) if isinstance(x, dict)])
+        host.sleep(PASSO_POSIZIONI_S)
+
+
+def passa_a_v3(host, reg):
+    """COMANDO UNICO (autorizzazione del proprietario del 02/12): rapporto V2 -> fine anticipata della V2 -> attesa
+    della chiusura naturale delle posizioni -> backup verificato, installazione V3 (uscite per prime), sonda senza spesa,
+    attivazione della strategia V3 -> collaudo PAPER V3 di 48 ore (3,00 USD massimi, stessi tetti giornalieri).
+    Riprendibile: rilanciato dopo un'interruzione, salta i passi gia' fatti."""
+    s = reg.stato()
+    if not s.get('protezioni') or show(host, UNITA_GUARDIA, 'ActiveState').get('ActiveState') != 'active':
+        raise Errore('protezioni del laboratorio non attive')
+    for rel, h in FILE_V3.items():
+        if sha256_file(HERE / rel) != h:
+            raise Errore(f'pacchetto alterato: {rel}')
+    col = dict(s.get('collaudo') or {})
+    if col.get('motivo_ripartenza') == 'collaudo PAPER della V3' and not col.get('terminato_utc'):
+        raise Errore('collaudo V3 gia\' in corso')
+    if not s.get('v3_utc') and s.get('evx_stage') != ATTESI_V3['stage_base']:
+        raise Errore(f'punto di partenza inatteso: stage {s.get("evx_stage")}')
+    if col.get('avviato_utc') and not col.get('terminato_utc'):
+        try:
+            rapporto_v2(host, reg)
+        except Exception as exc:                                # il rapporto non blocca mai il passaggio
+            reg.log('v2', 'rapporto della V2 non prodotto', errore=str(exc)[:200])
+        termina_collaudo(host, reg, motivo='fine anticipata: passaggio alla V3 (decisione del proprietario 02/12)')
+    attendi_posizioni_chiuse(host, reg)
+    prova = None
+    if not reg.stato().get('v3_attiva_utc'):
+        prova = installa_v3(host, reg)
+    return collaudo_v3(host, reg, prova=prova)
 
 
 def rollback_v3(host, reg):
@@ -2906,6 +3116,7 @@ def main(argv=None, host=None):
     sub.add_parser('collaudo-v3')
     sub.add_parser('rollback-v3')
     sub.add_parser('riattiva-v3')
+    sub.add_parser('passa-a-v3')
     a = ap.parse_args(argv)
     host = host or Host()
     uscita = None
@@ -3072,6 +3283,12 @@ def _esegui(a, host, reg):
             col = collaudo_v3(host, reg)
             print(f"COLLAUDO PAPER V3 AVVIATO: {col['inizio']} -> {col['fine']} (48 ore effettive), quote giornaliere "
                   f"{col['quote_per_giorno_utc']}, tetto complessivo {col['tetto_totale_usd']} USD.")
+            print('FATTO. Claude Code legge l\'esito da ' + ESITO_PUBBLICO)
+            return 0
+        if a.cmd == 'passa-a-v3':
+            col = passa_a_v3(host, reg)
+            print(f"V2 TERMINATA, V3 INSTALLATA E ATTIVA; COLLAUDO PAPER V3 AVVIATO: {col['inizio']} -> {col['fine']} "
+                  f"(48 ore), quote giornaliere {col['quote_per_giorno_utc']}, tetto {col['tetto_totale_usd']} USD.")
             print('FATTO. Claude Code legge l\'esito da ' + ESITO_PUBBLICO)
             return 0
         if a.cmd == 'rollback-v3':
