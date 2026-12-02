@@ -1,3 +1,11 @@
+## 02/12/2026 10:59 UTC — V3: passaggio anticipato pronto con un solo comando (in attesa dell'autorizzazione)
+- Voce: [diario/2026-12-02_1059_v3-passaggio-anticipato-pronto.md](diario/2026-12-02_1059_v3-passaggio-anticipato-pronto.md). Comando: `COMANDO-V3.txt` (`transizione.py passa-a-v3`).
+- Pacchetto definitivo: commit `a1363097`, stage `b94a01eb9ee2e8c8`, transizione.py `f76f37e3`; ramo @ `4277d70a`.
+- Verifica dal vivo V3 sullo scanner (scanner_no_setup valido); ripresa sicura senza reinstallare; tempi
+  90 s / watchdog 300 s / decisione 300 s compatibili.
+- Il comando: rapporto V2, fine anticipata della V2, attesa della chiusura naturale delle posizioni, installazione,
+  sonda, attivazione e collaudo di 48 ore a 3,00 USD massimi. Nulla eseguito.
+
 ## 02/12/2026 11:46 Europe/Rome — Checkpoint doppio: V3 preparata/testata, accelerazione richiesta ma non autorizzata
 - Voce: [diario/2026-12-02_1146_checkpoint-doppio-v3-preparata-accelerazione-richiesta.md](diario/2026-12-02_1146_checkpoint-doppio-v3-preparata-accelerazione-richiesta.md).
 - V3 ora implementata nel rilascio GitHub @ `295e3781`: scanner/ranking, setup completi, uscite per setup, rollback V2 e correzione E8; non installata né attivata sulla VPS.
