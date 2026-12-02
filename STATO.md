@@ -1,3 +1,11 @@
+## 02/12/2026 12:07 UTC — V2 chiusa, V3 installata e ATTIVA; fermo del solo controllo finale (corretto); rapporto V2
+- Voce: [diario/2026-12-02_1207_v3-fermo-controllo-finale-e-rapporto-v2.md](diario/2026-12-02_1207_v3-fermo-controllo-finale-e-rapporto-v2.md).
+- passa-a-v3 (11:56): rapporto V2, V2 terminata (spesa 0,946 USD, equity 1.913,94, 0 posizioni), backup, stage
+  b94a01eb, sonda reale superata, V3 attiva nel journal; FERMATO alle 12:04 per il controllo errato su
+  'halted: evx_budget_locked' (normale senza budget). Nessuna spesa, collaudo V3 non avviato.
+- Corretto transizione.py (4a46c01c), test 225/225; si riprende con lo stesso comando (nuova impronta).
+- Prima operazione ricostruita: APTUSDT SHORT −86 USDT (−1 R), setup debole con due AI incerte.
+
 ## 02/12/2026 12:46 Europe/Rome — Checkpoint doppio: `passa-a-v3` pronto, V3 non eseguita
 - Voce: [diario/2026-12-02_1246_checkpoint-doppio-passa-a-v3-pronto.md](diario/2026-12-02_1246_checkpoint-doppio-passa-a-v3-pronto.md).
 - Procedura unica riprendibile preparata: rapporto V2, stop nuove aperture, attesa naturale posizioni senza chiusure forzate, backup/installazione/sonda/attivazione V3 e collaudo PAPER 48 h; **nulla eseguito sulla VPS**.
