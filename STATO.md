@@ -1,3 +1,11 @@
+## 02/12/2026 09:47 Europe/Rome — Avvisi Telegram intermittenti ancora riferiti, diagnosi aperta
+- Voce: [diario/2026-12-02_0947_checkpoint-doppio-avvisi-telegram-persistenti.md](diario/2026-12-02_0947_checkpoint-doppio-avvisi-telegram-persistenti.md).
+- Alle 09:19 circa il proprietario riferisce di ricevere ancora messaggi Telegram intermittenti: fatto registrato come segnalazione utente, non diagnosi tecnica.
+- E8/Observer produsse falsi allarmi nel periodo già analizzato, ma non è provato che gli avvisi attuali abbiano la stessa causa; servono testo/timestamp e correlazione read-only con Observer, uscite, runner ed EventJournal.
+- V3 resta approvata solo come direzione di progettazione/test PAPER, non implementata/installata/attivata.
+- RC84 #80 invariata open/draft/non merged; extbackup `3dc2116...` non installato; age `ESITO: VERIFICA OK` resta prova locale PC, non VPS/off-host.
+- Nessuna modifica operativa, merge, deploy, VPS, ordine o spesa eseguita.
+
 ## 02/12/2026 08:53 Europe/Rome — Decisione PAPER completo e meno restrittivo
 - Voce: [diario/2026-12-02_0853_checkpoint-doppio-decisione-paper-completo.md](diario/2026-12-02_0853_checkpoint-doppio-decisione-paper-completo.md).
 - Decisione utente verificata: il collaudo PAPER deve essere completo e produrre apprendimento; perdite virtuali e costi AI ragionevoli/giustificati sono accettabili.
