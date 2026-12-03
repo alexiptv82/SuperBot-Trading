@@ -1,3 +1,9 @@
+## 03/12/2026 22:51 Europe/Rome — Checkpoint doppio: Ghost 1.1.0 installato, verifica read-only
+- Voce: [diario/2026-12-03_2251_checkpoint-doppio-ghost-110-installato-verifica-readonly.md](diario/2026-12-03_2251_checkpoint-doppio-ghost-110-installato-verifica-readonly.md).
+- Diario/Claude: Ghost 1.1.0 installato dal proprietario; primi giri di posizionamento, News e Ghost riusciti, 14 fonti raggiunte; un timeout CISA gestito. Il checkpoint non ha effettuato accesso VPS.
+- Documentato riavvio automatico EVX alle 06:11 UTC causato da aggiornamenti Ubuntu, precedente e non attribuito al Ghost. Esclusione/finestra manutenzione solo proposta, non approvata né applicata.
+- X2/collaudo non avviati e nessuna spesa. Invariati: RC84 PR #80 draft; extbackup `3dc2116a…` preparato/non installato; age PC `ESITO: VERIFICA OK` solo locale.
+
 ## 03/12/2026 22:07 Europe/Rome — Ghost 1.1.0 installato dal proprietario: verifica operativa in sola lettura (Claude)
 
 - Installazione 03/12 20:17:53 UTC (registro `/opt/superbot-evolution-x/x2-ghost-INSTALLAZIONE.json`): 13 passi ok, prova con Ghost «attivo» (0,59 giorni, 40 file copiati) e 10 righe di posizionamento; marcatura del laboratorio scritta. Impronte delle 6 unità su disco = registro; codice installato identico al pacchetto (`1.1.0-9db0977a8d9b`).
