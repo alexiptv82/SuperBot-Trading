@@ -1,3 +1,9 @@
+## 03/12/2026 14:16 Europe/Rome — X2: rilascio con rete dei profitti D; News & Event Intelligence come aggiornamento separato (Claude)
+- Voce: [diario/2026-12-03_1416_x2-rete-profitti-d-news-intelligence.md](diario/2026-12-03_1416_x2-rete-profitti-d-news-intelligence.md).
+- Commit di rilascio `6a41374` (ramo @ `08b87fd`): rete dei profitti D attiva nella run da 5.000 (impronta config `7dd5962f…`), regressione 3.316 verdi, transizione 249/249; stage `4b3786ca4b0a90a2`. Ghost 1.0.0 approvato (SHA-256 `a4d33b3a…851a`), in attesa che il proprietario lo esegua. Fable spento come direttore API nel primo collaudo.
+- News & Event Intelligence (`08b87fd`): spenta, fuori dal pacchetto; 14 fonti verificate, selezione senza AI, un'analisi in più solo per eventi nuovi e alti dentro i tetti, memoria degli eventi nel journal. Manca il servizio del raccoglitore (Ghost 1.1.0).
+- Nulla installato, nessuna spesa, nessun edge validato. In attesa: autorizzazione definitiva per `x2` (dopo il 04/12 13:04 UTC) e per `collaudo-x2`.
+
 ## 03/12/2026 13:47 Europe/Rome — Checkpoint doppio: Profit Guard D locale, non pubblicato
 - Voce: [diario/2026-12-03_1347_checkpoint-doppio-profit-guard-d-locale.md](diario/2026-12-03_1347_checkpoint-doppio-profit-guard-d-locale.md).
 - Conversazione accessibile: D dichiarata implementata localmente con chiave `x2_profit_guard` e 41+97 test verdi; commit corto `6a41374` non risolvibile su GitHub. Remoto X2 ancora `211c6818355e7e61732dc383bb374137002b7a30`: D non pubblicata, non installata, non attiva.
