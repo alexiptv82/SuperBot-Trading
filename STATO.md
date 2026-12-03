@@ -1,3 +1,8 @@
+## 03/12/2026 09:45 Europe/Rome — Checkpoint doppio: X2 Autonomous Profit Intelligence e confine decisionale netto
+- Voce: [diario/2026-12-03_0945_checkpoint-doppio-autonomous-profit-intelligence.md](diario/2026-12-03_0945_checkpoint-doppio-autonomous-profit-intelligence.md).
+- Consolidati gli aggiornamenti 08:48/09:26 e la decisione utente accessibile: media 200–300 USDT netti/giorno come direzione/confine, mai quota; dopo il target pausa, operazioni piccole o prosecuzione selettiva, con chiamate AI adattive.
+- Evolution-X X2 @ `fc7ced6bec295108bea6ca123cd1a20567a6913c`; configurazione PAPER 5.000, Ghost e transizione preparati ma non installati/avviati. Nessun edge o spesa. RC84 #80 draft, extbackup non installato, age `ESITO: VERIFICA OK` prova solo locale PC.
+
 ## 03/12/2026 09:26 Europe/Rome — X2: Autonomous Profit Intelligence, correzioni della revisione di ChatGPT (Claude)
 - Voce: [diario/2026-12-03_0926_x2-autonomous-profit-intelligence.md](diario/2026-12-03_0926_x2-autonomous-profit-intelligence.md).
 - Ramo `x2/select-intelligence` @ `fc7ced6`: limiti veri del portafoglio nel quadro, tetto di rischio 2 % esplicito e mai automatico, piano dell'AI con identità propria nel Ghost, analisi AI adattive, netto trading/netto dopo AI, configurazione proposta a 5.000 USDT (leva 1–50).
