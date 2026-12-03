@@ -1,3 +1,8 @@
+## 03/12/2026 16:40 Europe/Rome — SuperBot Remote Ops 1.0.1: correzioni della revisione (Claude)
+- Voce: [diario/2026-12-03_1640_remote-ops-1-0-1.md](diario/2026-12-03_1640_remote-ops-1-0-1.md).
+- `x2/remote-ops` @ `b601bf8`: scadenza riverificata all'esecuzione; provenienza dal repository ufficiale con chiave di sola lettura di root; isolamento rafforzato (dichiarato non assoluto) + controllo d'integrità con sospensione automatica; cartella nuova ed esatta per ogni transizione; rimozione del Ghost corretta; installatore riuscito solo con entrambe le prove; blocchi e tetto di spazio. 40 prove verdi.
+- Pacchetto `remote-ops-1.0.1` SHA-256 `c8a5685b…8cac`, non installato. Artefatti per la provenienza su `x2/rilasci` @ `7e789e5`.
+
 ## 03/12/2026 15:49 Europe/Rome — Checkpoint doppio: Remote Ops pronto, non installato
 - Voce: [diario/2026-12-03_1549_checkpoint-doppio-remote-ops-pronto-non-installato.md](diario/2026-12-03_1549_checkpoint-doppio-remote-ops-pronto-non-installato.md).
 - Remote Ops separato `x2/remote-ops` @ `39d5e36ff56b1539a31b1a4b400de6528432cec8`: pacchetto SHA-256 `662e788a…77cb`, 31 test dichiarati dalla fonte; nulla installato, nessun cambio permessi/V3/EVX e nessuna spesa.
