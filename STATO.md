@@ -4,6 +4,11 @@
 - Replay dichiarato corretto, ma ricerca su 11 mesi negativa: adattivo −0,053 R/−1.798 USDT; 0 strategie validate. E27 «folla lunga» esclusa sul 2021–2025: 40 episodi, −0,124 R a 24h.
 - X2 resta NO-GO/non installata; V3 PAPER e stato VPS non riconfermati. RC84 #80 draft, extbackup non installato, age `ESITO: VERIFICA OK` prova solo locale PC; spese AI non autorizzate.
 
+## 03/12/2026 05:08 Europe/Rome — Evolution X: accesso SSH al repository ufficiale e ramo X2 (Claude)
+- Voce: [diario/2026-12-03_0508_evolution-x-accesso-ssh-ramo-x2.md](diario/2026-12-03_0508_evolution-x-accesso-ssh-ramo-x2.md).
+- 404 diagnosticato: la chiave deploy non era registrata; registrata dal proprietario, SSH e scrittura verificati. Push su ramo nuovo `x2/select-intelligence` @ `10f8b3b` di SuperBot-Evolution-X, `main` (903aca2) e altri rami invariati. Nessun merge/force/deploy.
+- Aperti: protezione di `main` non verificabile da qui; issue #1 ancora non leggibile dal connettore (404).
+
 ## 02/12/2026 23:49 Europe/Rome — X2 E27: la «folla lunga» sul campione lungo non regge (Claude)
 - Voce: [diario/2026-12-02_2349_x2-e27-folla-lunga-campione-lungo.md](diario/2026-12-02_2349_x2-e27-folla-lunga-campione-lungo.md).
 - Prova con regola e criterio dichiarati prima, 12/2021–05/2025 (prima di ogni riserva): 40 episodi, −0,12 R a 24 ore; controllo −0,05 R. Esclusa. La deriva senza stop ha lo stesso segno (+218 bp a 72 ore, t 1,4) ma lo stop consentito viene colpito 7 volte su 10.
