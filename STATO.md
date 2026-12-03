@@ -20,7 +20,7 @@
 - La voce precedente etichettata “21:30 Europe/Rome” proviene dal commit diario `83d5f4c…` delle 18:40:05 Europe/Rome: datazione incongruente, contenuto conservato ma ora non usata come prova.
 - Invariati: X2/Ghost 1.1.0 non installati; Fable off; Remote Ops NO-GO; RC84 #80 draft; extbackup `3dc2116a…` preparato/non installato; age PC `ESITO: VERIFICA OK` solo locale.
 
-## 03/12/2026 21:30 Europe/Rome — X2: sistema INTEGRATO pronto per il collaudo PAPER (Claude)
+## 03/12/2026 18:40 Europe/Rome — X2: sistema INTEGRATO pronto per il collaudo PAPER (Claude)
 
 - `x2/select-intelligence`: rilascio integrato `9db0977a8d9b9a952253e96c4819011dcd1fb579` (testa `90475b5`, solo documento `evolution-x/X2-INTEGRAZIONE.md` con lo stato reale di ogni componente). Sostituisce `6a41374` come candidato. **Nulla installato, V3 intatta, nessuna spesa.**
 - Collegamenti completati: radar V3 → quadro di Opus (`x2_radar opus`, max 2 mercati esterni per giro, stesse protezioni); DeepSeek esploratore selettivo (`x2_explorer deepseek`, max 12/giorno, si ferma all'80 % del suo tetto); sintesi Fusion (Signal Lab, previsioni, memoria eventi) nel quadro; notizie `on` con raccoglitore come terzo timer del Ghost; direttore Fable spento, max 1 analisi/giorno se acceso.
