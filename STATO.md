@@ -1,3 +1,8 @@
+## 03/12/2026 10:52 Europe/Rome — Checkpoint doppio: evidenza dashboard V3 PAPER
+- Voce: [diario/2026-12-03_1052_checkpoint-doppio-v3-dashboard-evidence.md](diario/2026-12-03_1052_checkpoint-doppio-v3-dashboard-evidence.md).
+- Due schermate utente mostrano una rilevazione alle 08:54:17 UTC: V3 attiva, P&L giornaliero +112,99 USDT, equity 1.954,28, realizzato complessivo −17,09 e 6 chiusure (3/3).
+- È evidenza puntuale della dashboard, non verifica live autonoma della VPS né prova di edge. GitHub/Library erano coerenti al checkpoint 09:45; RC84 #80/extbackup/age invariati.
+
 ## 03/12/2026 09:45 Europe/Rome — Checkpoint doppio: X2 Autonomous Profit Intelligence e confine decisionale netto
 - Voce: [diario/2026-12-03_0945_checkpoint-doppio-autonomous-profit-intelligence.md](diario/2026-12-03_0945_checkpoint-doppio-autonomous-profit-intelligence.md).
 - Consolidati gli aggiornamenti 08:48/09:26 e la decisione utente accessibile: media 200–300 USDT netti/giorno come direzione/confine, mai quota; dopo il target pausa, operazioni piccole o prosecuzione selettiva, con chiamate AI adattive.
