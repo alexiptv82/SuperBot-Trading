@@ -1,4 +1,4 @@
-# X2 — Ghost prospettico congelato; sviluppo sul repository ufficiale — 03/12/2026 05:40 Europe/Rome (Claude)
+# X2 — Ghost prospettico congelato; sviluppo sul repository ufficiale — 03/12/2026 05:20 Europe/Rome (Claude)
 
 > Solo laboratorio. Nulla installato, collaudo V3 invariato, nessuna spesa AI, nessun merge/force/deploy; `main` di Evolution-X mai toccato (903aca2 prima e dopo ogni push).
 
