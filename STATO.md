@@ -1,3 +1,9 @@
+## 03/12/2026 07:51 Europe/Rome — Checkpoint doppio: prima esecuzione manuale Ghost
+- Voce: [diario/2026-12-03_0751_checkpoint-doppio-primo-ghost-reale.md](diario/2026-12-03_0751_checkpoint-doppio-primo-ghost-reale.md).
+- Ghost eseguito manualmente una volta alle 06:20 UTC: 25 candele nuove per 10 mercati; 13 candidati (S2×5, S6×8), catena di 13 righe integra, nessun allarme.
+- Zero esiti conclusi dopo 0,01 giorni: nessun edge o verdetto statistico. Ghost non automatico; service/timer non installati.
+- Evolution-X `main` invariato @ `903aca25ed5706cb653f0db7a5dfe40b7f5fa771`, X2 @ `ba64d546acf8947970a37727f8376e4fa13c201f`. RC84 #80 e PR #2 draft/non merged; extbackup non installato; age `ESITO: VERIFICA OK` prova solo locale PC.
+
 ## 03/12/2026 06:46 Europe/Rome — Checkpoint doppio: X2 runner preparato, non installato
 - Voce: [diario/2026-12-03_0646_checkpoint-doppio-x2-runner-preparato.md](diario/2026-12-03_0646_checkpoint-doppio-x2-runner-preparato.md).
 - Evolution-X: `main` invariato @ `903aca25ed5706cb653f0db7a5dfe40b7f5fa771`; X2 avanzata @ `ba64d546acf8947970a37727f8376e4fa13c201f`. Runner X2, Opus, dashboard e procedura Ghost sono preparati nel codice ma non installati.
