@@ -1,3 +1,8 @@
+## 03/12/2026 08:38 Europe/Rome — X2: Opus trader, Fable, market intelligence, pacchetti di rilascio (Claude)
+- Voce: [diario/2026-12-03_0838_x2-opus-trader-fable-rilascio.md](diario/2026-12-03_0838_x2-opus-trader-fable-rilascio.md).
+- Ramo `x2/select-intelligence` @ `0c857c9` (Evolution-X; `main` invariato). Opus decide (segue, rovescia, propone), chiamate a evento con `medium`/`high`, dati di posizionamento nel quadro, Fable collegato al percorso di spesa, convinzione non usata come probabilità. Nessuna spesa, nulla installato, V3 invariata.
+- Pronti e NON eseguiti: comando unico del Ghost (pacchetto SHA-256 `6266d64e…`) e comando `x2` dello strumento di transizione (stage `fa7d93ca9489d245`, dopo il 04/12 13:04 UTC). Manca `collaudo-x2` (durata e avvio della spesa).
+
 ## 03/12/2026 07:51 Europe/Rome — Checkpoint doppio: prima esecuzione manuale Ghost
 - Voce: [diario/2026-12-03_0751_checkpoint-doppio-primo-ghost-reale.md](diario/2026-12-03_0751_checkpoint-doppio-primo-ghost-reale.md).
 - Ghost eseguito manualmente una volta alle 06:20 UTC: 25 candele nuove per 10 mercati; 13 candidati (S2×5, S6×8), catena di 13 righe integra, nessun allarme.
