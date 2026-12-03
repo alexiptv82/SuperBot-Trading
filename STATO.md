@@ -1,3 +1,9 @@
+## 03/12/2026 08:44 Europe/Rome — Checkpoint doppio: mandato portafoglio unico e X2 V4 preparata
+- Voce: [diario/2026-12-03_0844_checkpoint-doppio-mandato-unico-x2-v4.md](diario/2026-12-03_0844_checkpoint-doppio-mandato-unico-x2-v4.md).
+- Mandato rettificato: un solo portafoglio PAPER, un cervello adattivo, Risk Manager indipendente; capitale, leva, margine e trade da determinare con ricerca. Obiettivo ~200 USDT netti medi/giorno non garantito, nessuna quota forzata.
+- X2 @ `0c857c9afd24cef96a99d9c2022d93998691199d`: Opus trader, market intelligence, Fable nello stesso tetto Anthropic, V4 e comandi di rilascio/rollback preparati. Nulla installato o speso.
+- Pacchetto Ghost e comando X2 pronti ma non eseguiti; manca `collaudo-x2` e l'autorizzazione dei tetti. Nessun edge validato. RC84 #80/PR #2 draft; extbackup non installato; age `ESITO: VERIFICA OK` prova solo locale PC.
+
 ## 03/12/2026 08:38 Europe/Rome — X2: Opus trader, Fable, market intelligence, pacchetti di rilascio (Claude)
 - Voce: [diario/2026-12-03_0838_x2-opus-trader-fable-rilascio.md](diario/2026-12-03_0838_x2-opus-trader-fable-rilascio.md).
 - Ramo `x2/select-intelligence` @ `0c857c9` (Evolution-X; `main` invariato). Opus decide (segue, rovescia, propone), chiamate a evento con `medium`/`high`, dati di posizionamento nel quadro, Fable collegato al percorso di spesa, convinzione non usata come probabilità. Nessuna spesa, nulla installato, V3 invariata.
