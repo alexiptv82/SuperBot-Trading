@@ -1,3 +1,9 @@
+## 03/12/2026 13:47 Europe/Rome — Checkpoint doppio: Profit Guard D locale, non pubblicato
+- Voce: [diario/2026-12-03_1347_checkpoint-doppio-profit-guard-d-locale.md](diario/2026-12-03_1347_checkpoint-doppio-profit-guard-d-locale.md).
+- Conversazione accessibile: D dichiarata implementata localmente con chiave `x2_profit_guard` e 41+97 test verdi; commit corto `6a41374` non risolvibile su GitHub. Remoto X2 ancora `211c6818355e7e61732dc383bb374137002b7a30`: D non pubblicata, non installata, non attiva.
+- Ghost 1.0.0: nuova prova a secco riferita positiva, installazione non eseguita. Stage locale `4b3786ca4b0a90a2` non riprovato; regressione ancora in corso, News Intelligence/Fable spente e fuori rilascio.
+- Nessuna spesa/API o modifica VPS provata. Invariati: age PC `ESITO: VERIFICA OK` solo locale; RC84 PR #80 draft; extbackup preparato/non installato.
+
 ## 03/12/2026 11:46 Europe/Rome — Checkpoint doppio: X2 nuova run PAPER 5.000, collaudo integrato e Ghost 1.0.0
 - Voce: [diario/2026-12-03_1146_checkpoint-doppio-x2-nuova-run-5000.md](diario/2026-12-03_1146_checkpoint-doppio-x2-nuova-run-5000.md).
 - Consolidata la fonte 11:45: ramo `x2/select-intelligence` @ `211c6818355e7e61732dc383bb374137002b7a30`; nuova run/restore conservativi, transizione e collaudo integrato implementati nel ramo, ma nulla installato o avviato.
