@@ -1,3 +1,9 @@
+## 03/12/2026 21:45 Europe/Rome — Checkpoint doppio: X2 definitivo e regressione 3.383
+- Voce: [diario/2026-12-03_2145_checkpoint-doppio-x2-definitivo-regressione-3383.md](diario/2026-12-03_2145_checkpoint-doppio-x2-definitivo-regressione-3383.md).
+- Codice di rilascio X2 `d62ba4e10c80f673c0db0249567fb92823f07d4d`; testa del candidato `2d4eb0c7c71e695f59fc7ac88bae0a5f7ff8168f` solo documentale. Verifica fonte: 5/5 mutazioni, 37/37 mirati, regressione 3.383 e transizione 249/249; 0 test rieseguiti da questo checkpoint.
+- Artefatti definitivi: `x2/rilasci` @ `4d19addcdf8fd5fbffe255ab2ea8cc47df3c6040`, stage `8c0b723511409fdc`, transizione SHA-256 `f6a02f42…b5ca3`; Ghost 1.1.0 invariato. Tutto preparato, nulla installato o attivo.
+- Invariati: V3/main intatti; RC84 PR #80 draft; extbackup `3dc2116a…` preparato/non installato; age PC `ESITO: VERIFICA OK` solo locale; nessuno stato VPS certificato.
+
 ## 03/12/2026 20:51 Europe/Rome — X2: integrate le correzioni di ChatGPT/Codex sull'esploratore; rilascio definitivo `d62ba4e` (Claude)
 
 - Verificato il ramo `work/x2-explorer-restart-audit-20261203` @ `d62ba4e10c80f673c0db0249567fb92823f07d4d`: problemi reali (contatori dell'esploratore solo in memoria: un riavvio azzerava 12/giorno e attesa di 2 ore; riavvio nello stesso giro = seconda lettura pagata e radar in errore). Correzione: tentativo `x2_explorer_attempt` scritto nel journal PRIMA della chiamata, limiti ripresi a ogni riavvio (anche oltre la mezzanotte UTC), lettura salvata riusata; registro non leggibile/scrivibile = nessuna chiamata.
