@@ -1,3 +1,9 @@
+## 03/12/2026 17:49 Europe/Rome — Checkpoint doppio: X2 sistema integrato preparato
+- Voce: [diario/2026-12-03_1749_checkpoint-doppio-x2-sistema-integrato-preparato.md](diario/2026-12-03_1749_checkpoint-doppio-x2-sistema-integrato-preparato.md).
+- Evolution-X: X2 @ `90475b5af7930b178b710e32cdfa8e450f00aeb1`, release integrata `9db0977a8d9b9a952253e96c4819011dcd1fb579`; Opus trader, DeepSeek esploratore, radar/News/Fusion collegati e Fable spento. Config `d9c8e973…`; nulla installato o attivo.
+- Transizione integrata stage `e21a2817eb6fb626` (SHA-256 `02a39479…`) e Ghost 1.1.0 (SHA-256 `a2e32390…`) pubblicati su `x2/rilasci` @ `89340e99a93b93be9a3a9bb9c7c85ac96c3f12bb`; regressione finale avviata ma risultato conclusivo non accessibile.
+- Remote Ops 1.0.1 resta NO-GO/non installato. Invariati: age PC `ESITO: VERIFICA OK` solo locale; RC84 PR #80 draft; extbackup `3dc2116a…` preparato/non installato.
+
 ## 03/12/2026 16:45 Europe/Rome — Checkpoint doppio: Remote Ops 1.0.1 e radar X2 spento
 - Voce: [diario/2026-12-03_1645_checkpoint-doppio-remote-ops-101-radar-shadow.md](diario/2026-12-03_1645_checkpoint-doppio-remote-ops-101-radar-shadow.md).
 - Remote Ops 1.0.1: `x2/remote-ops` @ `b601bf8adf2e72a20b4236035df8553aaf5fe285`, pacchetto `c8a5685b…8cac`, 40 test dichiarati; non installato. Revisione accessibile mantiene NO-GO per compatibilità sandbox/transizione e prove operative mancanti.
