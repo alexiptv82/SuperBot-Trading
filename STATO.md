@@ -1,3 +1,14 @@
+## 03/12/2026 21:30 Europe/Rome — X2: sistema INTEGRATO pronto per il collaudo PAPER (Claude)
+
+- `x2/select-intelligence`: rilascio integrato `9db0977a8d9b9a952253e96c4819011dcd1fb579` (testa `90475b5`, solo documento `evolution-x/X2-INTEGRAZIONE.md` con lo stato reale di ogni componente). Sostituisce `6a41374` come candidato. **Nulla installato, V3 intatta, nessuna spesa.**
+- Collegamenti completati: radar V3 → quadro di Opus (`x2_radar opus`, max 2 mercati esterni per giro, stesse protezioni); DeepSeek esploratore selettivo (`x2_explorer deepseek`, max 12/giorno, si ferma all'80 % del suo tetto); sintesi Fusion (Signal Lab, previsioni, memoria eventi) nel quadro; notizie `on` con raccoglitore come terzo timer del Ghost; direttore Fable spento, max 1 analisi/giorno se acceso.
+- In osservazione per scelta, senza ruolo operativo in X2: Smart AI Router, Opportunity Discovery, Adaptive Selectivity. Ghost della V3 inattivo in X2. Live Evolution: solo versioni approvate dal proprietario.
+- Config 5.000: SHA-256 `d9c8e9739e09f898f4b731df89bf378321b8192fbb01a547fd20e6bb51d1f0b8`. Transizione: stage `superbot-evx-stage-e21a2817eb6fb626`, `transizione.py` `02a394792e8e2bcd6a1d43b669904bbb0ad733dbb73bbac8f79f5b3693769418`. Collaudo: Claude 0,90 + DeepSeek 0,10 USD/giorno, 5,00 USD in 5 giorni (totale invariato).
+- Ghost **1.1.0** `a2e323907777203b5eab2973cb7218a79ff7d0660db3f2a01b6806a869d60f66` (prova a secco ok); sostituisce la 1.0.0 approvata e mai installata: serve la conferma del proprietario. Artefatti su `x2/rilasci` @ `89340e9`.
+- Regressione su copia pulita di `9db0977`, un file alla volta: 3.377 superati; transizione 249/249. Non verdi, entrambi ambientali e già noti: `test_evx_intel` (autorizzazione reale presente durante il collaudo V3), `test_v3_rc_brain2000` (cartella temporanea condivisa nel lotto; da solo 5/5).
+- Limiti: tempi del giro con il radar acceso e raggiungibilità delle fonti di notizie mai misurati sulla VPS; nessun vantaggio validato; chiamata a Fable mai provata dal vero.
+- In attesa del proprietario: conferma Ghost 1.1.0; `x2` dopo il 04/12 13:04:52 UTC; poi `collaudo-x2`; Remote Ops 1.0.1 (facoltativo).
+
 ## 03/12/2026 17:49 Europe/Rome — Checkpoint doppio: X2 sistema integrato preparato
 - Voce: [diario/2026-12-03_1749_checkpoint-doppio-x2-sistema-integrato-preparato.md](diario/2026-12-03_1749_checkpoint-doppio-x2-sistema-integrato-preparato.md).
 - Evolution-X: X2 @ `90475b5af7930b178b710e32cdfa8e450f00aeb1`, release integrata `9db0977a8d9b9a952253e96c4819011dcd1fb579`; Opus trader, DeepSeek esploratore, radar/News/Fusion collegati e Fable spento. Config `d9c8e973…`; nulla installato o attivo.
