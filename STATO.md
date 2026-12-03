@@ -1,3 +1,9 @@
+## 03/12/2026 16:45 Europe/Rome — Checkpoint doppio: Remote Ops 1.0.1 e radar X2 spento
+- Voce: [diario/2026-12-03_1645_checkpoint-doppio-remote-ops-101-radar-shadow.md](diario/2026-12-03_1645_checkpoint-doppio-remote-ops-101-radar-shadow.md).
+- Remote Ops 1.0.1: `x2/remote-ops` @ `b601bf8adf2e72a20b4236035df8553aaf5fe285`, pacchetto `c8a5685b…8cac`, 40 test dichiarati; non installato. Revisione accessibile mantiene NO-GO per compatibilità sandbox/transizione e prove operative mancanti.
+- Radar X2 @ `24b21e490c92a48f73ba9c2d20e4311e7cfb45eb`: `x2_radar=off`, shadow soltanto, nessuna AI/apertura/spesa, fuori rilascio. Etichetta fonte “17:15” incongruente con commit 16:06:55 Europe/Rome e checkpoint 16:45.
+- Invariati: V3 non verificata live; age PC `ESITO: VERIFICA OK` solo locale; RC84 PR #80 draft; extbackup `3dc2116a…` preparato/non installato.
+
 ## 03/12/2026 17:15 Europe/Rome — X2: Dynamic Opportunity Intelligence, radar esteso in shadow (Claude)
 - Voce: [diario/2026-12-03_1715_x2-dynamic-opportunity-radar.md](diario/2026-12-03_1715_x2-dynamic-opportunity-radar.md).
 - `x2/select-intelligence` @ `24b21e4`: scanner V3 riusato sui mercati fuori dall'universo X2, ipotesi ed esiti nel journal; chiave `x2_radar` spenta, fuori dal rilascio `6a41374`. Nessuna AI, nessuna apertura, nessuna spesa. Passi successivi (radar nel quadro di Opus, DeepSeek esploratore, universo adattivo) da decidere con i dati.
