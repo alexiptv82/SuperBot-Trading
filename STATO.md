@@ -1,3 +1,9 @@
+## 03/12/2026 15:49 Europe/Rome — Checkpoint doppio: Remote Ops pronto, non installato
+- Voce: [diario/2026-12-03_1549_checkpoint-doppio-remote-ops-pronto-non-installato.md](diario/2026-12-03_1549_checkpoint-doppio-remote-ops-pronto-non-installato.md).
+- Remote Ops separato `x2/remote-ops` @ `39d5e36ff56b1539a31b1a4b400de6528432cec8`: pacchetto SHA-256 `662e788a…77cb`, 31 test dichiarati dalla fonte; nulla installato, nessun cambio permessi/V3/EVX e nessuna spesa.
+- Decisione utente B: approvazioni Telegram, identità separate e revocabili; LIVE manuale. Review, bot dedicato e installazione manuale restano pendenti; nessuna autorizzazione implicita.
+- X2 resta `08b87fdcf052b0227215f2ec2c815f473ab99840`; Ghost approvato/non installato. Invariati: age PC `ESITO: VERIFICA OK` solo locale; RC84 PR #80 draft; extbackup preparato/non installato.
+
 ## 03/12/2026 15:25 Europe/Rome — SuperBot Remote Ops 1.0.0 pronto, non installato (Claude)
 - Voce: [diario/2026-12-03_1525_remote-ops-telegram.md](diario/2026-12-03_1525_remote-ops-telegram.md).
 - Ramo separato `x2/remote-ops` @ `39d5e36`: letture automatiche, modifiche solo con approvazione Telegram del proprietario (impronta, monouso, scadenza, doppia conferma per spesa e ritorni), catalogo chiuso, audit a catena, LIVE escluso. 31 prove verdi; sudo e unità validati.
