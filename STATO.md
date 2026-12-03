@@ -1,3 +1,10 @@
+## 03/12/2026 14:50 Europe/Rome — Checkpoint doppio: D pubblicata, News Intelligence spenta
+- Voce: [diario/2026-12-03_1450_checkpoint-doppio-d-pubblicata-news-off.md](diario/2026-12-03_1450_checkpoint-doppio-d-pubblicata-news-off.md).
+- X2 remoto `08b87fdcf052b0227215f2ec2c815f473ab99840`; release D `6a413742c68047882c148cb995f650057030cd64`, config `7dd5962f…`. D limita solo nuove aperture ed è pubblicata ma non installata/attiva.
+- Regressione fonte: 3.316 verdi, transizione 249/249; stage `4b3786ca4b0a90a2`. Conteggi News discordanti fra commit (23+7) e diario (18+8, gruppo 125): da riconciliare, zero test rieseguiti qui.
+- Ghost 1.0.0 approvato ma non installato. News pubblicata separatamente, `x2_news=off`, fuori pacchetto; manca Ghost 1.1.0. Nessuna spesa, nessun edge.
+- Invariati: age PC `ESITO: VERIFICA OK` solo locale; RC84 PR #80 draft; extbackup preparato/non installato.
+
 ## 03/12/2026 14:16 Europe/Rome — X2: rilascio con rete dei profitti D; News & Event Intelligence come aggiornamento separato (Claude)
 - Voce: [diario/2026-12-03_1416_x2-rete-profitti-d-news-intelligence.md](diario/2026-12-03_1416_x2-rete-profitti-d-news-intelligence.md).
 - Commit di rilascio `6a41374` (ramo @ `08b87fd`): rete dei profitti D attiva nella run da 5.000 (impronta config `7dd5962f…`), regressione 3.316 verdi, transizione 249/249; stage `4b3786ca4b0a90a2`. Ghost 1.0.0 approvato (SHA-256 `a4d33b3a…851a`), in attesa che il proprietario lo esegua. Fable spento come direttore API nel primo collaudo.
