@@ -1,3 +1,12 @@
+## 04/12/2026 — X2: integrate le correzioni di ChatGPT/Codex sull'esploratore; rilascio definitivo `d62ba4e` (Claude)
+
+- Verificato il ramo `work/x2-explorer-restart-audit-20261203` @ `d62ba4e10c80f673c0db0249567fb92823f07d4d`: problemi reali (contatori dell'esploratore solo in memoria: un riavvio azzerava 12/giorno e attesa di 2 ore; riavvio nello stesso giro = seconda lettura pagata e radar in errore). Correzione: tentativo `x2_explorer_attempt` scritto nel journal PRIMA della chiamata, limiti ripresi a ogni riavvio (anche oltre la mezzanotte UTC), lettura salvata riusata; registro non leggibile/scrivibile = nessuna chiamata.
+- Verifica indipendente: 5 mutazioni (una per correzione) tutte rilevate dalle prove di Codex; 37/37 su esploratore, runner, radar.
+- Integrazione: `x2/select-intelligence` avanzato in fast-forward a `d62ba4e` (testa `2d4eb0c`, solo documento). Nessun merge, `main` intatto.
+- Regressione completa su copia pulita di `d62ba4e`, un file alla volta: 3.383 superati; transizione 249/249. Non verdi, ambientali e identici alla tornata precedente: `test_evx_intel` (autorizzazione reale presente durante il collaudo V3), `test_v3_rc_brain2000` (cartella temporanea nel lotto; da solo 5/5).
+- Transizione DEFINITIVA: stage `superbot-evx-stage-8c0b723511409fdc`, `transizione.py` SHA-256 `f6a02f424dc0309737d1874ade4f7a4c112c628250e4e4a45b48abb1d72b5ca3`; su `x2/rilasci` @ `4d19add`. Config 5.000 (`d9c8e973…d1f0b8`) e Ghost 1.1.0 (`a2e32390…d60f66`) invariati.
+- Nulla installato, V3 intatta, nessuna spesa. In attesa del proprietario: conferma Ghost 1.1.0; `x2` dopo il 04/12 13:04:52 UTC; poi `collaudo-x2`; Remote Ops 1.0.1 (facoltativo).
+
 ## 03/12/2026 20:46 Europe/Rome — Checkpoint doppio: candidato X2 avanzato con persistenza DeepSeek
 - Voce: [diario/2026-12-03_2046_checkpoint-doppio-candidato-x2-avanzato-deepseek.md](diario/2026-12-03_2046_checkpoint-doppio-candidato-x2-avanzato-deepseek.md).
 - `x2/select-intelligence` ora punta a `d62ba4e10c80f673c0db0249567fb92823f07d4d`, stesso SHA del ramo audit: quattro commit avanti rispetto a `90475b5…`; persistenza tentativi/cooldown e riuso lettura dopo riavvio sono quindi nel candidato remoto.
