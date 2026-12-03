@@ -11,6 +11,12 @@
 - Replay dichiarato corretto, ma ricerca su 11 mesi negativa: adattivo −0,053 R/−1.798 USDT; 0 strategie validate. E27 «folla lunga» esclusa sul 2021–2025: 40 episodi, −0,124 R a 24h.
 - X2 resta NO-GO/non installata; V3 PAPER e stato VPS non riconfermati. RC84 #80 draft, extbackup non installato, age `ESITO: VERIFICA OK` prova solo locale PC; spese AI non autorizzate.
 
+## 03/12/2026 06:45 Europe/Rome — X2 integrata nel runner; pulizia; procedura di attivazione (Claude)
+- Voce: [diario/2026-12-03_0645_x2-integrazione-runner-pulizia-attivazione.md](diario/2026-12-03_0645_x2-integrazione-runner-pulizia-attivazione.md).
+- Modo `x2` nel runner (ramo `x2/select-intelligence` di Evolution-X, `main` invariato): parità con la ricerca su dati veri (205/205 candidati, 544 esiti), tetti dello stratega Opus, dashboard; 385 test verdi. Nulla installato, V3 invariata, nessuna spesa AI.
+- Pulizia dei 320 MB eseguita e verificata (335→12 MB). Procedura unica di attivazione del Ghost e del raccoglitore pronta (prova a secco ok), da installare solo con autorizzazione. E28 (leva dinamica): nessun vantaggio.
+- Aperti: comando di rilascio/ritorno X2 nello strumento di transizione; dopo il 04/12 13:04 UTC.
+
 ## 03/12/2026 05:20 Europe/Rome — X2: Ghost prospettico congelato, sviluppo sul repository ufficiale (Claude)
 - Voce: [diario/2026-12-03_0520_x2-ghost-prospettico-congelato.md](diario/2026-12-03_0520_x2-ghost-prospettico-congelato.md).
 - Scrittura SSH verificata; sviluppo su `x2/select-intelligence` di SuperBot-Evolution-X (`5591c00`); `main` invariato (903aca2). Protezione di `main` e connettore/issue #1 ancora da verificare.
