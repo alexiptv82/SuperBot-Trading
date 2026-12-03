@@ -1,3 +1,9 @@
+## 03/12/2026 20:46 Europe/Rome — Checkpoint doppio: candidato X2 avanzato con persistenza DeepSeek
+- Voce: [diario/2026-12-03_2046_checkpoint-doppio-candidato-x2-avanzato-deepseek.md](diario/2026-12-03_2046_checkpoint-doppio-candidato-x2-avanzato-deepseek.md).
+- `x2/select-intelligence` ora punta a `d62ba4e10c80f673c0db0249567fb92823f07d4d`, stesso SHA del ramo audit: quattro commit avanti rispetto a `90475b5…`; persistenza tentativi/cooldown e riuso lettura dopo riavvio sono quindi nel candidato remoto.
+- `x2/rilasci` resta `89340e99…`: nessun nuovo pacchetto, installazione o attivazione. I 3.377/249 appartengono al candidato precedente; sul nuovo head 0 test rieseguiti qui e serve regressione completa/SQLite reale.
+- Invariati: RC84 PR #80 draft; extbackup `3dc2116a…` preparato/non installato; age PC `ESITO: VERIFICA OK` solo locale; nessuno stato VPS certificato.
+
 ## 03/12/2026 19:48 Europe/Rome — Checkpoint doppio: regressione X2 e persistenza DeepSeek
 - Voce: [diario/2026-12-03_1948_checkpoint-doppio-regressione-x2-e-persistenza-deepseek.md](diario/2026-12-03_1948_checkpoint-doppio-regressione-x2-e-persistenza-deepseek.md).
 - Regressione integrata dichiarata: 3.377 superati e transizione 249/249; due non verdi ambientali descritti dalla fonte. Zero test rieseguiti qui; nessun edge o stato VPS certificato.
