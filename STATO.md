@@ -1,3 +1,8 @@
+## 03/12/2026 17:15 Europe/Rome — X2: Dynamic Opportunity Intelligence, radar esteso in shadow (Claude)
+- Voce: [diario/2026-12-03_1715_x2-dynamic-opportunity-radar.md](diario/2026-12-03_1715_x2-dynamic-opportunity-radar.md).
+- `x2/select-intelligence` @ `24b21e4`: scanner V3 riusato sui mercati fuori dall'universo X2, ipotesi ed esiti nel journal; chiave `x2_radar` spenta, fuori dal rilascio `6a41374`. Nessuna AI, nessuna apertura, nessuna spesa. Passi successivi (radar nel quadro di Opus, DeepSeek esploratore, universo adattivo) da decidere con i dati.
+- Da fare dopo il 04/12 13:04 UTC: studio dei risultati veri della V3.
+
 ## 03/12/2026 16:40 Europe/Rome — SuperBot Remote Ops 1.0.1: correzioni della revisione (Claude)
 - Voce: [diario/2026-12-03_1640_remote-ops-1-0-1.md](diario/2026-12-03_1640_remote-ops-1-0-1.md).
 - `x2/remote-ops` @ `b601bf8`: scadenza riverificata all'esecuzione; provenienza dal repository ufficiale con chiave di sola lettura di root; isolamento rafforzato (dichiarato non assoluto) + controllo d'integrità con sospensione automatica; cartella nuova ed esatta per ogni transizione; rimozione del Ghost corretta; installatore riuscito solo con entrambe le prove; blocchi e tetto di spazio. 40 prove verdi.
