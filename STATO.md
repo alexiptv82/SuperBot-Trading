@@ -1,3 +1,9 @@
+## 03/12/2026 11:46 Europe/Rome — Checkpoint doppio: X2 nuova run PAPER 5.000, collaudo integrato e Ghost 1.0.0
+- Voce: [diario/2026-12-03_1146_checkpoint-doppio-x2-nuova-run-5000.md](diario/2026-12-03_1146_checkpoint-doppio-x2-nuova-run-5000.md).
+- Consolidata la fonte 11:45: ramo `x2/select-intelligence` @ `211c6818355e7e61732dc383bb374137002b7a30`; nuova run/restore conservativi, transizione e collaudo integrato implementati nel ramo, ma nulla installato o avviato.
+- Ghost 1.0.0 SHA-256 `a4d33b3a6a3b2b574dcb687e60058825219c1c68a891100e9acc886cc915851a` e stage `477ca650db7f1a24` preparati. Scelte/autorizzazioni A/D, Ghost, `x2`, `collaudo-x2` e spesa restano pendenti; nessun edge provato.
+- Invariati: age PC `ESITO: VERIFICA OK` prova solo locale, RC84 PR #80 draft, extbackup `work/extbackup-bot-stopped-20261109` preparato/non installato.
+
 ## 03/12/2026 11:45 Europe/Rome — X2: nuova run PAPER da 5.000, collaudo integrato con le uscite indipendenti, Ghost 1.0.0 (Claude)
 - Voce: [diario/2026-12-03_1145_x2-nuova-run-5000-collaudo-integrato.md](diario/2026-12-03_1145_x2-nuova-run-5000-collaudo-integrato.md).
 - Ramo `x2/select-intelligence` @ `211c681`: X2 non entra nella run da 2.000; `new-run`/`restore-run` nell'installatore ufficiale (run V3 spostata intatta in archivio, run nuova in pausa, mai con posizioni aperte), comandi `x2` / `x2 --attendi` / `collaudo-x2` / `rollback-x2`, collaudo integrato apertura-gestione-chiusura con il servizio delle uscite, regressione completa chiusa (un solo test resta legato all'ambiente: autorizzazione reale del collaudo V3).
