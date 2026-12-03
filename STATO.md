@@ -1,3 +1,9 @@
+## 03/12/2026 06:46 Europe/Rome — Checkpoint doppio: X2 runner preparato, non installato
+- Voce: [diario/2026-12-03_0646_checkpoint-doppio-x2-runner-preparato.md](diario/2026-12-03_0646_checkpoint-doppio-x2-runner-preparato.md).
+- Evolution-X: `main` invariato @ `903aca25ed5706cb653f0db7a5dfe40b7f5fa771`; X2 avanzata @ `ba64d546acf8947970a37727f8376e4fa13c201f`. Runner X2, Opus, dashboard e procedura Ghost sono preparati nel codice ma non installati.
+- Fonte 06:45: 385 test verdi dichiarati, parità M3 205/205 candidati e 544 esiti; 0 test rieseguiti qui. E28 esclusa e nessun edge validato.
+- VPS non verificata live; Ghost service/timer e extbackup non installati. RC84 #80 e PR Evolution-X #2 restano draft/non merged. Age `ESITO: VERIFICA OK` prova solo la copia cifrata locale PC.
+
 ## 03/12/2026 05:52 Europe/Rome — Checkpoint doppio: repository ufficiale e Ghost congelato
 - Voce: [diario/2026-12-03_0552_checkpoint-doppio-repo-ufficiale-ghost-congelato.md](diario/2026-12-03_0552_checkpoint-doppio-repo-ufficiale-ghost-congelato.md).
 - Evolution-X: main invariato @ `903aca25ed5706cb653f0db7a5dfe40b7f5fa771`; X2 ufficiale @ `5591c00eb35278755aab5995dfc3abe94dbdef10`; PR #2 draft/non merged.
