@@ -1,3 +1,14 @@
+## 03/12/2026 22:07 Europe/Rome — Ghost 1.1.0 installato dal proprietario: verifica operativa in sola lettura (Claude)
+
+- Installazione 03/12 20:17:53 UTC (registro `/opt/superbot-evolution-x/x2-ghost-INSTALLAZIONE.json`): 13 passi ok, prova con Ghost «attivo» (0,59 giorni, 40 file copiati) e 10 righe di posizionamento; marcatura del laboratorio scritta. Impronte delle 6 unità su disco = registro; codice installato identico al pacchetto (`1.1.0-9db0977a8d9b`).
+- Timer abilitati e servizi conclusi con successo ai primi giri programmati: posizionamento 20:30 e 21:00 (7–10 s, 0,45 s CPU); notizie ogni 5 min (2 s, 0,2–0,3 s CPU); Ghost 21:07 (20 s, 4,9 s CPU), prossimo 22:07.
+- Notizie: 14 fonti, tutte raggiunte al primo giro; `current.json` fresco (6–7 eventi selezionati, 5 programmati: Employment Situation, FOMC, CPI…). Unico errore: CISA in timeout alle 20:52, gestito come fonte indisponibile.
+- Risorse: RAM disponibile 1,5–1,7 GB, carico 0,1–1,1, disco 5,2 GB liberi. Picco di memoria per unità non misurabile (contabilità systemd non attiva).
+- V3: runner, servizio delle uscite, bridge, intel, forecast, observer attivi senza riavvii dalle 06:12 UTC; journal della run aggiornato; nessun allarme dopo l'installazione; timer di fine collaudo invariato (04/12 13:05). Nessuna interferenza rilevata. Copia di laboratorio della serie non più scritta (ultima 08:26).
+- **Anomalia (precedente, non legata al Ghost):** il 03/12 alle 06:11 UTC gli aggiornamenti automatici di Ubuntu (python3.12) hanno fatto riavviare tutti i servizi EVX, compresi runner e uscite, durante il collaudo V3. Ripartiti senza errori, ma non era documentato. Proposta (da autorizzare, nessuna modifica fatta): escludere i servizi superbot dal riavvio automatico di needrestart, o spostare gli aggiornamenti in una finestra concordata.
+- Limiti della verifica: stato del Ghost (0750, utente del servizio) e log di systemd non leggibili dall'utente agente; integrità del Ghost attestata dalla prova dell'installatore e dall'esito dei servizi.
+- Nulla riavviato, X2 non avviato, nessuna spesa.
+
 ## 03/12/2026 21:45 Europe/Rome — Checkpoint doppio: X2 definitivo e regressione 3.383
 - Voce: [diario/2026-12-03_2145_checkpoint-doppio-x2-definitivo-regressione-3383.md](diario/2026-12-03_2145_checkpoint-doppio-x2-definitivo-regressione-3383.md).
 - Codice di rilascio X2 `d62ba4e10c80f673c0db0249567fb92823f07d4d`; testa del candidato `2d4eb0c7c71e695f59fc7ac88bae0a5f7ff8168f` solo documentale. Verifica fonte: 5/5 mutazioni, 37/37 mirati, regressione 3.383 e transizione 249/249; 0 test rieseguiti da questo checkpoint.
