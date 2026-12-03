@@ -1,3 +1,8 @@
+## 03/12/2026 09:26 Europe/Rome — X2: Autonomous Profit Intelligence, correzioni della revisione di ChatGPT (Claude)
+- Voce: [diario/2026-12-03_0926_x2-autonomous-profit-intelligence.md](diario/2026-12-03_0926_x2-autonomous-profit-intelligence.md).
+- Ramo `x2/select-intelligence` @ `fc7ced6`: limiti veri del portafoglio nel quadro, tetto di rischio 2 % esplicito e mai automatico, piano dell'AI con identità propria nel Ghost, analisi AI adattive, netto trading/netto dopo AI, configurazione proposta a 5.000 USDT (leva 1–50).
+- Pacchetti ricostruiti e NON eseguiti: Ghost `8be61c81…`, motore X2 stage `6846c12581133797`. Mancano la procedura della nuova run a 5.000 e `collaudo-x2`. Nulla installato, nessuna spesa.
+
 ## 03/12/2026 08:48 Europe/Rome — X2: allocazione proposta dall'AI, gestione della giornata, capitale (Claude)
 - Voce: [diario/2026-12-03_0848_x2-direttiva-autonomous-allocazione-capitale.md](diario/2026-12-03_0848_x2-direttiva-autonomous-allocazione-capitale.md).
 - Opus propone rischio, stop, obiettivo, durata e come proseguire la giornata; Risk Manager può solo ridurre. E29: il capitale moltiplica il risultato, non lo crea; 200 USDT al giorno non sono sostenuti dai dati a nessun capitale. Raccomandazione (da rivedere con ChatGPT e approvare): 5.000 USDT PAPER con limiti in proporzione; richiede una nuova run.
