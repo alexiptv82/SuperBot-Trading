@@ -4,6 +4,12 @@
 - Replay dichiarato corretto, ma ricerca su 11 mesi negativa: adattivo −0,053 R/−1.798 USDT; 0 strategie validate. E27 «folla lunga» esclusa sul 2021–2025: 40 episodi, −0,124 R a 24h.
 - X2 resta NO-GO/non installata; V3 PAPER e stato VPS non riconfermati. RC84 #80 draft, extbackup non installato, age `ESITO: VERIFICA OK` prova solo locale PC; spese AI non autorizzate.
 
+## 03/12/2026 05:40 Europe/Rome — X2: Ghost prospettico congelato, sviluppo sul repository ufficiale (Claude)
+- Voce: [diario/2026-12-03_0540_x2-ghost-prospettico-congelato.md](diario/2026-12-03_0540_x2-ghost-prospettico-congelato.md).
+- Scrittura SSH verificata; sviluppo su `x2/select-intelligence` di SuperBot-Evolution-X (`5591c00`); `main` invariato (903aca2). Protezione di `main` e connettore/issue #1 ancora da verificare.
+- Ghost prospettico dal 03/12 06:00 UTC: regole congelate alle 04:17:49 UTC, criteri preregistrati, registro a catena di hash; scheduler non installato (bozze). Nessun vantaggio validato.
+- Errore mio: un fetch senza rami ha portato in locale ~320 MB del ramo release (modelli); rimozione da autorizzare.
+
 ## 03/12/2026 05:08 Europe/Rome — Evolution X: accesso SSH al repository ufficiale e ramo X2 (Claude)
 - Voce: [diario/2026-12-03_0508_evolution-x-accesso-ssh-ramo-x2.md](diario/2026-12-03_0508_evolution-x-accesso-ssh-ramo-x2.md).
 - 404 diagnosticato: la chiave deploy non era registrata; registrata dal proprietario, SSH e scrittura verificati. Push su ramo nuovo `x2/select-intelligence` @ `10f8b3b` di SuperBot-Evolution-X, `main` (903aca2) e altri rami invariati. Nessun merge/force/deploy.
