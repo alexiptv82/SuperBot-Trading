@@ -1,4 +1,4 @@
-## 04/12/2026 — X2: integrate le correzioni di ChatGPT/Codex sull'esploratore; rilascio definitivo `d62ba4e` (Claude)
+## 03/12/2026 20:51 Europe/Rome — X2: integrate le correzioni di ChatGPT/Codex sull'esploratore; rilascio definitivo `d62ba4e` (Claude)
 
 - Verificato il ramo `work/x2-explorer-restart-audit-20261203` @ `d62ba4e10c80f673c0db0249567fb92823f07d4d`: problemi reali (contatori dell'esploratore solo in memoria: un riavvio azzerava 12/giorno e attesa di 2 ore; riavvio nello stesso giro = seconda lettura pagata e radar in errore). Correzione: tentativo `x2_explorer_attempt` scritto nel journal PRIMA della chiamata, limiti ripresi a ogni riavvio (anche oltre la mezzanotte UTC), lettura salvata riusata; registro non leggibile/scrivibile = nessuna chiamata.
 - Verifica indipendente: 5 mutazioni (una per correzione) tutte rilevate dalle prove di Codex; 37/37 su esploratore, runner, radar.
