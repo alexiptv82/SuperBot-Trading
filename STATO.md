@@ -1,3 +1,10 @@
+## 03/12/2026 19:48 Europe/Rome — Checkpoint doppio: regressione X2 e persistenza DeepSeek
+- Voce: [diario/2026-12-03_1948_checkpoint-doppio-regressione-x2-e-persistenza-deepseek.md](diario/2026-12-03_1948_checkpoint-doppio-regressione-x2-e-persistenza-deepseek.md).
+- Regressione integrata dichiarata: 3.377 superati e transizione 249/249; due non verdi ambientali descritti dalla fonte. Zero test rieseguiti qui; nessun edge o stato VPS certificato.
+- Correzione DeepSeek su ramo separato `work/x2-explorer-restart-audit-20261203` @ `d62ba4e10c80f673c0db0249567fb92823f07d4d`, quattro commit avanti rispetto al candidato `90475b5…`: persistenza tentativi/cooldown e riuso lettura dopo riavvio nello stesso slot. Non integrata, pacchettizzata o installata.
+- La voce precedente etichettata “21:30 Europe/Rome” proviene dal commit diario `83d5f4c…` delle 18:40:05 Europe/Rome: datazione incongruente, contenuto conservato ma ora non usata come prova.
+- Invariati: X2/Ghost 1.1.0 non installati; Fable off; Remote Ops NO-GO; RC84 #80 draft; extbackup `3dc2116a…` preparato/non installato; age PC `ESITO: VERIFICA OK` solo locale.
+
 ## 03/12/2026 21:30 Europe/Rome — X2: sistema INTEGRATO pronto per il collaudo PAPER (Claude)
 
 - `x2/select-intelligence`: rilascio integrato `9db0977a8d9b9a952253e96c4819011dcd1fb579` (testa `90475b5`, solo documento `evolution-x/X2-INTEGRAZIONE.md` con lo stato reale di ogni componente). Sostituisce `6a41374` come candidato. **Nulla installato, V3 intatta, nessuna spesa.**
