@@ -1,3 +1,10 @@
+## 03/12/2026 05:52 Europe/Rome — Checkpoint doppio: repository ufficiale e Ghost congelato
+- Voce: [diario/2026-12-03_0552_checkpoint-doppio-repo-ufficiale-ghost-congelato.md](diario/2026-12-03_0552_checkpoint-doppio-repo-ufficiale-ghost-congelato.md).
+- Evolution-X: main invariato @ `903aca25ed5706cb653f0db7a5dfe40b7f5fa771`; X2 ufficiale @ `5591c00eb35278755aab5995dfc3abe94dbdef10`; PR #2 draft/non merged.
+- Deploy key con scrittura registrata dal proprietario; push su ramo nuovo verificato, nessuna scrittura su main. Materiale della chiave omesso; protezione main non verificata.
+- Ghost prospettico congelato @ `5f497abf36162e8a2cbe247e6b74ccbd373eb599`: 56 test dichiarati, T0 03/12 06:00 UTC, criteri preregistrati; scheduler solo bozza/non installato. Nessun edge validato.
+- V3/VPS non riconfermati; RC84 #80 draft, extbackup non installato, age `ESITO: VERIFICA OK` prova locale PC. Nessuna spesa o operazione.
+
 ## 02/12/2026 23:53 Europe/Rome — Checkpoint doppio: X2 Blocchi 2–3 ed E27, nessun edge validato
 - Voce: [diario/2026-12-02_2353_checkpoint-doppio-x2-blocchi23-e27.md](diario/2026-12-02_2353_checkpoint-doppio-x2-blocchi23-e27.md).
 - X2 verificata @ `3a09acdd5f53d4ac67b44496729a0f4d2536a426`; Blocchi 2–3 @ `5b11fcd85a7b70ca218b3bfbc8cc8a3fecaeafa8`. Fonti: 45 test verdi e 22 esperimenti dichiarati, non rieseguiti qui.
