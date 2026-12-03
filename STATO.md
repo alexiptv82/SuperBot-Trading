@@ -1,3 +1,8 @@
+## 03/12/2026 15:25 Europe/Rome — SuperBot Remote Ops 1.0.0 pronto, non installato (Claude)
+- Voce: [diario/2026-12-03_1525_remote-ops-telegram.md](diario/2026-12-03_1525_remote-ops-telegram.md).
+- Ramo separato `x2/remote-ops` @ `39d5e36`: letture automatiche, modifiche solo con approvazione Telegram del proprietario (impronta, monouso, scadenza, doppia conferma per spesa e ritorni), catalogo chiuso, audit a catena, LIVE escluso. 31 prove verdi; sudo e unità validati.
+- Pacchetto `remote-ops-1.0.0` (SHA-256 `662e788a…77cb`): installazione unica in Termius dopo la creazione del bot dedicato. Nulla installato; X2 non dipende da questo.
+
 ## 03/12/2026 14:50 Europe/Rome — Checkpoint doppio: D pubblicata, News Intelligence spenta
 - Voce: [diario/2026-12-03_1450_checkpoint-doppio-d-pubblicata-news-off.md](diario/2026-12-03_1450_checkpoint-doppio-d-pubblicata-news-off.md).
 - X2 remoto `08b87fdcf052b0227215f2ec2c815f473ab99840`; release D `6a413742c68047882c148cb995f650057030cd64`, config `7dd5962f…`. D limita solo nuove aperture ed è pubblicata ma non installata/attiva.
