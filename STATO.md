@@ -1,3 +1,9 @@
+## 03/12/2026 11:45 Europe/Rome — X2: nuova run PAPER da 5.000, collaudo integrato con le uscite indipendenti, Ghost 1.0.0 (Claude)
+- Voce: [diario/2026-12-03_1145_x2-nuova-run-5000-collaudo-integrato.md](diario/2026-12-03_1145_x2-nuova-run-5000-collaudo-integrato.md).
+- Ramo `x2/select-intelligence` @ `211c681`: X2 non entra nella run da 2.000; `new-run`/`restore-run` nell'installatore ufficiale (run V3 spostata intatta in archivio, run nuova in pausa, mai con posizioni aperte), comandi `x2` / `x2 --attendi` / `collaudo-x2` / `rollback-x2`, collaudo integrato apertura-gestione-chiusura con il servizio delle uscite, regressione completa chiusa (un solo test resta legato all'ambiente: autorizzazione reale del collaudo V3).
+- Pronti e NON eseguiti: Ghost `x2-ghost-1.0.0` (SHA-256 `a4d33b3a…851a`, commit fissato `c9d3e5f`), transizione stage `477ca650db7f1a24`. Collaudo: 5 giorni, Claude 0,99 + DeepSeek tecnico 0,01 = 1,00 USD al giorno, 5,00 in tutto. Nessun edge validato, nulla installato, nessuna spesa.
+- In attesa del proprietario: installazione del Ghost; scelta sulla rete dei profitti (A nessuna / D pavimento adattivo di X2, non realizzata); autorizzazione definitiva per `x2` (dopo il 04/12 13:04 UTC) e per `collaudo-x2`.
+
 ## 03/12/2026 10:52 Europe/Rome — Checkpoint doppio: evidenza dashboard V3 PAPER
 - Voce: [diario/2026-12-03_1052_checkpoint-doppio-v3-dashboard-evidence.md](diario/2026-12-03_1052_checkpoint-doppio-v3-dashboard-evidence.md).
 - Due schermate utente mostrano una rilevazione alle 08:54:17 UTC: V3 attiva, P&L giornaliero +112,99 USDT, equity 1.954,28, realizzato complessivo −17,09 e 6 chiusure (3/3).
