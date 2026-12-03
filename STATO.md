@@ -1,3 +1,8 @@
+## 03/12/2026 08:48 Europe/Rome — X2: allocazione proposta dall'AI, gestione della giornata, capitale (Claude)
+- Voce: [diario/2026-12-03_0848_x2-direttiva-autonomous-allocazione-capitale.md](diario/2026-12-03_0848_x2-direttiva-autonomous-allocazione-capitale.md).
+- Opus propone rischio, stop, obiettivo, durata e come proseguire la giornata; Risk Manager può solo ridurre. E29: il capitale moltiplica il risultato, non lo crea; 200 USDT al giorno non sono sostenuti dai dati a nessun capitale. Raccomandazione (da rivedere con ChatGPT e approvare): 5.000 USDT PAPER con limiti in proporzione; richiede una nuova run.
+- Ramo `x2/select-intelligence` @ `45b7495`; pacchetti ricostruiti, nessun comando eseguito, nessuna spesa.
+
 ## 03/12/2026 08:44 Europe/Rome — Checkpoint doppio: mandato portafoglio unico e X2 V4 preparata
 - Voce: [diario/2026-12-03_0844_checkpoint-doppio-mandato-unico-x2-v4.md](diario/2026-12-03_0844_checkpoint-doppio-mandato-unico-x2-v4.md).
 - Mandato rettificato: un solo portafoglio PAPER, un cervello adattivo, Risk Manager indipendente; capitale, leva, margine e trade da determinare con ricerca. Obiettivo ~200 USDT netti medi/giorno non garantito, nessuna quota forzata.
