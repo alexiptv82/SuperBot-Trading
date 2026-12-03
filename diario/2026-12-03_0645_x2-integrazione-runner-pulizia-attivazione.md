@@ -27,4 +27,6 @@
 - Un `git fetch` senza rami (già riportato) e una seconda attesa in background rimasta attiva dopo averla creduta fermata: scoperta alle 05:34 UTC, prima dell'esecuzione delle 06:20, e fermata; nessuna doppia scrittura sulla serie prospettica.
 
 ## Aperti
-Comando di rilascio e ritorno X2 nello strumento di transizione root (e sonda pre-avvio per X2): da estendere dopo la scelta del pilota e dei tetti; installazione solo dopo la fine del collaudo V3 (04/12 13:04 UTC) e su autorizzazione. Fable richiede un secondo fornitore nel Credit Guardian (prezzi propri). Protezione di `main` e connettore/issue #1 ancora da verificare dal proprietario. Prima esecuzione del Ghost sui dati reali successivi al confine: 06:20 UTC.
+Comando di rilascio e ritorno X2 nello strumento di transizione root (e sonda pre-avvio per X2): da estendere dopo la scelta del pilota e dei tetti; installazione solo dopo la fine del collaudo V3 (04/12 13:04 UTC) e su autorizzazione. Fable richiede un secondo fornitore nel Credit Guardian (prezzi propri). Protezione di `main` e connettore/issue #1 ancora da verificare dal proprietario.
+
+**Prima esecuzione del Ghost sui dati reali (03/12 06:20 UTC):** riuscita, una sola esecuzione. 25 candele nuove per mercato senza buchi, 13 candidati dal confine delle 06:00 (S2 ×5, S6 ×8) registrati nella catena (13 righe, integra), nessun incoerente, nessun allarme, 0 esiti conclusi (0,01 giorni: tutti «in corso»). V3 e servizi EVX attivi, pressione di memoria 0. L'accesso alla riserva recente per il riscaldamento è registrato in ACCESSI-RISERVA.jsonl.
