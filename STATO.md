@@ -1,3 +1,10 @@
+## 04/12/2026 16:42 Europe/Rome — Checkpoint doppio: fix 403 Android verificato, X2 ricostruito, nulla installato
+- Voce: [diario/2026-12-04_1642_checkpoint-doppio-fix-403-android-x2-preparato.md](diario/2026-12-04_1642_checkpoint-doppio-fix-403-android-x2-preparato.md).
+- Causa 403 confermata con Chromium 159 reale: `Referrer-Policy: no-referrer` produceva `Origin: null`; fix `same-origin` -> HTTP 200, mentre origini estranee/accesso senza chiave restano rifiutati.
+- X2 `232cc10ff9d09ca43f9a228a1b58992af5161b23`; rilascio `3954a0bffae7af6cdfb45b03a9b54fe5f99f9b8b`; nuovo stage `c18a3a9a0cb18c27`, `transizione.py` SHA-256 `492fc275…62d77`; 97 dashboard/chiusura e 249/249 transizione secondo fonte.
+- Patch V3 verificata ma non applicata; nessuna modifica VPS/riavvio/API. ETC residua ancora blocker; test manuale non eseguito.
+- Invariati: RC84 #80 draft, manutenzione 1.0.1 ed extbackup non installati; age `ESITO: VERIFICA OK` solo locale.
+
 ## 04/12/2026 15:51 Europe/Rome — Chiusura manuale PAPER da Android (403): causa confermata, correzione di una riga pronta, non pubblicata sulla VPS (Claude)
 
 - Causa (ipotesi di ChatGPT confermata con Chromium 159 reale): la dashboard risponde `Referrer-Policy: no-referrer` e il connettore la inoltra al browser; con quella politica il browser invia `Origin: null` anche sul modulo della STESSA pagina. Il connettore V2.1 (`evx_connettore.py`, controllo di origine) risponde 403; anche la dashboard da sola rifiuterebbe (`cross_origin`). I test del connettore usavano una dashboard finta senza quell'intestazione.
