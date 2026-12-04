@@ -1,3 +1,12 @@
+## 04/12/2026 05:07 Europe/Rome — Manutenzione controllata degli aggiornamenti di Ubuntu: pacchetto 1.0.0 pronto, non installato (Claude)
+
+- Verifica operativa del Ghost 1.1.0 approvata dal proprietario.
+- Analisi in sola lettura: needrestart 3.6 è in modalità automatica nell'hook di APT (causa dei riavvii del 03/12 06:11); aggiornamenti di sicurezza automatici 06:00–07:00 UTC; Automatic-Reboot non impostato (spento); servizi EVX `Restart=on-failure` + `OnFailure` → allarme, senza PartOf/BindsTo, avviati da `superbot-evx.target`; kernel 6.8.0-151 installato dal 25/11, VPS ancora su 6.8.0-147.
+- Ramo `x2/manutenzione` @ `131b0cc10164d54e6187b995422191cad59ac25a` (cartella `manutenzione/`, guida `LEGGIMI.md`): regola needrestart `^superbot-` → solo lista (sistema invariato, provato sulla configurazione VERA della VPS); `Automatic-Reboot false` esplicito; controllo ogni 10 min in sola lettura; avvisi Telegram con bot e credenziali degli allarmi EVX (aggiornamenti, servizi in attesa, kernel, riavvii anche dopo crash, VPS riavviata, promemoria 24 h); procedura `superbot-manutenzione esegui` (un servizio alla volta, ordine fisso, stop al primo errore) e `--sistema` con conferma esplicita; installatore con prova della regola prima di scrivere, prova Telegram e ritiro automatico, `--verifica`, `--rimuovi`.
+- Prove: 52 superate (needrestart.conf e perl veri). La prova a secco sulla VPS ha trovato un difetto reale (il demone permanente `unattended-upgrade-shutdown` scambiato per un aggiornamento in corso), corretto prima del rilascio.
+- Pacchetto `superbot-manutenzione-1.0.0.tar.gz` SHA-256 `6b5f8bf1c660e7f0e76906757455c0096af3a490bcd175e4edead81ad120bf08`; su `x2/rilasci` @ `f0320b6`; comando in `rilascio-manutenzione/COMANDO-MANUTENZIONE.txt`.
+- **Nessuna modifica alla VPS.** Applicazione prevista, con autorizzazione, tra la fine del collaudo V3 (04/12 13:05 UTC) e l'avvio di X2; raccomandato nella stessa finestra il riavvio per il kernel nuovo.
+
 ## 03/12/2026 22:51 Europe/Rome — Checkpoint doppio: Ghost 1.1.0 installato, verifica read-only
 - Voce: [diario/2026-12-03_2251_checkpoint-doppio-ghost-110-installato-verifica-readonly.md](diario/2026-12-03_2251_checkpoint-doppio-ghost-110-installato-verifica-readonly.md).
 - Diario/Claude: Ghost 1.1.0 installato dal proprietario; primi giri di posizionamento, News e Ghost riusciti, 14 fonti raggiunte; un timeout CISA gestito. Il checkpoint non ha effettuato accesso VPS.
