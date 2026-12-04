@@ -1,3 +1,9 @@
+## 04/12/2026 05:50 Europe/Rome — Checkpoint doppio: manutenzione Ubuntu 1.0.0 pronta, non installata
+- Voce: [diario/2026-12-04_0550_checkpoint-doppio-manutenzione-ubuntu-pronta-non-installata.md](diario/2026-12-04_0550_checkpoint-doppio-manutenzione-ubuntu-pronta-non-installata.md).
+- Verificati: `x2/manutenzione` @ `131b0cc10164d54e6187b995422191cad59ac25a`; `x2/rilasci` @ `f0320b6c3a3021b592e112bee658c382739531de`; pacchetto SHA-256 `6b5f8bf1…bf08`; 52 prove dichiarate dalla fonte, 0 rieseguite qui.
+- Preparato/pubblicato ma non installato: nessuna modifica VPS o reboot certificati. Installazione e riavvio kernel richiedono autorizzazione separata.
+- Invariati: V3 fino al termine dichiarato; X2/collaudo non avviati; RC84 PR #80 draft; extbackup `3dc2116a…` preparato/non installato; age PC `ESITO: VERIFICA OK` solo locale.
+
 ## 04/12/2026 05:07 Europe/Rome — Manutenzione controllata degli aggiornamenti di Ubuntu: pacchetto 1.0.0 pronto, non installato (Claude)
 
 - Verifica operativa del Ghost 1.1.0 approvata dal proprietario.
