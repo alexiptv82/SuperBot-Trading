@@ -1,3 +1,10 @@
+## 04/12/2026 20:50 Europe/Rome — V3 riportata conclusa; Multi-AI solo audit/fattibilità SHADOW
+- Voce: [diario/2026-12-04_2050_checkpoint-doppio-v3-conclusa-audit-multi-ai-solo-fattibilita.md](diario/2026-12-04_2050_checkpoint-doppio-v3-conclusa-audit-multi-ai-solo-fattibilita.md).
+- Conversazione accessibile: V3 riportata conclusa con capitale finale 2.134,47 USDT e zero posizioni; non è una verifica VPS indipendente e il journal finale resta da acquisire.
+- Multi-AI Fusion Brain V2: autorizzati soltanto audit read-only e fattibilità SHADOW separata da X2, costo 0 USD; nessuna integrazione, provider, backtest operativo, spesa, installazione, PAPER o LIVE.
+- GitHub invariato lato operativo: X2 `232cc10…`, rilascio `3954a0b…`, RC84 #80 e PR #2 draft; manutenzione 1.0.1, Remote Ops ed extbackup non installati.
+- Age PC: `ESITO: VERIFICA OK` prova soltanto la copia cifrata locale, non il backup VPS.
+
 ## 04/12/2026 16:42 Europe/Rome — Checkpoint doppio: fix 403 Android verificato, X2 ricostruito, nulla installato
 - Voce: [diario/2026-12-04_1642_checkpoint-doppio-fix-403-android-x2-preparato.md](diario/2026-12-04_1642_checkpoint-doppio-fix-403-android-x2-preparato.md).
 - Causa 403 confermata con Chromium 159 reale: `Referrer-Policy: no-referrer` produceva `Origin: null`; fix `same-origin` -> HTTP 200, mentre origini estranee/accesso senza chiave restano rifiutati.
