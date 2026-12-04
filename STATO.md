@@ -1,3 +1,10 @@
+## 04/12/2026 22:52 Europe/Rome — Manutenzione 1.0.1 tentata e ritirata; roadmap SHADOW approvata
+- Voce: [diario/2026-12-04_2252_checkpoint-doppio-manutenzione-101-ritirata-roadmap-shadow-approvata.md](diario/2026-12-04_2252_checkpoint-doppio-manutenzione-101-ritirata-roadmap-shadow-approvata.md).
+- Autorizzata soltanto la manutenzione 1.0.1: precheck riportato positivo, poi test Telegram fallito con `Permission denied` per directory `0700` create sotto `umask 077`.
+- Rollback automatico eseguito; manutenzione dichiarata non installata. Residui da confermare in sola lettura; nessun reboot, X2 o collaudo avviato.
+- Roadmap Multi-AI SHADOW approvata ma separata da X2: nessuna modifica operativa implicita, provider, spesa, PAPER o LIVE.
+- Invariati RC84 #80 draft, extbackup non installato e age `ESITO: VERIFICA OK` solo locale.
+
 ## 04/12/2026 20:50 Europe/Rome — V3 riportata conclusa; Multi-AI solo audit/fattibilità SHADOW
 - Voce: [diario/2026-12-04_2050_checkpoint-doppio-v3-conclusa-audit-multi-ai-solo-fattibilita.md](diario/2026-12-04_2050_checkpoint-doppio-v3-conclusa-audit-multi-ai-solo-fattibilita.md).
 - Conversazione accessibile: V3 riportata conclusa con capitale finale 2.134,47 USDT e zero posizioni; non è una verifica VPS indipendente e il journal finale resta da acquisire.
