@@ -1,3 +1,9 @@
+## 04/12/2026 06:41 Europe/Rome — Checkpoint doppio: manutenzione Ubuntu 1.0.1 corretta, non installata
+- Voce: [diario/2026-12-04_0641_checkpoint-doppio-manutenzione-101-corretta-non-installata.md](diario/2026-12-04_0641_checkpoint-doppio-manutenzione-101-corretta-non-installata.md).
+- Verificati: `x2/manutenzione` @ `1d86cde950fb3580f1d7ab8a764995ba40abfa11`; `x2/rilasci` @ `5e9ebce132eb37f1b3c8cf89d5c294b3bdf399e3`; pacchetto 1.0.1 SHA-256 `e6f297af…038c7`.
+- Fonte: 77 prove e 9/9 mutazioni; 0 test rieseguiti qui. La 1.0.0 non è mai stata installata; anche la 1.0.1 resta preparata/pubblicata ma non installata, senza reboot.
+- Invariati: V3 fino al termine dichiarato; X2/collaudo fermi; RC84 #80 draft; extbackup `3dc2116a…` non installato; age `ESITO: VERIFICA OK` solo locale.
+
 ## 04/12/2026 06:02 Europe/Rome — Manutenzione controllata 1.0.1 (correzioni della revisione di ChatGPT): pronta, non installata (Claude)
 
 - Revisione di ChatGPT sulla 1.0.0 (`131b0cc`): impostazione approvata, quattro correzioni richieste prima dell'installazione. La 1.0.0 non è mai stata installata.
