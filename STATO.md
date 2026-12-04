@@ -1,3 +1,10 @@
+## 04/12/2026 23:50 Europe/Rome — Manutenzione e reboot riusciti; X2 fallita e rollback V3
+- Voce: [diario/2026-12-04_2350_checkpoint-doppio-manutenzione-reboot-x2-rollback-v3.md](diario/2026-12-04_2350_checkpoint-doppio-manutenzione-reboot-x2-rollback-v3.md).
+- Manutenzione 1.0.1 installata dopo correzione permessi; reboot riuscito, kernel `6.8.0-151`, verifica iniziale 8/8 servizi e zero posizioni secondo la conversazione.
+- Transizione X2 stage `c18a3a9a0cb18c27` tentata; verifica finale fallita su Fusion Intelligence con `ExecMainStatus=226/EXIT_NAMESPACE`; rollback automatico a V3.
+- Stato finale riportato: X2 non attivo, V3 2.134,47 USDT, zero posizioni, uscite sane, budget AI off, 7/8 servizi e Intel fermo; collaudo X2 NO-GO.
+- Codex non ha accesso SSH diretto alla VPS. Invariati RC84 #80 draft, extbackup non installato e age `ESITO: VERIFICA OK` solo locale.
+
 ## 04/12/2026 22:52 Europe/Rome — Manutenzione 1.0.1 tentata e ritirata; roadmap SHADOW approvata
 - Voce: [diario/2026-12-04_2252_checkpoint-doppio-manutenzione-101-ritirata-roadmap-shadow-approvata.md](diario/2026-12-04_2252_checkpoint-doppio-manutenzione-101-ritirata-roadmap-shadow-approvata.md).
 - Autorizzata soltanto la manutenzione 1.0.1: precheck riportato positivo, poi test Telegram fallito con `Permission denied` per directory `0700` create sotto `umask 077`.
