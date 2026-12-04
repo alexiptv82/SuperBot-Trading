@@ -1,3 +1,15 @@
+## 04/12/2026 06:02 Europe/Rome — Manutenzione controllata 1.0.1 (correzioni della revisione di ChatGPT): pronta, non installata (Claude)
+
+- Revisione di ChatGPT sulla 1.0.0 (`131b0cc`): impostazione approvata, quattro correzioni richieste prima dell'installazione. La 1.0.0 non è mai stata installata.
+- `x2/manutenzione` @ `1d86cde950fb3580f1d7ab8a764995ba40abfa11`:
+  1. blocco obbligatorio di manutenzione e riavvio dallo stato canonico EVX (`superbot-evx-ops stato`): PAPER verificato, in pausa (anche `pause.flag`), nessuna posizione aperta, nessuna richiesta di chiusura in coda (`close_request.json`, `brain_close_request.json` e `.work`), `ai_budget_authorized` falso e `ai-budget.json` assente, stato non CRITICO; non verificabile = non si procede;
+  2. `flock` su `/var/lib/superbot-manutenzione/.lock`: una manutenzione alla volta; il controllo periodico salta il giro e non sovrascrive lo stato;
+  3. verifica funzionale: invocazione stabile, StatusText atteso (`runner_paused`, `exit_service_healthy`, bridge in ascolto), battito del watchdog e file di battito (runner, uscite) dopo il riavvio; verifica finale con lo stato canonico (uscite sane, battito < 90 s, ancora fermo);
+  4. un avviso conta solo se consegnato; senza avviso di inizio nulla si tocca (esito 3, evento tolto); senza avviso finale esito 4; riavvio VPS solo dopo l'avviso consegnato ed esito di `systemctl reboot` controllato.
+- Prove: 77 (26 nuove, negative incluse: 15 condizioni di blocco su manutenzione E riavvio, lock, 6 guasti funzionali, verifica finale, Telegram, reboot rifiutato) + 9 mutazioni tutte rilevate. Motore X2 invariato (nessun file fuori da `manutenzione/` rispetto a `2d4eb0c`).
+- Pacchetto `superbot-manutenzione-1.0.1.tar.gz` SHA-256 `e6f297af67be3e1721ccfbac3124d54abce7ee3c6da96bd8c1760bba20f038c7`; `x2/rilasci` @ `5e9ebce`; comando definitivo in `rilascio-manutenzione/COMANDO-MANUTENZIONE.txt`. Prova a secco del piano dal pacchetto: regola provata sulla configurazione vera.
+- Nulla installato, VPS non riavviata. Applicazione con autorizzazione tra fine V3 e avvio X2.
+
 ## 04/12/2026 05:50 Europe/Rome — Checkpoint doppio: manutenzione Ubuntu 1.0.0 pronta, non installata
 - Voce: [diario/2026-12-04_0550_checkpoint-doppio-manutenzione-ubuntu-pronta-non-installata.md](diario/2026-12-04_0550_checkpoint-doppio-manutenzione-ubuntu-pronta-non-installata.md).
 - Verificati: `x2/manutenzione` @ `131b0cc10164d54e6187b995422191cad59ac25a`; `x2/rilasci` @ `f0320b6c3a3021b592e112bee658c382739531de`; pacchetto SHA-256 `6b5f8bf1…bf08`; 52 prove dichiarate dalla fonte, 0 rieseguite qui.
