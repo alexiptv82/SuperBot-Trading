@@ -1,3 +1,9 @@
+## 04/12/2026 15:45 Europe/Rome — Checkpoint doppio: V3 in pausa, take profit ETC parziale, residuo aperto
+- Voce: [diario/2026-12-04_1545_checkpoint-doppio-fine-v3-parziale-etc-residua.md](diario/2026-12-04_1545_checkpoint-doppio-fine-v3-parziale-etc-residua.md).
+- Fonte conversazione/schermata: bot in pausa, budget AI off, servizi 8/8, uscite sane, capitale 2.030,29 USDT, profitto V3 +116,35 USDT (+6,08%) e una posizione ETC residua dopo chiusura parziale automatica.
+- Non è un rapporto finale né una verifica VPS indipendente: non dichiarare V3 definitivamente chiusa finché ETC residua e journal conclusivo non sono verificati.
+- Invariati: RC84 #80 draft, X2/collaudo fermi, manutenzione 1.0.1 ed extbackup non installati; age `ESITO: VERIFICA OK` solo locale.
+
 ## 04/12/2026 06:41 Europe/Rome — Checkpoint doppio: manutenzione Ubuntu 1.0.1 corretta, non installata
 - Voce: [diario/2026-12-04_0641_checkpoint-doppio-manutenzione-101-corretta-non-installata.md](diario/2026-12-04_0641_checkpoint-doppio-manutenzione-101-corretta-non-installata.md).
 - Verificati: `x2/manutenzione` @ `1d86cde950fb3580f1d7ab8a764995ba40abfa11`; `x2/rilasci` @ `5e9ebce132eb37f1b3c8cf89d5c294b3bdf399e3`; pacchetto 1.0.1 SHA-256 `e6f297af…038c7`.
