@@ -1,3 +1,10 @@
+## 05/12/2026 00:49 Europe/Rome — AppArmor autorizzato ma non applicato; 8 anomalie da verificare
+- Voce: [diario/2026-12-05_0049_checkpoint-doppio-apparmor-autorizzato-non-applicato.md](diario/2026-12-05_0049_checkpoint-doppio-apparmor-autorizzato-non-applicato.md).
+- Diagnosi conversazione: `EXIT_NAMESPACE` coerente con negazioni AppArmor `net_admin`/`setpcap` in user namespace non privilegiato.
+- Autorizzata installazione pacchetti/aggiornamento AppArmor; simulazione: 5 nuovi, 2 aggiornati, 0 rimossi. Prompt annullato/sospeso prima dell'applicazione per 8 anomalie SuperBot; nessuna modifica eseguita.
+- Stato osservato: PAPER in pausa, 2.134,47 USDT, zero posizioni, budget AI off, uscite sane; X2 resta NO-GO e il conteggio servizi 7/8 del rollback non è stato ricertificato.
+- Invariati RC84 #80 draft, extbackup non installato e age `ESITO: VERIFICA OK` solo locale.
+
 ## 04/12/2026 23:50 Europe/Rome — Manutenzione e reboot riusciti; X2 fallita e rollback V3
 - Voce: [diario/2026-12-04_2350_checkpoint-doppio-manutenzione-reboot-x2-rollback-v3.md](diario/2026-12-04_2350_checkpoint-doppio-manutenzione-reboot-x2-rollback-v3.md).
 - Manutenzione 1.0.1 installata dopo correzione permessi; reboot riuscito, kernel `6.8.0-151`, verifica iniziale 8/8 servizi e zero posizioni secondo la conversazione.
