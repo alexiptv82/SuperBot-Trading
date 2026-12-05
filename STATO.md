@@ -1,3 +1,10 @@
+## 05/12/2026 10:50 Europe/Rome — Auto applicata con riavvio Claude; policy non collaudata
+- Voce: [diario/2026-12-05_1050_checkpoint-doppio-auto-applicata-policy-da-verificare.md](diario/2026-12-05_1050_checkpoint-doppio-auto-applicata-policy-da-verificare.md).
+- Conversazione: configurazione Auto impostata e servizio Claude riavviato; successivamente active/running, enabled e senza riavvii anomali.
+- La policy Auto non è ancora collaudata: da verificare passaggio delle sole azioni innocue e richiesta di consenso per privilegi, servizi, deploy, trading e Git sensibile.
+- Nessuna modifica SuperBot, diagnosi/fix Telegram o ricertificazione PAPER: ultimo stato 2.134,47 USDT, zero posizioni, pausa, budget off, uscite sane; 7/8 servizi, Intel bloccato, Forecast attivo, X2 NO-GO.
+- Invariati RC84 #80 draft, extbackup non installato e age `ESITO: VERIFICA OK` solo locale.
+
 ## 05/12/2026 09:43 Europe/Rome — Consenso Auto autorizzato/dichiarato installato, verifica pendente
 - Voce: [diario/2026-12-05_0943_checkpoint-doppio-consenso-auto-da-verificare.md](diario/2026-12-05_0943_checkpoint-doppio-consenso-auto-da-verificare.md).
 - L'utente ha visto un avviso Cloud, chiesto il consenso automatico e autorizzato la modalità Auto; la conversazione la dichiara installata, ma l'efficacia pratica non è ancora verificata.
