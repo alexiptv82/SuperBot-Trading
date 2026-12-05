@@ -1,3 +1,10 @@
+## 05/12/2026 16:43 Europe/Rome — Flood Telegram P0 chiuso per comportamento osservato
+- Voce: [diario/2026-12-05_1643_checkpoint-doppio-telegram-flood-chiuso-osservato.md](diario/2026-12-05_1643_checkpoint-doppio-telegram-flood-chiuso-osservato.md).
+- EX-00 chiude l'incidente alle 16:09: Maintenance 1.0.2 ha completato 4/4 cicli naturali (15:30–16:00), zero timeout osservati, registro stabile a 32 ID; proprietario conferma «niente messaggi» duplicati.
+- Flood risolto per il comportamento osservato; mantenere 1.0.2 invariata. Non provata la consegna di un futuro allarme critico reale; restano i limiti ACK/budget/crash documentati.
+- Snapshot da screenshot/diario 15:23: 2.134,47326675 USDT, zero posizioni, pausa, budget off, uscite sane, 7/8 servizi e 8 anomalie; non controllo VPS indipendente di questo checkpoint.
+- X2 resta NO-GO; RC84 #80 draft, extbackup non installato e age `ESITO: VERIFICA OK` solo locale.
+
 ## 05/12/2026 15:44 Europe/Rome — Telegram 1.0.2 installata da screenshot; primo ciclo sano, collaudo aperto
 - Voce: [diario/2026-12-05_1544_checkpoint-doppio-telegram-102-installata-primo-ciclo.md](diario/2026-12-05_1544_checkpoint-doppio-telegram-102-installata-primo-ciclo.md).
 - Verificato ref Evolution-X `e4541a9e14028561394ff9c869f18938974d8521`: test aggiuntivo su fallimento verifica protezioni; script completo al ref conserva protezioni, critici/recenti e ID confermati, attende quiete e rende esplicito il rollback non verificato.
