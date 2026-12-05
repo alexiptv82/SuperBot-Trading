@@ -1,3 +1,10 @@
+## 05/12/2026 15:44 Europe/Rome — Telegram 1.0.2 installata da screenshot; primo ciclo sano, collaudo aperto
+- Voce: [diario/2026-12-05_1544_checkpoint-doppio-telegram-102-installata-primo-ciclo.md](diario/2026-12-05_1544_checkpoint-doppio-telegram-102-installata-primo-ciclo.md).
+- Verificato ref Evolution-X `e4541a9e14028561394ff9c869f18938974d8521`: test aggiuntivo su fallimento verifica protezioni; script completo al ref conserva protezioni, critici/recenti e ID confermati, attende quiete e rende esplicito il rollback non verificato.
+- Conversazione: SHA-256 script dichiarato `67ecd9ab3f5bbb5473c4c2a875de67a19e8e54687296018774ebbbfa12b9cc06`, 5 test mirati passati; hash non ricalcolato e test non rieseguiti da questo checkpoint.
+- Diario/screenshot: installazione 1.0.2 riuscita alle 15:21, backup locale e 23 eventi informativi vecchi marcati; primo ciclo post-installazione completato in 4 s, registro 13→32 ID.
+- Mancano più cicli naturali e controllo duplicati/allarmi: flood non ancora dichiarabile definitivamente risolto. PAPER non ricertificato, X2 NO-GO; RC84 #80 draft, extbackup non installato, age `ESITO: VERIFICA OK` solo locale.
+
 ## 05/12/2026 14:49 Europe/Rome — Telegram: staging 1.0.2 pubblicato, non eseguito
 - Voce: [diario/2026-12-05_1449_checkpoint-doppio-telegram-staging-pubblicato-non-eseguito.md](diario/2026-12-05_1449_checkpoint-doppio-telegram-staging-pubblicato-non-eseguito.md).
 - Verificato commit Evolution-X `de36022c0b5816f892767b4873f3374b4b42cc3a` su `work/maintenance-102-upgrade-codex`: aggiunge soltanto uno script di staging con verifica hash e permessi restrittivi.
