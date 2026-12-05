@@ -1,3 +1,11 @@
+## 05/12/2026 13:45 Europe/Rome — Telegram 1.0.2 autenticata/auditata; script preparato, non applicato
+- Voce: [diario/2026-12-05_1345_checkpoint-doppio-telegram-102-audit-script-preparato.md](diario/2026-12-05_1345_checkpoint-doppio-telegram-102-audit-script-preparato.md).
+- SHA-256 pacchetto verificato in `SHA256SUMS`: `43560e265d6d2c2601804dbc389428129d1717af864d7fcb3b111c351705a823`; rami invariati `56cf1f7…` / `d5a80e9…`.
+- Audit isolato conversazionale: 82 test superati, 1 skipped e riproducibilità separata; nessuna chiamata Telegram.
+- Limiti residui: possibile replay da registro preesistente, invio lento oltre 40 s, duplicato se arresto tra conferma Telegram e scrittura locale.
+- Script reversibile descritto come preparato ma non pubblicato/applicato; VPS ancora con 1.0.1, flood non dichiarabile risolto.
+- SuperBot non ricertificato: ultimo stato 2.134,47 USDT, zero posizioni, pausa, budget off, uscite sane; 7/8 servizi, X2 NO-GO. RC84 #80 draft, extbackup non installato, age `ESITO: VERIFICA OK` solo locale.
+
 ## 05/12/2026 12:41 Europe/Rome — Telegram 1.0.2 preparata/pubblicata, non installata
 - Voce: [diario/2026-12-05_1241_checkpoint-doppio-telegram-102-preparata-non-installata.md](diario/2026-12-05_1241_checkpoint-doppio-telegram-102-preparata-non-installata.md).
 - L'utente incarica Codex di risolvere il flood mentre Claude è indisponibile; incarico limitato al problema Telegram.
