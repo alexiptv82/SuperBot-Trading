@@ -1,3 +1,10 @@
+## 05/12/2026 14:49 Europe/Rome — Telegram: staging 1.0.2 pubblicato, non eseguito
+- Voce: [diario/2026-12-05_1449_checkpoint-doppio-telegram-staging-pubblicato-non-eseguito.md](diario/2026-12-05_1449_checkpoint-doppio-telegram-staging-pubblicato-non-eseguito.md).
+- Verificato commit Evolution-X `de36022c0b5816f892767b4873f3374b4b42cc3a` su `work/maintenance-102-upgrade-codex`: aggiunge soltanto uno script di staging con verifica hash e permessi restrittivi.
+- Conversazioni accessibili: 2 test isolati e controlli sintattici superati; suite precedente non rieseguita. Rischi di staging/protezioni/classificazione/rollback ancora da riesaminare.
+- Staging privilegiato e installazione non eseguiti; resta attestata la 1.0.1 e il flood non è dichiarabile risolto.
+- Invariati: ultimo PAPER non ricertificato 2.134,47 USDT, zero posizioni, pausa, budget off, uscite sane; 7/8 servizi, X2 NO-GO; RC84 #80 draft, extbackup non installato, age `ESITO: VERIFICA OK` solo locale.
+
 ## 05/12/2026 13:45 Europe/Rome — Telegram 1.0.2 autenticata/auditata; script preparato, non applicato
 - Voce: [diario/2026-12-05_1345_checkpoint-doppio-telegram-102-audit-script-preparato.md](diario/2026-12-05_1345_checkpoint-doppio-telegram-102-audit-script-preparato.md).
 - SHA-256 pacchetto verificato in `SHA256SUMS`: `43560e265d6d2c2601804dbc389428129d1717af864d7fcb3b111c351705a823`; rami invariati `56cf1f7…` / `d5a80e9…`.
