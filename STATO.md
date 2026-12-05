@@ -1,3 +1,11 @@
+## 05/12/2026 12:41 Europe/Rome — Telegram 1.0.2 preparata/pubblicata, non installata
+- Voce: [diario/2026-12-05_1241_checkpoint-doppio-telegram-102-preparata-non-installata.md](diario/2026-12-05_1241_checkpoint-doppio-telegram-102-preparata-non-installata.md).
+- L'utente incarica Codex di risolvere il flood mentre Claude è indisponibile; incarico limitato al problema Telegram.
+- Verificati: `x2/manutenzione` `56cf1f78511ac666a9fbfdf355b64173dec188b2` e `x2/rilasci` `d5a80e9994e93bfb8bd8c7f4f8e52ee4274562a6`; 1.0.2 dichiara 76 test e 4/4 mutazioni, con tre test installer non validi sull'ambiente 1.0.1.
+- Diagnosi preparata: timeout prima della registrazione degli invii causava replay; la 1.0.2 non è installata e il flood continua.
+- Anche `x2/select-intelligence` avanza a `f949698861759fdc04e3184326ef31307f3fa872` con fix Intel/Forecast preparato, non installato; X2 resta NO-GO.
+- SuperBot non ricertificato: ultimo stato 2.134,47 USDT, zero posizioni, pausa, budget off, uscite sane; 7/8 servizi. RC84 #80 draft, extbackup non installato e age `ESITO: VERIFICA OK` solo locale.
+
 ## 05/12/2026 10:50 Europe/Rome — Auto applicata con riavvio Claude; policy non collaudata
 - Voce: [diario/2026-12-05_1050_checkpoint-doppio-auto-applicata-policy-da-verificare.md](diario/2026-12-05_1050_checkpoint-doppio-auto-applicata-policy-da-verificare.md).
 - Conversazione: configurazione Auto impostata e servizio Claude riavviato; successivamente active/running, enabled e senza riavvii anomali.
