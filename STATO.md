@@ -1,3 +1,11 @@
+## 05/12/2026 09:43 Europe/Rome — Consenso Auto autorizzato/dichiarato installato, verifica pendente
+- Voce: [diario/2026-12-05_0943_checkpoint-doppio-consenso-auto-da-verificare.md](diario/2026-12-05_0943_checkpoint-doppio-consenso-auto-da-verificare.md).
+- L'utente ha visto un avviso Cloud, chiesto il consenso automatico e autorizzato la modalità Auto; la conversazione la dichiara installata, ma l'efficacia pratica non è ancora verificata.
+- Restano a consenso esplicito privilegi amministrativi, servizi, deploy, trading, push/merge/reset e modifiche operative; nessuna autorizzazione implicita a cambiare SuperBot.
+- Claude risulta ancora active/running/enabled senza riavvii anomali secondo la conversazione; nessun test post-reboot.
+- Flood Telegram non diagnosticato/risolto e SuperBot non ricertificato: ultimo stato PAPER in pausa, 2.134,47 USDT, zero posizioni, budget off, uscite sane; 7/8 servizi, Intel bloccato, Forecast attivo, X2 NO-GO.
+- Invariati RC84 #80 draft, extbackup non installato e age `ESITO: VERIFICA OK` solo locale.
+
 ## 05/12/2026 08:48 Europe/Rome — Claude permanente attivo; vecchia sessione persa; flood Telegram aperto
 - Voce: [diario/2026-12-05_0848_checkpoint-doppio-claude-permanente-flood-telegram.md](diario/2026-12-05_0848_checkpoint-doppio-claude-permanente-flood-telegram.md).
 - Autorizzato senza reboot e installato secondo conversazione/screenshot un servizio permanente Claude: active/running, enabled, nessun riavvio anomalo; Remote Control disponibile tramite nuova sessione, vecchia scollegata.
