@@ -1,3 +1,10 @@
+## 05/12/2026 08:48 Europe/Rome — Claude permanente attivo; vecchia sessione persa; flood Telegram aperto
+- Voce: [diario/2026-12-05_0848_checkpoint-doppio-claude-permanente-flood-telegram.md](diario/2026-12-05_0848_checkpoint-doppio-claude-permanente-flood-telegram.md).
+- Autorizzato senza reboot e installato secondo conversazione/screenshot un servizio permanente Claude: active/running, enabled, nessun riavvio anomalo; Remote Control disponibile tramite nuova sessione, vecchia scollegata.
+- Segnalati 403 messaggi Telegram quasi uguali ogni minuto; sembrano riproporre eventi storici del 04/12 22:30 UTC, ma causa/componente non verificati e nessun fix o arresto eseguito.
+- SuperBot non ricertificato dopo l'intervento: ultimo stato resta PAPER in pausa, 2.134,47 USDT, zero posizioni, budget AI off, uscite sane; 7/8 servizi, Intel bloccato, Forecast attivo, X2 NO-GO.
+- Invariati RC84 #80 draft, extbackup non installato e age “ESITO: VERIFICA OK” solo locale.
+
 ## 05/12/2026 01:44 Europe/Rome — Collegamenti Codex/VPS e Claude ripristinati; X2 ancora NO-GO
 - Voce: [diario/2026-12-05_0144_checkpoint-doppio-collegamenti-codex-cloud-ripristinati-x2-no-go.md](diario/2026-12-05_0144_checkpoint-doppio-collegamenti-codex-cloud-ripristinati-x2-no-go.md).
 - Conversazione: sandbox Codex funzionante (Bubblewrap/AppArmor, 3/3), collegamento VPS/GitHub verificato e chiave dedicata con scrittura abilitata; Claude Code/storico e Remote Control recuperati.
