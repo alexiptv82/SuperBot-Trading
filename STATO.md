@@ -1,3 +1,10 @@
+## 06/12/2026 00:50 Europe/Rome — X2 PR #3 hardening nuova run preparato, non installato
+- Voce: [diario/2026-12-06_0050_checkpoint-doppio-x2-pr3-hardening-preparato.md](diario/2026-12-06_0050_checkpoint-doppio-x2-pr3-hardening-preparato.md).
+- Verificata Evolution-X PR #3 aperta/DRAFT/non unita: base `f949698861759fdc04e3184326ef31307f3fa872`, head `862ec92f610fc0ec06db8745f404cf13b14851c5`.
+- Corregge permessi archivio con umask 077, collisioni di archivi incompleti e rollback verificato; provisioning Intel/Forecast e `reset-failed` erano già nella base.
+- Fonte PR: 26 PASS installer/new-run, 5/5 regressioni modificate, 30 PASS + 2 deselected Intel/Fusion/Forecast, integrato simulato 1 PASS fuori sandbox; non rieseguiti da questo checkpoint.
+- Nessun deploy/merge/VPS/riavvio/spesa/nuova run PAPER; X2 resta NO-GO. RC84 #80 invariata draft, extbackup non installato, age `ESITO: VERIFICA OK` solo locale.
+
 ## 05/12/2026 16:43 Europe/Rome — Flood Telegram P0 chiuso per comportamento osservato
 - Voce: [diario/2026-12-05_1643_checkpoint-doppio-telegram-flood-chiuso-osservato.md](diario/2026-12-05_1643_checkpoint-doppio-telegram-flood-chiuso-osservato.md).
 - EX-00 chiude l'incidente alle 16:09: Maintenance 1.0.2 ha completato 4/4 cicli naturali (15:30–16:00), zero timeout osservati, registro stabile a 32 ID; proprietario conferma «niente messaggi» duplicati.
