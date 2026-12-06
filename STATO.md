@@ -1,3 +1,10 @@
+## 06/12/2026 09:48 Europe/Rome — Preflight read-only e modelli VPS consolidati; X2 NO-GO
+- Voce: [diario/2026-12-06_0948_checkpoint-doppio-preflight-modelli-vps.md](diario/2026-12-06_0948_checkpoint-doppio-preflight-modelli-vps.md).
+- Lacuna colmata da EX-00: preflight read-only aveva verificato stage su 1.362 file, artefatti/manifest, unità/drop-in, servizi/timer e 16 file modello allineati al lock. Nessun dato o servizio modificato.
+- Inferenza sintetica offline sui cinque modelli reali VPS: 27/27 esiti OK per modello, zero astensioni; Kronos 107,23 s, picco RSS 380,2 MiB. Non prova risultati di produzione né freschezza Intel→Forecast.
+- La lettura non privilegiata non aveva ottenuto PAPER/ledger/journal/backup correnti; le successive evidenze Termius proprietario restano la fonte dello snapshot odierno. Procedura storica `03c…` superata; riferimento `7fa5309…`.
+- PR #3 invariata DRAFT a `a187f7d6fe3357dd5135370d932d4aa81a93ddbe`; RC84 #80 invariata draft; X2 NO-GO. Extbackup non installato; age `ESITO: VERIFICA OK` solo locale.
+
 ## 06/12/2026 08:44 Europe/Rome — Evidenza coda vuota e timestamp Intel; X2 ancora NO-GO
 - Voce: [diario/2026-12-06_0844_checkpoint-doppio-coda-vuota-timestamp-intel.md](diario/2026-12-06_0844_checkpoint-doppio-coda-vuota-timestamp-intel.md).
 - EX-00 aggiunge da schermata Termius proprietario: richieste pendenti vuote sui quattro percorsi canonici; timestamp effettivo Intel 04/12/2026 22:30:28 UTC coincidente con `INTEL_FAILED_AT`. Non è un controllo VPS indipendente di questo checkpoint.
