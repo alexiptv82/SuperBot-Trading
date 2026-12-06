@@ -1,3 +1,10 @@
+## 06/12/2026 10:50 Europe/Rome — Preflight privilegiato PASS; apply non autorizzato
+- Voce: [diario/2026-12-06_1050_checkpoint-doppio-preflight-pass-cache-v3.md](diario/2026-12-06_1050_checkpoint-doppio-preflight-pass-cache-v3.md).
+- Primo `--check` 10:02 fermato fail-closed per falso “stage V3 diverso”; causa dimostrata nel conteggio di bytecode `__pycache__` non tracciato. Stage V3 integro: 1.362 file e SHA completo coincidenti.
+- Correzione pubblicata su Evolution-X `fef44113c707a50d08448870537d4831944091f4`, script SHA-256 `c6a8b2e8ffe6b6cda57dc9ed4f0391cae98e987f2e04fa26b308423b49467bdf`; 13 PASS mirati.
+- Secondo `--check` proprietario 10:21: 35 cache riconosciute, 8 anomalie classificate, `anomalie_bloccanti []`, zero posizioni, equity 2.134,47326675, 2.022 eventi, preflight OK. GO tecnico condizionato; `--apply`/installazione non autorizzati né eseguiti.
+- PR #3 resta DRAFT sul candidato `a187f7d6fe3357dd5135370d932d4aa81a93ddbe`; RC84 #80 invariata draft; extbackup non installato; age `ESITO: VERIFICA OK` solo locale.
+
 ## 06/12/2026 09:48 Europe/Rome — Preflight read-only e modelli VPS consolidati; X2 NO-GO
 - Voce: [diario/2026-12-06_0948_checkpoint-doppio-preflight-modelli-vps.md](diario/2026-12-06_0948_checkpoint-doppio-preflight-modelli-vps.md).
 - Lacuna colmata da EX-00: preflight read-only aveva verificato stage su 1.362 file, artefatti/manifest, unità/drop-in, servizi/timer e 16 file modello allineati al lock. Nessun dato o servizio modificato.
