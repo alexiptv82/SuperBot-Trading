@@ -1,3 +1,10 @@
+## 06/12/2026 07:50 Europe/Rome — Revisione indipendente e 8 anomalie: X2 resta NO-GO
+- Voce: [diario/2026-12-06_0750_checkpoint-doppio-revisione-anomalie-x2-no-go.md](diario/2026-12-06_0750_checkpoint-doppio-revisione-anomalie-x2-no-go.md).
+- EX-00 ora dettaglia le 8 anomalie reali: Intel failed/5 riavvii, Forecast 3 riavvii, Intel tra unità fallite, alert Intel+Forecast, Signal Lab/Intel non aggiornato, Fusion stale e runner senza analisi da oltre un'ora.
+- La procedura `7fa5309…` è stata letta integralmente e lo SHA-256 dello script ricalcolato/coincidente; i 6 PASS restano laboratorio. La versione corrente rifiuterebbe almeno doppio alert e inattività runner: nessuna allowlist generica.
+- Recupero Intel senza riavvio intermedio ammesso solo come scelta progettuale, subordinata a script corretto, regressioni, diagnostica/preflight reale e autorizzazione distinta. Nessuna operazione VPS eseguita; X2 NO-GO.
+- PR #3 invariata DRAFT a `a187f7d6fe3357dd5135370d932d4aa81a93ddbe`; RC84 #80 invariata draft. Extbackup non installato; age `ESITO: VERIFICA OK` prova solo la copia cifrata locale.
+
 ## 06/12/2026 06:42 Europe/Rome — Preflight Termius riferito e procedura X2 pubblicata, non installata
 - Voce: [diario/2026-12-06_0642_checkpoint-doppio-preflight-termius-procedura-x2.md](diario/2026-12-06_0642_checkpoint-doppio-preflight-termius-procedura-x2.md).
 - Fonte conversazione/operatore: causa Intel ricondotta alla directory di run mancante; Intel/Forecast ora riportati presenti con permessi restrittivi e identità attesa. Snapshot PAPER: 2.134,47326675 USDT, zero posizioni, pausa, budget off, uscite sane, 7/8 servizi; backup 06/12 02:44:16 riferito verificato. Non è un controllo VPS indipendente di questo checkpoint.
