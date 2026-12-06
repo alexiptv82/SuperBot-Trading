@@ -1,3 +1,8 @@
+## 06/12/2026 14:42 Europe/Rome — Dashboard X2 in anteprima e verifica di completezza aperta
+- Voce: [diario/2026-12-06_1442_checkpoint-dashboard-x2-anteprima.md](diario/2026-12-06_1442_checkpoint-dashboard-x2-anteprima.md).
+- EVX PR #4 DRAFT, `b191d53…`: dashboard implementata in anteprima PAPER simulata. EX-00 riferisce 85 PASS, quattro DAC saltati e cinque viewport Chromium verificati. Connettore autentico V2.1 ancora da provare.
+- NO-GO attivazione. Candidato integrato, completezza requisiti, Intel/Forecast, timer e budget da qualificare. Nessuna evidenza di installazione X2 successiva all'osservazione documentata.
+
 ## 06/12/2026 13:26 Europe/Rome — Audit X2 in sola lettura
 - Voce: [diario/2026-12-06_1326_checkpoint-audit-x2-sola-lettura.md](diario/2026-12-06_1326_checkpoint-audit-x2-sola-lettura.md).
 - Checkout EVX `232cc10…` pulita e connettività Git verificata nel perimetro shallow secondo il rapporto. Stage osservato identificato nei checkpoint come V3. Ripristino storico documentato, stato attuale dei servizi e installazione X2 da verificare.
