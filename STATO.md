@@ -1,3 +1,8 @@
+## 06/12/2026 13:26 Europe/Rome — Audit X2 in sola lettura
+- Voce: [diario/2026-12-06_1326_checkpoint-audit-x2-sola-lettura.md](diario/2026-12-06_1326_checkpoint-audit-x2-sola-lettura.md).
+- Checkout EVX `232cc10…` pulita e connettività Git verificata nel perimetro shallow secondo il rapporto. Stage osservato identificato nei checkpoint come V3. Ripristino storico documentato, stato attuale dei servizi e installazione X2 da verificare.
+- La transizione resta bloccata in attesa di evidenze operative aggiornate. Dashboard richiesta prima dell’attivazione PAPER. RC84 #80 DRAFT, extbackup preparato e non installato, verifica age valida per la copia locale.
+
 ## 06/12/2026 11:46 Europe/Rome — Autorizzazione X2 registrata, apply non confermato; dashboard gate prima dell'attivazione
 - Voce: [diario/2026-12-06_1146_checkpoint-doppio-autorizzazione-x2-dashboard-gate.md](diario/2026-12-06_1146_checkpoint-doppio-autorizzazione-x2-dashboard-gate.md).
 - «ok procedi» autorizza soltanto installazione X2 del candidato `a187f7d…`, nuova run PAPER 5.000 in pausa, mandato/budget assenti e rollback; il blocco `--apply` è stato fornito, ma manca output Termius/post-installazione: installazione e stato live non confermati.
