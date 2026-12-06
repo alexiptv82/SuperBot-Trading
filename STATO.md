@@ -1,3 +1,10 @@
+## 06/12/2026 08:44 Europe/Rome — Evidenza coda vuota e timestamp Intel; X2 ancora NO-GO
+- Voce: [diario/2026-12-06_0844_checkpoint-doppio-coda-vuota-timestamp-intel.md](diario/2026-12-06_0844_checkpoint-doppio-coda-vuota-timestamp-intel.md).
+- EX-00 aggiunge da schermata Termius proprietario: richieste pendenti vuote sui quattro percorsi canonici; timestamp effettivo Intel 04/12/2026 22:30:28 UTC coincidente con `INTEL_FAILED_AT`. Non è un controllo VPS indipendente di questo checkpoint.
+- Chiuse due lacune documentali, ma lo script `7fa5309…` continua a rifiutare almeno doppio alert e inattività runner; restano prove strutturate Forecast/runner/Fusion stale, correzione e regressioni.
+- PR #3 invariata DRAFT a `a187f7d6fe3357dd5135370d932d4aa81a93ddbe`; RC84 #80 invariata draft; X2 NO-GO. Nessun `--check`, staging, installazione, riavvio o spesa.
+- Extbackup non installato; age `ESITO: VERIFICA OK` prova solo la copia cifrata locale.
+
 ## 06/12/2026 07:50 Europe/Rome — Revisione indipendente e 8 anomalie: X2 resta NO-GO
 - Voce: [diario/2026-12-06_0750_checkpoint-doppio-revisione-anomalie-x2-no-go.md](diario/2026-12-06_0750_checkpoint-doppio-revisione-anomalie-x2-no-go.md).
 - EX-00 ora dettaglia le 8 anomalie reali: Intel failed/5 riavvii, Forecast 3 riavvii, Intel tra unità fallite, alert Intel+Forecast, Signal Lab/Intel non aggiornato, Fusion stale e runner senza analisi da oltre un'ora.
