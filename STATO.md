@@ -1,3 +1,8 @@
+## 06/12/2026 21:48 Europe/Rome — Audit X2 e sentinella candidata
+- Voce: [diario/2026-12-06_2148_checkpoint-audit-x2-sentinella.md](diario/2026-12-06_2148_checkpoint-audit-x2-sentinella.md).
+- EX-00 riporta X2 PAPER in pausa, zero spesa, otto servizi attivi, dati freschi e lanciatore verificato. Sonda con falso positivo, correzione e sentinella solo in laboratorio.
+- NO-GO per sentinella candidata e collaudo: correggere sorveglianza e convalida dei verdetti. PR #5 DRAFT a `5bb0478…`.
+
 ## 06/12/2026 20:42 Europe/Rome — X2 installato in pausa, audit da valutare
 - Voce: [diario/2026-12-06_2042_checkpoint-x2-installato-in-pausa.md](diario/2026-12-06_2042_checkpoint-x2-installato-in-pausa.md).
 - EX-00 documenta apply riuscito alle 20:15 e aggiornamento del lanciatore alle 20:40 dopo il primo stop SHA. X2 PAPER 5.000 in pausa, senza budget.
