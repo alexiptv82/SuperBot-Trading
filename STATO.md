@@ -1,3 +1,7 @@
+## 06/12/2026 18:48 Europe/Rome — Mandato di laboratorio e ripresa X2
+- Voce: [diario/2026-12-06_1848_checkpoint-mandato-laboratorio-x2.md](diario/2026-12-06_1848_checkpoint-mandato-laboratorio-x2.md).
+- EX-00 registra autonomia di laboratorio per Claude Code Max, Codex revisore. PR #4 DRAFT a `69ededa…`. Installazione operativa e spesa restano bloccate. Nessun nuovo test documentato.
+
 ## 06/12/2026 17:45 Europe/Rome — X2 integrato: prove di laboratorio e blocchi operativi
 - Voce: [diario/2026-12-06_1745_checkpoint-x2-candidato-integrato.md](diario/2026-12-06_1745_checkpoint-x2-candidato-integrato.md).
 - EVX PR #4 DRAFT, head `69ededa…`. EX-00 riporta 153 PASS/2 skip, due prove integrate con provider simulati e 17 PASS wrapper/collaudo.
