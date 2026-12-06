@@ -1,3 +1,10 @@
+## 06/12/2026 11:46 Europe/Rome — Autorizzazione X2 registrata, apply non confermato; dashboard gate prima dell'attivazione
+- Voce: [diario/2026-12-06_1146_checkpoint-doppio-autorizzazione-x2-dashboard-gate.md](diario/2026-12-06_1146_checkpoint-doppio-autorizzazione-x2-dashboard-gate.md).
+- «ok procedi» autorizza soltanto installazione X2 del candidato `a187f7d…`, nuova run PAPER 5.000 in pausa, mandato/budget assenti e rollback; il blocco `--apply` è stato fornito, ma manca output Termius/post-installazione: installazione e stato live non confermati.
+- Prima dell'attivazione PAPER è richiesta una dashboard reale e semplice come Falco/Toro: KPI chiari, posizioni aperte prioritarie, chiusura manuale intera funzionante, storico/diagnostica separati e responsive. Riferimento a schede approvato; richiesta esplicita «non devi fare immagini».
+- Audit del contratto `POST /close` e requisiti registrati; nessun codice dashboard, deploy o restart eseguito. Sviluppo futuro su ramo separato, senza alterare candidato, motore, strategie, rischio o protezioni.
+- PR #3 resta DRAFT a `a187f7d…`; RC84 #80 invariata DRAFT. Extbackup non installato; age `ESITO: VERIFICA OK` solo locale.
+
 ## 06/12/2026 10:50 Europe/Rome — Preflight privilegiato PASS; apply non autorizzato
 - Voce: [diario/2026-12-06_1050_checkpoint-doppio-preflight-pass-cache-v3.md](diario/2026-12-06_1050_checkpoint-doppio-preflight-pass-cache-v3.md).
 - Primo `--check` 10:02 fermato fail-closed per falso “stage V3 diverso”; causa dimostrata nel conteggio di bytecode `__pycache__` non tracciato. Stage V3 integro: 1.362 file e SHA completo coincidenti.
