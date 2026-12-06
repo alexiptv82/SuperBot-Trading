@@ -1,3 +1,8 @@
+## 06/12/2026 19:46 Europe/Rome — Apply X2 fallito, rollback riportato
+- Voce: [diario/2026-12-06_1946_checkpoint-incidente-x2.md](diario/2026-12-06_1946_checkpoint-incidente-x2.md).
+- Preflight 19:21 PASS, apply autorizzato tentato alle 19:33. EX-00 riporta rollback verificato e X2 non installato. NO-GO nuovo apply e lanciatore sospeso. V3 dopo rollback e backup da verificare.
+- Dashboard approvata. Connettore autentico e DAC documentati in laboratorio. PR EVX #5 DRAFT, head `680f606…`.
+
 ## 06/12/2026 18:48 Europe/Rome — Mandato di laboratorio e ripresa X2
 - Voce: [diario/2026-12-06_1848_checkpoint-mandato-laboratorio-x2.md](diario/2026-12-06_1848_checkpoint-mandato-laboratorio-x2.md).
 - EX-00 registra autonomia di laboratorio per Claude Code Max, Codex revisore. PR #4 DRAFT a `69ededa…`. Installazione operativa e spesa restano bloccate. Nessun nuovo test documentato.
