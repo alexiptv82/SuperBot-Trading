@@ -1,3 +1,10 @@
+## 06/12/2026 01:45 Europe/Rome — X2 PR #3 candidato finale di laboratorio, non operativo
+- Voce: [diario/2026-12-06_0145_checkpoint-doppio-x2-pr3-candidato-finale-lab.md](diario/2026-12-06_0145_checkpoint-doppio-x2-pr3-candidato-finale-lab.md).
+- PR #3 resta aperta/DRAFT/non unita; base `f949698861759fdc04e3184326ef31307f3fa872`, head `a187f7d6fe3357dd5135370d932d4aa81a93ddbe`; intermedio lock `62e99fa500b61f094a1e4c943134ac5cbc8cca2c`.
+- Fix verificati documentalmente: rifiuto recupero con lock esterno, marcatore swap pendente e barriera systemd; retry senza perdere run V3/X2.
+- Fonte PR: 24+5 PASS sul fix lock; head finale 40 PASS + 6/6 mirati, `systemd-analyze verify` e confronto V3 byte-per-byte su prefisso isolato. Test non rieseguiti da questo checkpoint.
+- Nessun merge/deploy/VPS/riavvio/spesa/nuova run PAPER; X2 resta NO-GO. RC84 #80 invariata draft, extbackup non installato, age `ESITO: VERIFICA OK` solo locale.
+
 ## 06/12/2026 00:50 Europe/Rome — X2 PR #3 hardening nuova run preparato, non installato
 - Voce: [diario/2026-12-06_0050_checkpoint-doppio-x2-pr3-hardening-preparato.md](diario/2026-12-06_0050_checkpoint-doppio-x2-pr3-hardening-preparato.md).
 - Verificata Evolution-X PR #3 aperta/DRAFT/non unita: base `f949698861759fdc04e3184326ef31307f3fa872`, head `862ec92f610fc0ec06db8745f404cf13b14851c5`.
