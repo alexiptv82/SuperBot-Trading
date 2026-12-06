@@ -1,3 +1,8 @@
+## 06/12/2026 20:42 Europe/Rome — X2 installato in pausa, audit da valutare
+- Voce: [diario/2026-12-06_2042_checkpoint-x2-installato-in-pausa.md](diario/2026-12-06_2042_checkpoint-x2-installato-in-pausa.md).
+- EX-00 documenta apply riuscito alle 20:15 e aggiornamento del lanciatore alle 20:40 dopo il primo stop SHA. X2 PAPER 5.000 in pausa, senza budget.
+- Audit e sonda raccolti, risultati da valutare. NO-GO attivazione e spesa API. PR #5 DRAFT a `008667f…`.
+
 ## 06/12/2026 19:46 Europe/Rome — Apply X2 fallito, rollback riportato
 - Voce: [diario/2026-12-06_1946_checkpoint-incidente-x2.md](diario/2026-12-06_1946_checkpoint-incidente-x2.md).
 - Preflight 19:21 PASS, apply autorizzato tentato alle 19:33. EX-00 riporta rollback verificato e X2 non installato. NO-GO nuovo apply e lanciatore sospeso. V3 dopo rollback e backup da verificare.
