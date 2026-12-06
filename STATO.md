@@ -1,3 +1,8 @@
+## 06/12/2026 17:45 Europe/Rome — X2 integrato: prove di laboratorio e blocchi operativi
+- Voce: [diario/2026-12-06_1745_checkpoint-x2-candidato-integrato.md](diario/2026-12-06_1745_checkpoint-x2-candidato-integrato.md).
+- EVX PR #4 DRAFT, head `69ededa…`. EX-00 riporta 153 PASS/2 skip, due prove integrate con provider simulati e 17 PASS wrapper/collaudo.
+- GO laboratorio. Installazione e spesa bloccate. Restano aperti connettore autentico, DAC, procedura budget sullo stage esatto e verifica di completezza.
+
 ## 06/12/2026 14:42 Europe/Rome — Dashboard X2 in anteprima e verifica di completezza aperta
 - Voce: [diario/2026-12-06_1442_checkpoint-dashboard-x2-anteprima.md](diario/2026-12-06_1442_checkpoint-dashboard-x2-anteprima.md).
 - EVX PR #4 DRAFT, `b191d53…`: dashboard implementata in anteprima PAPER simulata. EX-00 riferisce 85 PASS, quattro DAC saltati e cinque viewport Chromium verificati. Connettore autentico V2.1 ancora da provare.
