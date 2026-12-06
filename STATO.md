@@ -1,3 +1,10 @@
+## 06/12/2026 05:48 Europe/Rome — Accesso VPS Codex dichiarato, non verificato né usato
+- Voce: [diario/2026-12-06_0548_checkpoint-doppio-accesso-codex-vps-dichiarato.md](diario/2026-12-06_0548_checkpoint-doppio-accesso-codex-vps-dichiarato.md).
+- Fonte conversazione: l'utente dichiara che anche Codex ha accesso alla VPS; capacità non verificata da questo checkpoint e nessun dettaglio sensibile registrato.
+- La dichiarazione non aggiorna lo stato live e non autorizza letture, installazione, deploy, riavvio, trading o spesa; eventuali controlli VPS richiedono perimetro/autorizzazione separati.
+- PR #3 invariata DRAFT a `a187f7d6fe3357dd5135370d932d4aa81a93ddbe`; RC84 #80 invariata draft; X2 NO-GO.
+- Extbackup non installato; age `ESITO: VERIFICA OK` certifica solo la copia cifrata locale.
+
 ## 06/12/2026 01:45 Europe/Rome — X2 PR #3 candidato finale di laboratorio, non operativo
 - Voce: [diario/2026-12-06_0145_checkpoint-doppio-x2-pr3-candidato-finale-lab.md](diario/2026-12-06_0145_checkpoint-doppio-x2-pr3-candidato-finale-lab.md).
 - PR #3 resta aperta/DRAFT/non unita; base `f949698861759fdc04e3184326ef31307f3fa872`, head `a187f7d6fe3357dd5135370d932d4aa81a93ddbe`; intermedio lock `62e99fa500b61f094a1e4c943134ac5cbc8cca2c`.
