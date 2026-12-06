@@ -1,3 +1,10 @@
+## 06/12/2026 06:42 Europe/Rome — Preflight Termius riferito e procedura X2 pubblicata, non installata
+- Voce: [diario/2026-12-06_0642_checkpoint-doppio-preflight-termius-procedura-x2.md](diario/2026-12-06_0642_checkpoint-doppio-preflight-termius-procedura-x2.md).
+- Fonte conversazione/operatore: causa Intel ricondotta alla directory di run mancante; Intel/Forecast ora riportati presenti con permessi restrittivi e identità attesa. Snapshot PAPER: 2.134,47326675 USDT, zero posizioni, pausa, budget off, uscite sane, 7/8 servizi; backup 06/12 02:44:16 riferito verificato. Non è un controllo VPS indipendente di questo checkpoint.
+- Restano 8 anomalie da classificare e la coda chiusure da verificare; X2 resta NO-GO.
+- PR #3 invariata DRAFT a `a187f7d6fe3357dd5135370d932d4aa81a93ddbe`. Procedura di revisione pubblicata su `work/x2-installation-review-codex` @ `7fa530959a326b8c2af37dc7eeef89cc6c04c9c7`: script/comando Termius e 6 PASS di laboratorio; preparata, non installata né autorizzata.
+- RC84 #80 invariata draft; extbackup non installato; age `ESITO: VERIFICA OK` prova solo la copia cifrata locale.
+
 ## 06/12/2026 05:48 Europe/Rome — Accesso VPS Codex dichiarato, non verificato né usato
 - Voce: [diario/2026-12-06_0548_checkpoint-doppio-accesso-codex-vps-dichiarato.md](diario/2026-12-06_0548_checkpoint-doppio-accesso-codex-vps-dichiarato.md).
 - Fonte conversazione: l'utente dichiara che anche Codex ha accesso alla VPS; capacità non verificata da questo checkpoint e nessun dettaglio sensibile registrato.
