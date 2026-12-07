@@ -1,3 +1,8 @@
+## 07/12/2026 16:44 Europe/Rome — Candidato tecnico X2 pubblicato
+- Voce: [diario/2026-12-07_1644_checkpoint-candidato-tecnico-x2.md](diario/2026-12-07_1644_checkpoint-candidato-tecnico-x2.md).
+- Ramo `x2/correzioni-20261207` a `b9a5831` verificato. Regressione cloud e qualifica finale ancora aperte.
+- Una prova di import fallisce anche sulla base secondo il laboratorio. Nessuna autorizzazione a installare o avviare un nuovo collaudo.
+
 ## 07/12/2026 15:43 Europe/Rome — Regressioni X2 in corso
 - Voce: [diario/2026-12-07_1543_checkpoint-regressioni-x2-in-corso.md](diario/2026-12-07_1543_checkpoint-regressioni-x2-in-corso.md).
 - Test mirati riferiti in laboratorio, regressione completa e impronte del candidato ancora da acquisire.
