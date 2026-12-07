@@ -1,3 +1,8 @@
+## 07/12/2026 11:48 Europe/Rome — Avviso Guardian nel collaudo X2 PAPER
+- Voce: [diario/2026-12-07_1148_checkpoint-guardian-error-x2.md](diario/2026-12-07_1148_checkpoint-guardian-error-x2.md).
+- Il proprietario conferma ricezione Telegram `LOCKED / guardian_error`. Nel candidato il blocco vieta nuove aperture, mentre salute delle uscite, posizione XRP, spesa e durata del blocco restano da accertare.
+- Priorità a riscontro operativo filtrato in sola lettura. Nessuna autorizzazione a sblocco, reset, chiusura o riavvio.
+
 ## 07/12/2026 10:48 Europe/Rome — Primo ingresso PAPER X2
 - Voce: [diario/2026-12-07_1048_checkpoint-primo-trade-paper-x2.md](diario/2026-12-07_1048_checkpoint-primo-trade-paper-x2.md).
 - Scheda delle 10:12 in EX-00: XRP/USDT SHORT, leva 1×, margine 1.489,67 USDT, rischio lordo stimato 35,42 USDT (0,71%). Rischio effettivo e motivazione della leva da verificare.
