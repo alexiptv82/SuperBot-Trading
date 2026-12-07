@@ -1,3 +1,8 @@
+## 07/12/2026 10:48 Europe/Rome — Primo ingresso PAPER X2
+- Voce: [diario/2026-12-07_1048_checkpoint-primo-trade-paper-x2.md](diario/2026-12-07_1048_checkpoint-primo-trade-paper-x2.md).
+- Scheda delle 10:12 in EX-00: XRP/USDT SHORT, leva 1×, margine 1.489,67 USDT, rischio lordo stimato 35,42 USDT (0,71%). Rischio effettivo e motivazione della leva da verificare.
+- Leva preferenziale 5× e Break Even Plus sono proposte da valutare dopo il collaudo. Nessuna autorizzazione a modificare la run.
+
 ## 07/12/2026 09:48 Europe/Rome — Ricezione Telegram nel collaudo X2 PAPER
 - Voce: [diario/2026-12-07_0948_checkpoint-ricezione-telegram-x2.md](diario/2026-12-07_0948_checkpoint-ricezione-telegram-x2.md).
 - EX-00 registra la ricezione del riepilogo delle 00:00 e dell’avviso di riavvio delle 06:10. Avvisi di apertura, chiusura e allarme critico ancora da verificare.
