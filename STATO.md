@@ -1,3 +1,8 @@
+## 07/12/2026 18:52 Europe/Rome — Chiusura tecnica X2 e revisione del metodo
+- Voce: [diario/2026-12-07_1852_checkpoint-chiusura-tecnica-x2.md](diario/2026-12-07_1852_checkpoint-chiusura-tecnica-x2.md).
+- Codice `b5daa2b`, documenti `05404f8`: candela d’ingresso obbligatoria, scaduti separati, limite Feed5. EX-00 riferisce 127 prove mirate e 8/8 mutanti.
+- GO revisione operativa in laboratorio, NO-GO installazione. Verifiche finali su DAC, transizione e impronte ancora aperte.
+
 ## 07/12/2026 17:42 Europe/Rome — Revisione candidato tecnico X2
 - Voce: [diario/2026-12-07_1742_checkpoint-revisione-candidato-x2.md](diario/2026-12-07_1742_checkpoint-revisione-candidato-x2.md).
 - Candidato `b9a5831`, documenti e impronte a `dbe7c09`. 9.124 passati nelle suite cloud riferite, con fallimenti ed errori già presenti o ambientali.
