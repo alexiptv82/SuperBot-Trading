@@ -1,3 +1,8 @@
+## 07/12/2026 05:46 Europe/Rome — Sentinella X2 aggiornata in laboratorio
+- Voce: [diario/2026-12-07_0546_checkpoint-sentinella-x2-laboratorio.md](diario/2026-12-07_0546_checkpoint-sentinella-x2-laboratorio.md).
+- PR #5 DRAFT a `df29f92…`, codice a `0e09e68…`. EX-00 riporta 282 PASS, 3 skip e 15/15 mutanti rilevati. Candidato non installato.
+- NO-GO installazione e collaudo operativo. Correggere il controllo del servizio nel wrapper e qualificare verdetti e cap X2.
+
 ## 06/12/2026 21:48 Europe/Rome — Audit X2 e sentinella candidata
 - Voce: [diario/2026-12-06_2148_checkpoint-audit-x2-sentinella.md](diario/2026-12-06_2148_checkpoint-audit-x2-sentinella.md).
 - EX-00 riporta X2 PAPER in pausa, zero spesa, otto servizi attivi, dati freschi e lanciatore verificato. Sonda con falso positivo, correzione e sentinella solo in laboratorio.
