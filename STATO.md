@@ -1,3 +1,8 @@
+## 07/12/2026 21:52 Europe/Rome — Contabilità settimanale e mandato uscite X2
+- Voce: [diario/2026-12-07_2152_checkpoint-contabilita-uscite-x2.md](diario/2026-12-07_2152_checkpoint-contabilita-uscite-x2.md).
+- Candidato `e7b3450`: contabilità settimanale più esplicita, 19 prove offline e 2 scenari isolati riferiti. Regressione integrata aperta.
+- Chiusura manuale PAPER facoltativa. Recupero automatico oltre 25 ore da correggere in laboratorio. NO-GO installazione.
+
 ## 07/12/2026 20:44 Europe/Rome — Direttiva settimanale e blocco uscite X2
 - Voce: [diario/2026-12-07_2044_checkpoint-direttiva-settimanale-x2.md](diario/2026-12-07_2044_checkpoint-direttiva-settimanale-x2.md).
 - Candidato unico a `0d25a33`, direttiva stratega a `6e3af95` con obiettivo settimanale aspirazionale. 37 prove mirate riferite.
