@@ -1,3 +1,8 @@
+## 07/12/2026 14:49 Europe/Rome — Credito X2, parziale XRP e mandato futuro
+- Voce: [diario/2026-12-07_1449_checkpoint-riconciliazione-xrp-mandato-x2.md](diario/2026-12-07_1449_checkpoint-riconciliazione-xrp-mandato-x2.md).
+- Uso AI registrato 0,611503 USD, stime fantasma 0,385980. XRP PAPER: parziale di 646 XRP, netto ricostruito +11,76 USDT; residuo 1.202. Apprendimento degradato.
+- Leva 5–50× richiesta per il futuro candidato. Prima diagnosi e revisione tecnica, poi revisione del metodo. Nessuna autorizzazione operativa nuova.
+
 ## 07/12/2026 13:47 Europe/Rome — Riproduzione contabile credito AI X2 PAPER
 - Voce: [diario/2026-12-07_1347_checkpoint-audit-credito-x2.md](diario/2026-12-07_1347_checkpoint-audit-credito-x2.md).
 - Riprodotto offline un costo stimato per una richiesta negata prima della rete. Addebiti reali da riconciliare prima del rinnovo quota.
