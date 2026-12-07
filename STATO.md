@@ -1,3 +1,8 @@
+## 07/12/2026 08:43 Europe/Rome — Prime due ore del collaudo X2 PAPER
+- Voce: [diario/2026-12-07_0843_checkpoint-prime-due-ore-x2.md](diario/2026-12-07_0843_checkpoint-prime-due-ore-x2.md).
+- EX-00 riferisce prima risposta Opus valida e sentinella 6/6. Alle 08:16: spesa 0,270209 USD, equity PAPER 5.000 USDT, zero posizioni.
+- GO prosecuzione senza modifiche secondo rapporto. Restano quota, primo ingresso/rischio e Telegram. EVX #5 DRAFT a `74e74bd…`.
+
 ## 07/12/2026 06:46 Europe/Rome — Sentinella installata e collaudo X2 PAPER avviato
 - Voce: [diario/2026-12-07_0646_checkpoint-collaudo-x2-avviato.md](diario/2026-12-07_0646_checkpoint-collaudo-x2-avviato.md).
 - EX-00 documenta installazione sentinella alle 06:04 e avvio autorizzato del collaudo 120 ore. 5.000 USDT virtuali, 5 USD cumulativi.
