@@ -1,3 +1,8 @@
+## 07/12/2026 20:44 Europe/Rome — Direttiva settimanale e blocco uscite X2
+- Voce: [diario/2026-12-07_2044_checkpoint-direttiva-settimanale-x2.md](diario/2026-12-07_2044_checkpoint-direttiva-settimanale-x2.md).
+- Candidato unico a `0d25a33`, direttiva stratega a `6e3af95` con obiettivo settimanale aspirazionale. 37 prove mirate riferite.
+- NO-GO installazione per il limite di recupero delle uscite oltre 25 ore. Il candidato resta in laboratorio.
+
 ## 07/12/2026 18:52 Europe/Rome — Chiusura tecnica X2 e revisione del metodo
 - Voce: [diario/2026-12-07_1852_checkpoint-chiusura-tecnica-x2.md](diario/2026-12-07_1852_checkpoint-chiusura-tecnica-x2.md).
 - Codice `b5daa2b`, documenti `05404f8`: candela d’ingresso obbligatoria, scaduti separati, limite Feed5. EX-00 riferisce 127 prove mirate e 8/8 mutanti.
