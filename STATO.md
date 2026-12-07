@@ -1,3 +1,8 @@
+## 07/12/2026 12:44 Europe/Rome — Rientro Guardian e credito AI X2 PAPER
+- Voce: [diario/2026-12-07_1244_checkpoint-rientro-guardian-credito-ai-x2.md](diario/2026-12-07_1244_checkpoint-rientro-guardian-credito-ai-x2.md).
+- Guardian tornato ATTIVO secondo Telegram. Alle 12:22 il rapporto indica XRP SHORT aperta, 0,75% di rischio, uscite sane e 8/8 servizi. Causa Bitget da confermare.
+- Ledger Claude 0,98324 USD su quota 0,706473: riconciliare prima del rinnovo. Nessuna prova di addebito eccedente. Chiarito mandato X2 multistrategico entro i limiti vigenti.
+
 ## 07/12/2026 11:48 Europe/Rome — Avviso Guardian nel collaudo X2 PAPER
 - Voce: [diario/2026-12-07_1148_checkpoint-guardian-error-x2.md](diario/2026-12-07_1148_checkpoint-guardian-error-x2.md).
 - Il proprietario conferma ricezione Telegram `LOCKED / guardian_error`. Nel candidato il blocco vieta nuove aperture, mentre salute delle uscite, posizione XRP, spesa e durata del blocco restano da accertare.
