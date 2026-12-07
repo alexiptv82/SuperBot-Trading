@@ -1,3 +1,8 @@
+## 07/12/2026 17:42 Europe/Rome — Revisione candidato tecnico X2
+- Voce: [diario/2026-12-07_1742_checkpoint-revisione-candidato-x2.md](diario/2026-12-07_1742_checkpoint-revisione-candidato-x2.md).
+- Candidato `b9a5831`, documenti e impronte a `dbe7c09`. 9.124 passati nelle suite cloud riferite, con fallimenti ed errori già presenti o ambientali.
+- NO-GO installazione. Verifica mirata della candela di ingresso, DAC, transizione e impronte finali. Rapporto PAPER delle 17:17 con 8/8 servizi e zero posizioni.
+
 ## 07/12/2026 16:44 Europe/Rome — Candidato tecnico X2 pubblicato
 - Voce: [diario/2026-12-07_1644_checkpoint-candidato-tecnico-x2.md](diario/2026-12-07_1644_checkpoint-candidato-tecnico-x2.md).
 - Ramo `x2/correzioni-20261207` a `b9a5831` verificato. Regressione cloud e qualifica finale ancora aperte.
