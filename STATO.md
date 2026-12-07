@@ -1,3 +1,8 @@
+## 07/12/2026 09:48 Europe/Rome — Ricezione Telegram nel collaudo X2 PAPER
+- Voce: [diario/2026-12-07_0948_checkpoint-ricezione-telegram-x2.md](diario/2026-12-07_0948_checkpoint-ricezione-telegram-x2.md).
+- EX-00 registra la ricezione del riepilogo delle 00:00 e dell’avviso di riavvio delle 06:10. Avvisi di apertura, chiusura e allarme critico ancora da verificare.
+- Ultima telemetria operativa disponibile: rapporto delle 08:16–08:22. Restano quota e primo ingresso/rischio. RC84 #80 DRAFT; backup esterno preparato e non installato.
+
 ## 07/12/2026 08:43 Europe/Rome — Prime due ore del collaudo X2 PAPER
 - Voce: [diario/2026-12-07_0843_checkpoint-prime-due-ore-x2.md](diario/2026-12-07_0843_checkpoint-prime-due-ore-x2.md).
 - EX-00 riferisce prima risposta Opus valida e sentinella 6/6. Alle 08:16: spesa 0,270209 USD, equity PAPER 5.000 USDT, zero posizioni.
