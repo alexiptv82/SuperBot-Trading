@@ -1,3 +1,8 @@
+## 07/12/2026 06:46 Europe/Rome — Sentinella installata e collaudo X2 PAPER avviato
+- Voce: [diario/2026-12-07_0646_checkpoint-collaudo-x2-avviato.md](diario/2026-12-07_0646_checkpoint-collaudo-x2-avviato.md).
+- EX-00 documenta installazione sentinella alle 06:04 e avvio autorizzato del collaudo 120 ore. 5.000 USDT virtuali, 5 USD cumulativi.
+- Finestra 07/12 06:09:38 → 12/12 06:09:38 Europe/Rome. Primo giro running. Primo verdetto valido, timer e spesa effettiva da verificare.
+
 ## 07/12/2026 05:46 Europe/Rome — Sentinella X2 aggiornata in laboratorio
 - Voce: [diario/2026-12-07_0546_checkpoint-sentinella-x2-laboratorio.md](diario/2026-12-07_0546_checkpoint-sentinella-x2-laboratorio.md).
 - PR #5 DRAFT a `df29f92…`, codice a `0e09e68…`. EX-00 riporta 282 PASS, 3 skip e 15/15 mutanti rilevati. Candidato non installato.
