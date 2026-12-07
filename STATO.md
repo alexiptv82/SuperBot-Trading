@@ -1,3 +1,8 @@
+## 07/12/2026 13:47 Europe/Rome — Riproduzione contabile credito AI X2 PAPER
+- Voce: [diario/2026-12-07_1347_checkpoint-audit-credito-x2.md](diario/2026-12-07_1347_checkpoint-audit-credito-x2.md).
+- Riprodotto offline un costo stimato per una richiesta negata prima della rete. Addebiti reali da riconciliare prima del rinnovo quota.
+- EVX #5 DRAFT a `51483ec`, solo diario. Nessuna patch operativa, rialzo quota, reset o riavvio.
+
 ## 07/12/2026 12:44 Europe/Rome — Rientro Guardian e credito AI X2 PAPER
 - Voce: [diario/2026-12-07_1244_checkpoint-rientro-guardian-credito-ai-x2.md](diario/2026-12-07_1244_checkpoint-rientro-guardian-credito-ai-x2.md).
 - Guardian tornato ATTIVO secondo Telegram. Alle 12:22 il rapporto indica XRP SHORT aperta, 0,75% di rischio, uscite sane e 8/8 servizi. Causa Bitget da confermare.
