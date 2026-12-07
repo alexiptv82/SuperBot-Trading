@@ -1,3 +1,8 @@
+## 07/12/2026 15:43 Europe/Rome — Regressioni X2 in corso
+- Voce: [diario/2026-12-07_1543_checkpoint-regressioni-x2-in-corso.md](diario/2026-12-07_1543_checkpoint-regressioni-x2-in-corso.md).
+- Test mirati riferiti in laboratorio, regressione completa e impronte del candidato ancora da acquisire.
+- Rettifica EX-00: stime fantasma del ledger 0,385980 USD, riserve corrispondenti X2 0,379334 USD. Nessun rilascio qualificato.
+
 ## 07/12/2026 14:49 Europe/Rome — Credito X2, parziale XRP e mandato futuro
 - Voce: [diario/2026-12-07_1449_checkpoint-riconciliazione-xrp-mandato-x2.md](diario/2026-12-07_1449_checkpoint-riconciliazione-xrp-mandato-x2.md).
 - Uso AI registrato 0,611503 USD, stime fantasma 0,385980. XRP PAPER: parziale di 646 XRP, netto ricostruito +11,76 USDT; residuo 1.202. Apprendimento degradato.
