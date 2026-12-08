@@ -1,3 +1,8 @@
+## 08/12/2026 07:44 Europe/Rome — X2: recupero uscite e revisione indipendente
+- Voce: [diario/2026-12-08_0744_checkpoint-x2-recupero-uscite-revisione.md](diario/2026-12-08_0744_checkpoint-x2-recupero-uscite-revisione.md).
+- Candidato `b063b9f` e rapporto `225d199`: recupero incrementale preparato in laboratorio, 21 prove dedicate documentate.
+- Revisione EX-00: due P1 sulle uscite, otto esiti di regressione irrisolti. GO alla revisione, NO-GO installazione.
+
 ## 07/12/2026 21:52 Europe/Rome — Contabilità settimanale e mandato uscite X2
 - Voce: [diario/2026-12-07_2152_checkpoint-contabilita-uscite-x2.md](diario/2026-12-07_2152_checkpoint-contabilita-uscite-x2.md).
 - Candidato `e7b3450`: contabilità settimanale più esplicita, 19 prove offline e 2 scenari isolati riferiti. Regressione integrata aperta.
