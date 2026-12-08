@@ -1,3 +1,8 @@
+## 08/12/2026 08:53 Europe/Rome — X2: correzioni uscite e blocchi di rilascio
+- Voce: [diario/2026-12-08_0853_checkpoint-x2-correzioni-e-gate-rilascio.md](diario/2026-12-08_0853_checkpoint-x2-correzioni-e-gate-rilascio.md).
+- Codice `8d4d66c`, pacchetto `69ff27a`. EX-00 conferma le due correzioni e documenta 26 prove mirate e 4 fallimenti nella regressione mirata.
+- NO-GO installazione. Aperte le verifiche di lanciatore, rollback con uscite degradate e qualificazione PAPER.
+
 ## 08/12/2026 07:44 Europe/Rome — X2: recupero uscite e revisione indipendente
 - Voce: [diario/2026-12-08_0744_checkpoint-x2-recupero-uscite-revisione.md](diario/2026-12-08_0744_checkpoint-x2-recupero-uscite-revisione.md).
 - Candidato `b063b9f` e rapporto `225d199`: recupero incrementale preparato in laboratorio, 21 prove dedicate documentate.
