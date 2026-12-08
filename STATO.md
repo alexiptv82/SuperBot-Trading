@@ -1,3 +1,8 @@
+## 08/12/2026 11:45 Europe/Rome — X2: rilascio operativo provato in laboratorio
+- Voce: [diario/2026-12-08_1145_checkpoint-x2-rilascio-operativo-in-laboratorio.md](diario/2026-12-08_1145_checkpoint-x2-rilascio-operativo-in-laboratorio.md).
+- Lanciatore e rollback aggiornati, motore `8d4d66c`, documenti `9973985`. Test di rilascio documentati.
+- NO-GO esecuzione. Restano da qualificare recupero con runner inattivo e rollback parziale. Stato PAPER e allarmi riportati da fonte esterna.
+
 ## 08/12/2026 08:53 Europe/Rome — X2: correzioni uscite e blocchi di rilascio
 - Voce: [diario/2026-12-08_0853_checkpoint-x2-correzioni-e-gate-rilascio.md](diario/2026-12-08_0853_checkpoint-x2-correzioni-e-gate-rilascio.md).
 - Codice `8d4d66c`, pacchetto `69ff27a`. EX-00 conferma le due correzioni e documenta 26 prove mirate e 4 fallimenti nella regressione mirata.
