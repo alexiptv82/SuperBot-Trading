@@ -1,3 +1,8 @@
+## 08/12/2026 14:51 Europe/Rome — X2: post-installazione e mandato PAPER preparato
+- Voce: [diario/2026-12-08_1451_checkpoint-x2-post-installazione-e-mandato-paper.md](diario/2026-12-08_1451_checkpoint-x2-post-installazione-e-mandato-paper.md).
+- Due letture riportano PAPER in pausa, 8/8 servizi, uscite sane, zero posizioni e spesa bloccata.
+- Mandato 168 ore/7 USD aggiuntivi preparato e provato in laboratorio. Attivazione senza riscontro nelle fonti consultate.
+
 ## 08/12/2026 13:45 Europe/Rome — X2 installato secondo EX-00, PAPER in pausa
 - Voce: [diario/2026-12-08_1345_checkpoint-x2-installato-paper-in-pausa.md](diario/2026-12-08_1345_checkpoint-x2-installato-paper-in-pausa.md).
 - Collaudo precedente concluso alle 13:38 CET. Installazione riportata alle 13:42 CET, stessa run PAPER in pausa e senza budget.
