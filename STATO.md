@@ -1,3 +1,8 @@
+## 08/12/2026 21:51 Europe/Rome — X2: avvisi uscite e riscontro delle 19:21
+- Voce: [diario/2026-12-08_2151_checkpoint-x2-avvisi-uscite.md](diario/2026-12-08_2151_checkpoint-x2-avvisi-uscite.md).
+- L’allarme sulle uscite è rientrato al campione documentato. Restano da chiarire le cause e il testo fuorviante del messaggio di ripristino.
+- PAPER: 8/8 servizi e zero posizioni nel campione. Quota Opus al rinnovo da verificare.
+
 ## 08/12/2026 15:50 Europe/Rome — X2: mandato PAPER di 168 ore avviato
 - Voce: [diario/2026-12-08_1550_checkpoint-x2-mandato-paper-avviato.md](diario/2026-12-08_1550_checkpoint-x2-mandato-paper-avviato.md).
 - Avvio documentato alle 15:04:04 CET, primo giro completato, uscite sane. Mandato fino al 15/12 alle 15:04:04 CET.
