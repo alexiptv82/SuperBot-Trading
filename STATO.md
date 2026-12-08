@@ -1,3 +1,8 @@
+## 08/12/2026 13:45 Europe/Rome — X2 installato secondo EX-00, PAPER in pausa
+- Voce: [diario/2026-12-08_1345_checkpoint-x2-installato-paper-in-pausa.md](diario/2026-12-08_1345_checkpoint-x2-installato-paper-in-pausa.md).
+- Collaudo precedente concluso alle 13:38 CET. Installazione riportata alle 13:42 CET, stessa run PAPER in pausa e senza budget.
+- Da verificare stato post-installazione. Nuovo collaudo e budget con autorizzazione distinta.
+
 ## 08/12/2026 11:45 Europe/Rome — X2: rilascio operativo provato in laboratorio
 - Voce: [diario/2026-12-08_1145_checkpoint-x2-rilascio-operativo-in-laboratorio.md](diario/2026-12-08_1145_checkpoint-x2-rilascio-operativo-in-laboratorio.md).
 - Lanciatore e rollback aggiornati, motore `8d4d66c`, documenti `9973985`. Test di rilascio documentati.
