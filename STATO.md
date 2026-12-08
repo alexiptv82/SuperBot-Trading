@@ -1,3 +1,8 @@
+## 08/12/2026 15:50 Europe/Rome — X2: mandato PAPER di 168 ore avviato
+- Voce: [diario/2026-12-08_1550_checkpoint-x2-mandato-paper-avviato.md](diario/2026-12-08_1550_checkpoint-x2-mandato-paper-avviato.md).
+- Avvio documentato alle 15:04:04 CET, primo giro completato, uscite sane. Mandato fino al 15/12 alle 15:04:04 CET.
+- 7 USD aggiuntivi massimi. Quota Opus al prossimo rinnovo da verificare. Stato successivo della VPS senza riscontro diretto.
+
 ## 08/12/2026 14:51 Europe/Rome — X2: post-installazione e mandato PAPER preparato
 - Voce: [diario/2026-12-08_1451_checkpoint-x2-post-installazione-e-mandato-paper.md](diario/2026-12-08_1451_checkpoint-x2-post-installazione-e-mandato-paper.md).
 - Due letture riportano PAPER in pausa, 8/8 servizi, uscite sane, zero posizioni e spesa bloccata.
