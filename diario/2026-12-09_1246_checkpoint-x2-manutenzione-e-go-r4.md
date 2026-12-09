@@ -1,0 +1,30 @@
+# Checkpoint verificabile SuperBot-Trading — 09/12/2026 12:46 Europe/Rome
+
+## X2 PAPER · manutenzione completata, R4 ancora da verificare
+
+- La revisione indipendente del pacchetto R4 15–50×, registrata in EX-00 alle 11:50 CET, considera risolti i rilievi sul profilo di leva e sui freni di rischio. Riporta 5/5 impronte dei file verificate, stage atteso `83ed83b5e21c4b0b` e motore `f56032828381743d8f6e476c6496988f6dda4b92`. Resta da controllare l’archivio sul sistema di destinazione. La revisione segnala l’assenza di una prova dedicata del freno nel replay, valutata non bloccante per PAPER. [Revisione finale](https://github.com/alexiptv82/SuperBot-Evolution-X/issues/1#issuecomment-7548580493)
+- Il proprietario ha autorizzato esplicitamente manutenzione con riavvio e installazione R4 secondo verifiche distinte. L’autorizzazione conserva la stessa run, il tetto di spesa e la scadenza fissa. [Autorizzazione](https://github.com/alexiptv82/SuperBot-Evolution-X/issues/1#issuecomment-7548800556)
+- Arresto controllato documentato alle **12:34 CET** tramite screenshot registrato in EX-00: ciclo 85 in pausa, ultimo errore nullo, autorizzazione AI ritirata, zero posizioni e uscite sane. Equity **5.007,23331305 USDT** e spesa AI cumulativa **2,524673 USD** al campione. Residuo di piano **6,168586 USD** rispetto a 8,693259 USD, soggetto alle quote e alla scadenza. Il proprietario ha dichiarato che tutte le posizioni erano chiuse. Il campione conferma zero posizioni, mentre il dettaglio contabile della chiusura AVAX resta da acquisire. [Arresto e contabilità](https://github.com/alexiptv82/SuperBot-Evolution-X/issues/1#issuecomment-7549689841)
+- Il riavvio eseguito dal proprietario è documentato alle **12:40 CET**. Lo screenshot registrato in EX-00 indica uptime di circa due minuti, 8 servizi EVX e timer di sicurezza attivi, nessuna unità fallita, uscite sane, zero posizioni, run PAPER ancora in pausa e spesa AI disabilitata. EX-00 dà GO condizionato all’installazione dopo controllo delle impronte, verifica preliminare e conferma del portafoglio vuoto. L’installazione di R4 e la ripresa del mandato restano da accertare. I riscontri sono documentali e datati, senza accesso diretto alla VPS da questo checkpoint. [Riscontro dopo il riavvio](https://github.com/alexiptv82/SuperBot-Evolution-X/issues/1#issuecomment-7549820791)
+
+## Configurazione e prove
+
+- R4 è pubblicato sul ramo `x2/rischio-adattivo-20261209` a `e61a47e62c90a850ceadf8ce566e189ff189496e`. Configurazione preparata: leva 15–50×, margine 400–1.500 USDT, fasce 2/3/4%, massimo 4%, rischio aperto 10%, stesso lato 8%, equity minima 3.500 USDT. I freni del 3% con calibrazione e del 2% con rallentamento o riduzione valgono anche al ricalcolo del margine minimo. L’ultima configurazione operativa documentata prima della transizione mantiene tetto effettivo 2%, limite base 3%, leva minima 5× e margine base 5–1.500 USDT. Il candidato precedente resta a `6be5d7f95355bdab44fe4299bed168e3d43b1955`.
+- Prove R4 riferite nel LEGGIMI e nella revisione: 103 profilo, 63 identità e componenti collegati, 163 esecuzione/replay, 3 pipeline, collaudo integrale superato, 333 lanciatore con 3 saltati, 13 installatore, 10 recupero e 22/22 mutanti rilevati. La regressione completa del primo pacchetto ha riportato 2.646 passati, 8 falliti e 6 saltati. Per il nuovo pacchetto sono documentate prove mirate e di ripristino in laboratorio. E30 non dimostra redditività. [Pacchetto e prove](https://github.com/alexiptv82/SuperBot-Evolution-X/blob/e61a47e62c90a850ceadf8ce566e189ff189496e/rilasci/x2-rischio-r4-20261209/LEGGIMI.md)
+
+## Stato consolidato
+
+- Obiettivo: portafoglio PAPER adattivo, con `NO_TRADE` ammesso, uscite indipendenti dall’AI, contabilità verificabile e conservazione di storici ed EventJournal. Portafogli storici PAPER: **Falco/Hawk** 1.000 USDT, 10 slot. **Toro/Bull** 1.000 USDT, 3 slot. **Brain** 2.000 USDT, 10 slot. Evolution X Fusion è il filone principale, con run X2 separata partita da 5.000 USDT.
+
+- PR aperte in bozza verificate: RC84 #80 `0e29a73a36f668643da4088178bacb8616a45ac0` su RC82, telemetria stop Falco/Toro e notifiche dopo persistenza, in attesa di verifica indipendente. EVX #4 `69ededa0afb420982d536838e060653b3f3c0c38` e #5 `ad18d3e7c0baf2acea21c1945ba7ebadc5153f8a`. [RC84 #80](https://github.com/alexiptv82/SuperBot-Trading/pull/80) · [EVX #4](https://github.com/alexiptv82/SuperBot-Evolution-X/pull/4) · [EVX #5](https://github.com/alexiptv82/SuperBot-Evolution-X/pull/5)
+
+- Backup esterno preparato e non installato su `work/extbackup-bot-stopped-20261109` a `3dc2116a08058f57fc14b695431f6e3fa1a1ca45`. La verifica PowerShell sul PC della copia cifrata age ha riportato `ESITO: VERIFICA OK` e chiave pubblica derivata coincidente. L’evidenza riguarda la copia sul PC. Backup e ripristino su VPS restano da verificare separatamente. [Commit backup](https://github.com/alexiptv82/SuperBot-Trading/commit/3dc2116a08058f57fc14b695431f6e3fa1a1ca45)
+
+- Mandato V5, stessa run X2 PAPER, dall’8 dicembre ore 15:04:04 al **15 dicembre 2026 ore 15:04:04 CET**. Massimo concordato 7 USD aggiuntivi, tetto tecnico cumulativo 8,70 USD. Il riscontro delle 12:40 indica pausa e spesa disabilitata. Nessun reset, proroga o nuovo budget documentato.
+- EX-00 riporta un controllo di backup recente prima del riavvio. Questo riscontro riguarda la manutenzione e lascia aperta la verifica di installazione e ripristino del backup esterno. La prova PowerShell age sul PC resta distinta.
+
+## Ripresa
+
+1. Aprire `STATO.md`, questa voce e gli ultimi commenti EX-00. Prima dell’appendice, `diario` era a `fe085fcd5a34eecd22279d3eb65e16c60cd88920` e la copia v270 conteneva integralmente l’ultima voce GitHub.
+2. Acquisire ricevute datate di verifica impronte, stato prima e dopo l’eventuale installazione e conferma dello stage R4. Verificare insieme integrità del journal, salute delle uscite, portafoglio e budget.
+3. Documentare la ripresa del mandato solo a ricevuta acquisita, con scadenza e quote originali. Conservare stessa run PAPER, storici, EventJournal, ledger e protezioni.

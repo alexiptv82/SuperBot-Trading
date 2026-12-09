@@ -1,3 +1,8 @@
+## 09/12/2026 12:46 Europe/Rome — X2 PAPER, manutenzione completata e GO condizionato R4
+- Voce: [diario/2026-12-09_1246_checkpoint-x2-manutenzione-e-go-r4.md](diario/2026-12-09_1246_checkpoint-x2-manutenzione-e-go-r4.md).
+- Revisione R4 completata. Autorizzazione del proprietario, arresto controllato e riavvio documentati in EX-00.
+- Ultimo campione alle 12:40 CET: PAPER in pausa, zero posizioni, uscite sane e spesa AI disabilitata. Installazione e ripresa ancora da verificare.
+
 ## 09/12/2026 11:45 Europe/Rome — X2 R4 15–50×, pacchetto per revisione
 - Voce: [diario/2026-12-09_1145_checkpoint-x2-r4-15x-pacchetto.md](diario/2026-12-09_1145_checkpoint-x2-r4-15x-pacchetto.md).
 - Variante 15–50× e rispetto dei freni al margine minimo implementati nel pacchetto di laboratorio.
