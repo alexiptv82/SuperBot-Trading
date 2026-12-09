@@ -1,3 +1,8 @@
+## 09/12/2026 05:51 Europe/Rome — X2: AVAX PAPER e direttiva Falco/Toro
+- Voce: [diario/2026-12-09_0551_checkpoint-x2-avax-e-profilo-falco-toro.md](diario/2026-12-09_0551_checkpoint-x2-avax-e-profilo-falco-toro.md).
+- Screenshot: AVAX LONG a 5× e margine 401,33 USDT. Chiusura manuale prospettata, senza ricevuta.
+- Nuovo profilo richiesto, margine minimo 400 USDT e leva 25–50×. Applicazione non attestata, verifica di compatibilità con il rischio aperta.
+
 ## 08/12/2026 21:51 Europe/Rome — X2: avvisi uscite e riscontro delle 19:21
 - Voce: [diario/2026-12-08_2151_checkpoint-x2-avvisi-uscite.md](diario/2026-12-08_2151_checkpoint-x2-avvisi-uscite.md).
 - L’allarme sulle uscite è rientrato al campione documentato. Restano da chiarire le cause e il testo fuorviante del messaggio di ripristino.
