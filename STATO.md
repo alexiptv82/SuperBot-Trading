@@ -1,3 +1,8 @@
+## 09/12/2026 06:44 Europe/Rome — X2: proposta di rischio adattivo PAPER
+- Voce: [diario/2026-12-09_0644_checkpoint-x2-proposta-rischio-adattivo-paper.md](diario/2026-12-09_0644_checkpoint-x2-proposta-rischio-adattivo-paper.md).
+- L’utente chiede un compromesso più coraggioso. EX-00 documenta l’ipotesi 3% e la proposta adattiva fino al 4%, da qualificare.
+- Rischio effettivo documentato 2%. Nessuna applicazione o nuova prova del profilo attestata.
+
 ## 09/12/2026 05:51 Europe/Rome — X2: AVAX PAPER e direttiva Falco/Toro
 - Voce: [diario/2026-12-09_0551_checkpoint-x2-avax-e-profilo-falco-toro.md](diario/2026-12-09_0551_checkpoint-x2-avax-e-profilo-falco-toro.md).
 - Screenshot: AVAX LONG a 5× e margine 401,33 USDT. Chiusura manuale prospettata, senza ricevuta.
