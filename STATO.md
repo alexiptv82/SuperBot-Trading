@@ -1,3 +1,8 @@
+## 09/12/2026 16:43 Europe/Rome — Infinity Fusion IF-01, bootstrap pubblicato
+- Voce: [diario/2026-12-09_1643_checkpoint-infinity-fusion-if01.md](diario/2026-12-09_1643_checkpoint-infinity-fusion-if01.md).
+- Mandato offline approvato. Bootstrap e prove preflight documentati nel laboratorio privato. Ambiente Codex e baseline restano da verificare.
+- X2 R4: ultimo campione documentato alle 13:06. Restano aperti heartbeat e cicli successivi.
+
 ## 09/12/2026 15:50 Europe/Rome — Laboratorio AI separato, stato X2 R4 riconfermato
 - Voce: [diario/2026-12-09_1550_checkpoint-x2-e-laboratorio-ai.md](diario/2026-12-09_1550_checkpoint-x2-e-laboratorio-ai.md).
 - L’utente chiede un laboratorio ad alta autonomia, con il SuperBot attuale in sola lettura. Audit riferito, integrazione da qualificare.
