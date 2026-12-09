@@ -1,3 +1,8 @@
+## 09/12/2026 13:50 Europe/Rome — X2 R4 installato, mandato PAPER ripreso
+- Voce: [diario/2026-12-09_1350_checkpoint-x2-r4-installato-e-mandato.md](diario/2026-12-09_1350_checkpoint-x2-r4-installato-e-mandato.md).
+- Installazione e ripresa documentate alle 12:44 CET. Alle 13:06: 8/8 servizi, uscite sane, zero posizioni.
+- Runner senza conferma dei cicli successivi. Rinnovo Opus atteso il 10/12 verso le 01:00 CET, da verificare.
+
 ## 09/12/2026 12:46 Europe/Rome — X2 PAPER, manutenzione completata e GO condizionato R4
 - Voce: [diario/2026-12-09_1246_checkpoint-x2-manutenzione-e-go-r4.md](diario/2026-12-09_1246_checkpoint-x2-manutenzione-e-go-r4.md).
 - Revisione R4 completata. Autorizzazione del proprietario, arresto controllato e riavvio documentati in EX-00.
