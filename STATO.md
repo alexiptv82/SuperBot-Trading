@@ -1,3 +1,8 @@
+## 09/12/2026 10:48 Europe/Rome — X2 R4 pubblicato, variante 15–50× da qualificare
+- Voce: [diario/2026-12-09_1048_checkpoint-x2-r4-qualifica-15x.md](diario/2026-12-09_1048_checkpoint-x2-r4-qualifica-15x.md).
+- Disponibile il pacchetto R4 da laboratorio. NO-GO al rilascio: il ricalcolo del margine può superare i freni del 3% e 2%.
+- Variante 15–50× approvata per la qualifica in laboratorio. Correzione, prove e revisione indipendente restano aperte.
+
 ## 09/12/2026 08:49 Europe/Rome — X2 R4, regressione in corso
 - Voce: [diario/2026-12-09_0849_checkpoint-x2-regressione-r4.md](diario/2026-12-09_0849_checkpoint-x2-regressione-r4.md).
 - La chat di revisione segnala 29 attività completate e un fallimento di test già riportato nella baseline dell’8 dicembre. Esito finale della regressione e rilascio R4 da verificare.
