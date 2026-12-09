@@ -1,3 +1,8 @@
+## 09/12/2026 15:50 Europe/Rome — Laboratorio AI separato, stato X2 R4 riconfermato
+- Voce: [diario/2026-12-09_1550_checkpoint-x2-e-laboratorio-ai.md](diario/2026-12-09_1550_checkpoint-x2-e-laboratorio-ai.md).
+- L’utente chiede un laboratorio ad alta autonomia, con il SuperBot attuale in sola lettura. Audit riferito, integrazione da qualificare.
+- R4 PAPER: ultimo campione documentato alle 13:06. Restano da verificare heartbeat e cicli successivi.
+
 ## 09/12/2026 13:50 Europe/Rome — X2 R4 installato, mandato PAPER ripreso
 - Voce: [diario/2026-12-09_1350_checkpoint-x2-r4-installato-e-mandato.md](diario/2026-12-09_1350_checkpoint-x2-r4-installato-e-mandato.md).
 - Installazione e ripresa documentate alle 12:44 CET. Alle 13:06: 8/8 servizi, uscite sane, zero posizioni.
