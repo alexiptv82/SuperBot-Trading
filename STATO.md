@@ -1,3 +1,8 @@
+## 09/12/2026 08:49 Europe/Rome — X2 R4, regressione in corso
+- Voce: [diario/2026-12-09_0849_checkpoint-x2-regressione-r4.md](diario/2026-12-09_0849_checkpoint-x2-regressione-r4.md).
+- La chat di revisione segnala 29 attività completate e un fallimento di test già riportato nella baseline dell’8 dicembre. Esito finale della regressione e rilascio R4 da verificare.
+- Ramo candidato invariato. Profilo adattivo PAPER 2/3/4% da qualificare.
+
 ## 09/12/2026 06:44 Europe/Rome — X2: proposta di rischio adattivo PAPER
 - Voce: [diario/2026-12-09_0644_checkpoint-x2-proposta-rischio-adattivo-paper.md](diario/2026-12-09_0644_checkpoint-x2-proposta-rischio-adattivo-paper.md).
 - L’utente chiede un compromesso più coraggioso. EX-00 documenta l’ipotesi 3% e la proposta adattiva fino al 4%, da qualificare.
