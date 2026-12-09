@@ -1,3 +1,8 @@
+## 09/12/2026 19:44 Europe/Rome — Infinity Fusion IF-03, merge sospeso
+- Voce: [diario/2026-12-09_1944_checkpoint-infinity-fusion-if03.md](diario/2026-12-09_1944_checkpoint-infinity-fusion-if03.md).
+- Router e ledger offline pubblicati in PR #2. La revisione rileva regressioni P1. La PR #3 propone una correzione ancora da validare con la suite completa.
+- X2 R4: ultimo riscontro documentato alle 13:06. Restano aperti heartbeat e cicli successivi.
+
 ## 09/12/2026 16:43 Europe/Rome — Infinity Fusion IF-01, bootstrap pubblicato
 - Voce: [diario/2026-12-09_1643_checkpoint-infinity-fusion-if01.md](diario/2026-12-09_1643_checkpoint-infinity-fusion-if01.md).
 - Mandato offline approvato. Bootstrap e prove preflight documentati nel laboratorio privato. Ambiente Codex e baseline restano da verificare.
