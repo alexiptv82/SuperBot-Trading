@@ -1,3 +1,8 @@
+## 10/12/2026 17:48 Europe/Rome — Stop del collaudo X2, Infinity Fusion ATI-REAL R0
+- Voce: [diario/2026-12-10_1748_checkpoint-stop-x2-e-ati-real.md](diario/2026-12-10_1748_checkpoint-stop-x2-e-ati-real.md).
+- X2: NO-GO e conferma del proprietario. Ricevuta tecnica e consuntivo da acquisire.
+- Infinity Fusion: torneo sintetico senza promozione, dati minimizzati autorizzati per il laboratorio, PR #16 da revisionare.
+
 ## 09/12/2026 19:44 Europe/Rome — Infinity Fusion IF-03, merge sospeso
 - Voce: [diario/2026-12-09_1944_checkpoint-infinity-fusion-if03.md](diario/2026-12-09_1944_checkpoint-infinity-fusion-if03.md).
 - Router e ledger offline pubblicati in PR #2. La revisione rileva regressioni P1. La PR #3 propone una correzione ancora da validare con la suite completa.
