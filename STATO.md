@@ -1,3 +1,8 @@
+## 10/12/2026 20:51 Europe/Rome — Revisione ATI-REAL e nuova PR #18
+- Voce: [diario/2026-12-10_2051_checkpoint-revisione-ati-real-e-pr18.md](diario/2026-12-10_2051_checkpoint-revisione-ati-real-e-pr18.md).
+- PR #17: GO condizionato per consolidamento offline. PR #18 in bozza con correzioni, suite completa e revisione da acquisire.
+- X2 resta in NO-GO. Stop confermato dal proprietario, ricevuta tecnica da acquisire.
+
 ## 10/12/2026 19:49 Europe/Rome — ATI-REAL, collaudo offline del candidato integrato
 - Voce: [diario/2026-12-10_1949_checkpoint-ati-real-collaudo-offline.md](diario/2026-12-10_1949_checkpoint-ati-real-collaudo-offline.md).
 - PR #17: 869/869 test offline riportati e prove di arresto e ripresa su feed sintetico. Revisione indipendente e autorizzazione PAPER 120h restano aperte.
