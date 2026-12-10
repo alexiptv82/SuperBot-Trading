@@ -1,3 +1,8 @@
+## 10/12/2026 18:45 Europe/Rome — ATI-REAL R0 e candidato integrato offline
+- Voce: [diario/2026-12-10_1845_checkpoint-ati-real-r0-e-replay.md](diario/2026-12-10_1845_checkpoint-ati-real-r0-e-replay.md).
+- PR #16: 856 prove offline riportate. PR #17 in bozza con correzione Guardian e replay sintetico. Suite completa e revisione da verificare.
+- Dati reali in attesa di licenza Bitget ed export sanificato. Stop X2 già confermato dal proprietario, ricevuta tecnica da acquisire.
+
 ## 10/12/2026 17:48 Europe/Rome — Stop del collaudo X2, Infinity Fusion ATI-REAL R0
 - Voce: [diario/2026-12-10_1748_checkpoint-stop-x2-e-ati-real.md](diario/2026-12-10_1748_checkpoint-stop-x2-e-ati-real.md).
 - X2: NO-GO e conferma del proprietario. Ricevuta tecnica e consuntivo da acquisire.
