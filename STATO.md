@@ -1,3 +1,8 @@
+## 10/12/2026 19:49 Europe/Rome — ATI-REAL, collaudo offline del candidato integrato
+- Voce: [diario/2026-12-10_1949_checkpoint-ati-real-collaudo-offline.md](diario/2026-12-10_1949_checkpoint-ati-real-collaudo-offline.md).
+- PR #17: 869/869 test offline riportati e prove di arresto e ripresa su feed sintetico. Revisione indipendente e autorizzazione PAPER 120h restano aperte.
+- Stop X2 confermato dal proprietario, ricevuta tecnica da acquisire.
+
 ## 10/12/2026 18:45 Europe/Rome — ATI-REAL R0 e candidato integrato offline
 - Voce: [diario/2026-12-10_1845_checkpoint-ati-real-r0-e-replay.md](diario/2026-12-10_1845_checkpoint-ati-real-r0-e-replay.md).
 - PR #16: 856 prove offline riportate. PR #17 in bozza con correzione Guardian e replay sintetico. Suite completa e revisione da verificare.
