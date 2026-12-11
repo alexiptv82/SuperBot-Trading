@@ -1,3 +1,8 @@
+## 11/12/2026 08:51 Europe/Rome — ATI-REAL PR #20, audit Council e blocchi del pilota
+- Voce: [diario/2026-12-11_0851_checkpoint-ati-real-audit-council.md](diario/2026-12-11_0851_checkpoint-ati-real-audit-council.md).
+- 926/926 test offline riportati. GO per il codice LAB, NO-GO per il PAPER di 24 ore. Seguito mirato su warm-up, Guardian e Council.
+- X2 resta sospeso, ricevuta tecnica da acquisire.
+
 ## 11/12/2026 07:49 Europe/Rome — ATI-REAL PR #20, preflight LAB e mandato pilota
 - Voce: [diario/2026-12-11_0749_checkpoint-ati-real-pilota-council.md](diario/2026-12-11_0749_checkpoint-ati-real-pilota-council.md).
 - Preflight LAB: 916/916 test riportati. Revisione del delta e qualifiche reali pendenti. Primo PAPER interno al massimo 24 ore, con GO separato. Council unanime da qualificare.
