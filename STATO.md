@@ -1,3 +1,8 @@
+## 11/12/2026 10:42 Europe/Rome — ATI-REAL PR #20, candidato S1/T1
+- Voce: [diario/2026-12-11_1042_checkpoint-ati-real-s1-t1.md](diario/2026-12-11_1042_checkpoint-ati-real-s1-t1.md).
+- 951/951 prove offline riportate su `c2ca08f`. Revisione indipendente e qualifiche reali pendenti. Pilota PAPER non autorizzato.
+- X2 resta sospeso, ricevuta tecnica da acquisire.
+
 ## 11/12/2026 09:48 Europe/Rome — ATI-REAL PR #20, readiness T0 e nuovo blocco S1
 - Voce: [diario/2026-12-11_0948_checkpoint-ati-real-readiness-t0.md](diario/2026-12-11_0948_checkpoint-ati-real-readiness-t0.md).
 - 940/940 test offline riportati. GO LAB e preflight documentale. PAPER con prezzi reali in NO-GO, con S1 da correggere e trasporti da qualificare.
