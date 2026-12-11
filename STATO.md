@@ -1,3 +1,8 @@
+## 11/12/2026 15:48 Europe/Rome — Audit PR #22 e lotto proposto di pulizia
+- Voce: [diario/2026-12-11_1548_checkpoint-audit22-lotto-reset.md](diario/2026-12-11_1548_checkpoint-audit22-lotto-reset.md).
+- 968/968 su `ea7b7b7`, GO tecnico LAB. PAPER 24 ore ancora in NO-GO operativo.
+- 3,66 GiB stimati per il lotto nominativo. Zero rimozioni attestate, restore e riconciliazione legacy aperti.
+
 ## 11/12/2026 14:52 Europe/Rome — Inventario archivi, recupero spazio e restore
 - Voce: [diario/2026-12-11_1452_checkpoint-inventario-archivi-restore.md](diario/2026-12-11_1452_checkpoint-inventario-archivi-restore.md).
 - 0,78 GiB candidati misurati e fino a 1,34 GiB con Forecast dopo cutover. Circa 16,5 GiB occupati nei maggiori aggregati, recuperabilità da provare.
