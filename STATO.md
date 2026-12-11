@@ -1,3 +1,8 @@
+## 11/12/2026 18:49 Europe/Rome — Qualifica preparatoria Fusion e restyling
+- Voce: [diario/2026-12-11_1849_checkpoint-fusion-qualifica-ui.md](diario/2026-12-11_1849_checkpoint-fusion-qualifica-ui.md).
+- Candidato `ea7b7b7` qualificato offline. Installazione inattiva autorizzata, ancora in attesa. PAPER operativo in NO-GO.
+- Restyling `876e7e6` su ramo isolato, preview sintetica. Prove Android/Fold e gate operativi aperti.
+
 ## 11/12/2026 17:44 Europe/Rome — Primo lotto concluso senza rimozioni
 - Voce: [diario/2026-12-11_1744_checkpoint-esito-primo-lotto.md](diario/2026-12-11_1744_checkpoint-esito-primo-lotto.md).
 - Rapporto delle 16:52 CET: zero rimozioni, zero byte recuperati, continuità SuperBot verificata nel rapporto.
