@@ -1,3 +1,8 @@
+## 11/12/2026 06:45 Europe/Rome — ATI-REAL PR #19, RC con GO per il laboratorio
+- Voce: [diario/2026-12-11_0645_checkpoint-ati-real-rc-review.md](diario/2026-12-11_0645_checkpoint-ati-real-rc-review.md).
+- Revisione indipendente: 904/904 test offline sul codice `eb7c412`. PAPER H24 e venue esterna in NO-GO.
+- X2 resta sospeso. Ricevuta tecnica e consuntivo da acquisire.
+
 ## 11/12/2026 05:49 Europe/Rome — ATI-REAL, revisione indipendente e baseline LAB
 - Voce: [diario/2026-12-11_0549_checkpoint-ati-real-review-baseline-lab.md](diario/2026-12-11_0549_checkpoint-ati-real-review-baseline-lab.md).
 - PR #18: GO offline dopo revisione indipendente. Tag LAB verificato. PAPER H24 e venue esterna in NO-GO.
