@@ -1,3 +1,8 @@
+## 11/12/2026 14:52 Europe/Rome — Inventario archivi, recupero spazio e restore
+- Voce: [diario/2026-12-11_1452_checkpoint-inventario-archivi-restore.md](diario/2026-12-11_1452_checkpoint-inventario-archivi-restore.md).
+- 0,78 GiB candidati misurati e fino a 1,34 GiB con Forecast dopo cutover. Circa 16,5 GiB occupati nei maggiori aggregati, recuperabilità da provare.
+- Restano da verificare manifest, restore con chiave di custodia e capacità H3. PR #22 ancora in attesa di revisione.
+
 ## 11/12/2026 13:47 Europe/Rome — ATI-REAL PR #22, L1/L2 e piano di archiviazione
 - Voce: [diario/2026-12-11_1347_checkpoint-ati-real-l1-l2-archiviazione.md](diario/2026-12-11_1347_checkpoint-ati-real-l1-l2-archiviazione.md).
 - L1/L2 implementati in LAB. 17/17 mirate sul commit finale, revisione indipendente e suite integrale sullo SHA finale attese.
