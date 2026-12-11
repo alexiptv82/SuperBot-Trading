@@ -1,3 +1,8 @@
+## 11/12/2026 16:45 Europe/Rome — Lotto condizionato e priorità Infinity Fusion PAPER
+- Voce: [diario/2026-12-11_1645_checkpoint-lotto-condizionato-priorita-paper.md](diario/2026-12-11_1645_checkpoint-lotto-condizionato-priorita-paper.md).
+- Lotto 13 container, 12 immagini e 5 build autorizzato con condizioni. Zero rimozioni e rapporto mirato ancora atteso.
+- Priorità al PAPER con tre AI reali sulla VPS esistente. GO operativo e budget separati.
+
 ## 11/12/2026 15:48 Europe/Rome — Audit PR #22 e lotto proposto di pulizia
 - Voce: [diario/2026-12-11_1548_checkpoint-audit22-lotto-reset.md](diario/2026-12-11_1548_checkpoint-audit22-lotto-reset.md).
 - 968/968 su `ea7b7b7`, GO tecnico LAB. PAPER 24 ore ancora in NO-GO operativo.
