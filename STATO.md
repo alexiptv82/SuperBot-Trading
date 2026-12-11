@@ -1,3 +1,8 @@
+## 11/12/2026 11:44 Europe/Rome — ATI-REAL PR #21, completamento offline e migrazione
+- Voce: [diario/2026-12-11_1144_checkpoint-ati-real-completamento.md](diario/2026-12-11_1144_checkpoint-ati-real-completamento.md).
+- 960/960 prove offline su `2f1c02f`. Council ibrido, ledger, bridge read-only e piano restore. Review #20 e #21 pendenti, avvio PAPER ancora in NO-GO.
+- X2 resta sospeso, ricevuta tecnica da acquisire.
+
 ## 11/12/2026 10:42 Europe/Rome — ATI-REAL PR #20, candidato S1/T1
 - Voce: [diario/2026-12-11_1042_checkpoint-ati-real-s1-t1.md](diario/2026-12-11_1042_checkpoint-ati-real-s1-t1.md).
 - 951/951 prove offline riportate su `c2ca08f`. Revisione indipendente e qualifiche reali pendenti. Pilota PAPER non autorizzato.
