@@ -1,3 +1,8 @@
+## 11/12/2026 09:48 Europe/Rome — ATI-REAL PR #20, readiness T0 e nuovo blocco S1
+- Voce: [diario/2026-12-11_0948_checkpoint-ati-real-readiness-t0.md](diario/2026-12-11_0948_checkpoint-ati-real-readiness-t0.md).
+- 940/940 test offline riportati. GO LAB e preflight documentale. PAPER con prezzi reali in NO-GO, con S1 da correggere e trasporti da qualificare.
+- X2 resta sospeso, ricevuta tecnica da acquisire.
+
 ## 11/12/2026 08:51 Europe/Rome — ATI-REAL PR #20, audit Council e blocchi del pilota
 - Voce: [diario/2026-12-11_0851_checkpoint-ati-real-audit-council.md](diario/2026-12-11_0851_checkpoint-ati-real-audit-council.md).
 - 926/926 test offline riportati. GO per il codice LAB, NO-GO per il PAPER di 24 ore. Seguito mirato su warm-up, Guardian e Council.
