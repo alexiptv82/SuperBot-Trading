@@ -1,3 +1,8 @@
+## 11/12/2026 19:46 Europe/Rome — Fusion installata inattiva e candidato PAPER monouso
+- Voce: [diario/2026-12-11_1946_checkpoint-fusion-installata-paper-monouso.md](diario/2026-12-11_1946_checkpoint-fusion-installata-paper-monouso.md).
+- Baseline `ea7b7b7` installata e verificata nel rapporto IF-00. Quattro unità mascherate e inattive.
+- Profilo monouso approvato per lo sviluppo, candidato `706f8476` preparato. Aggiornamento e avvio PAPER ancora soggetti a GO distinti.
+
 ## 11/12/2026 18:49 Europe/Rome — Qualifica preparatoria Fusion e restyling
 - Voce: [diario/2026-12-11_1849_checkpoint-fusion-qualifica-ui.md](diario/2026-12-11_1849_checkpoint-fusion-qualifica-ui.md).
 - Candidato `ea7b7b7` qualificato offline. Installazione inattiva autorizzata, ancora in attesa. PAPER operativo in NO-GO.
