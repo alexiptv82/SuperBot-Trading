@@ -1,3 +1,8 @@
+## 11/12/2026 12:44 Europe/Rome — Stop X2 documentato e audit ATI-REAL #20/#21
+- Voce: [diario/2026-12-11_1244_checkpoint-ati-real-preflight-x2.md](diario/2026-12-11_1244_checkpoint-ati-real-preflight-x2.md).
+- Ricevuta X2 di stop verificata nel rapporto IF-00. Conteggio live e residui legacy da verificare. Riuso della VPS esistente senza acquisti.
+- Audit GO LAB per #20/#21. PAPER 24 ore in NO-GO per L1/L2 e qualifiche esterne.
+
 ## 11/12/2026 11:44 Europe/Rome — ATI-REAL PR #21, completamento offline e migrazione
 - Voce: [diario/2026-12-11_1144_checkpoint-ati-real-completamento.md](diario/2026-12-11_1144_checkpoint-ati-real-completamento.md).
 - 960/960 prove offline su `2f1c02f`. Council ibrido, ledger, bridge read-only e piano restore. Review #20 e #21 pendenti, avvio PAPER ancora in NO-GO.
