@@ -1,3 +1,8 @@
+## 11/12/2026 07:49 Europe/Rome — ATI-REAL PR #20, preflight LAB e mandato pilota
+- Voce: [diario/2026-12-11_0749_checkpoint-ati-real-pilota-council.md](diario/2026-12-11_0749_checkpoint-ati-real-pilota-council.md).
+- Preflight LAB: 916/916 test riportati. Revisione del delta e qualifiche reali pendenti. Primo PAPER interno al massimo 24 ore, con GO separato. Council unanime da qualificare.
+- Rendimento netto da valutare su più giorni. X2 resta sospeso, ricevuta tecnica da acquisire.
+
 ## 11/12/2026 06:45 Europe/Rome — ATI-REAL PR #19, RC con GO per il laboratorio
 - Voce: [diario/2026-12-11_0645_checkpoint-ati-real-rc-review.md](diario/2026-12-11_0645_checkpoint-ati-real-rc-review.md).
 - Revisione indipendente: 904/904 test offline sul codice `eb7c412`. PAPER H24 e venue esterna in NO-GO.
