@@ -1,3 +1,8 @@
+## 11/12/2026 05:49 Europe/Rome — ATI-REAL, revisione indipendente e baseline LAB
+- Voce: [diario/2026-12-11_0549_checkpoint-ati-real-review-baseline-lab.md](diario/2026-12-11_0549_checkpoint-ati-real-review-baseline-lab.md).
+- PR #18: GO offline dopo revisione indipendente. Tag LAB verificato. PAPER H24 e venue esterna in NO-GO.
+- X2 resta sospeso. Ricevuta tecnica e consuntivo da acquisire.
+
 ## 10/12/2026 21:46 Europe/Rome — ATI-REAL, collaudo offline PR #18
 - Voce: [diario/2026-12-10_2146_checkpoint-ati-real-hardening-collaudo.md](diario/2026-12-10_2146_checkpoint-ati-real-hardening-collaudo.md).
 - PR #18: 884/884 prove offline riportate, prova di ripresa e stress sintetico. Nuova revisione indipendente e verifiche operative da acquisire.
