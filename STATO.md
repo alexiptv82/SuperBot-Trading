@@ -1,3 +1,8 @@
+## 11/12/2026 22:44 Europe/Rome — Configurazione Council riportata e qualifica ancora aperta
+- Voce: [diario/2026-12-11_2244_checkpoint-configurazione-council-e-feed.md](diario/2026-12-11_2244_checkpoint-configurazione-council-e-feed.md).
+- Tre credenziali Council configurate secondo IF-00. Verifica locale, zero chiamate ai provider e trader fermo.
+- OKX ha risposto sul solo orologio pubblico. Permessi del feed, qualifica del Council e avvio PAPER ancora aperti.
+
 ## 11/12/2026 21:47 Europe/Rome — Monouso installato inattivo e nuova direttiva Council
 - Voce: [diario/2026-12-11_2147_checkpoint-monouso-installato-budget-council.md](diario/2026-12-11_2147_checkpoint-monouso-installato-budget-council.md).
 - IF-00 attesta `706f8476` installato con quattro unità mascherate e inattive. Baseline `ea7b7b7` conservata per rollback.
