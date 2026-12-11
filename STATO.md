@@ -1,3 +1,8 @@
+## 11/12/2026 13:47 Europe/Rome — ATI-REAL PR #22, L1/L2 e piano di archiviazione
+- Voce: [diario/2026-12-11_1347_checkpoint-ati-real-l1-l2-archiviazione.md](diario/2026-12-11_1347_checkpoint-ati-real-l1-l2-archiviazione.md).
+- L1/L2 implementati in LAB. 17/17 mirate sul commit finale, revisione indipendente e suite integrale sullo SHA finale attese.
+- 174,4 MiB di candidati per futura rimozione, nessuna cancellazione attestata. PAPER 24 ore in NO-GO.
+
 ## 11/12/2026 12:44 Europe/Rome — Stop X2 documentato e audit ATI-REAL #20/#21
 - Voce: [diario/2026-12-11_1244_checkpoint-ati-real-preflight-x2.md](diario/2026-12-11_1244_checkpoint-ati-real-preflight-x2.md).
 - Ricevuta X2 di stop verificata nel rapporto IF-00. Conteggio live e residui legacy da verificare. Riuso della VPS esistente senza acquisti.
