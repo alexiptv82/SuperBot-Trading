@@ -1,3 +1,8 @@
+## 11/12/2026 21:47 Europe/Rome — Monouso installato inattivo e nuova direttiva Council
+- Voce: [diario/2026-12-11_2147_checkpoint-monouso-installato-budget-council.md](diario/2026-12-11_2147_checkpoint-monouso-installato-budget-council.md).
+- IF-00 attesta `706f8476` installato con quattro unità mascherate e inattive. Baseline `ea7b7b7` conservata per rollback.
+- Budget locale autorizzato allo sviluppo. Delta da attestare, spesa documentata 0 USD e avvio PAPER in NO-GO.
+
 ## 11/12/2026 19:46 Europe/Rome — Fusion installata inattiva e candidato PAPER monouso
 - Voce: [diario/2026-12-11_1946_checkpoint-fusion-installata-paper-monouso.md](diario/2026-12-11_1946_checkpoint-fusion-installata-paper-monouso.md).
 - Baseline `ea7b7b7` installata e verificata nel rapporto IF-00. Quattro unità mascherate e inattive.
