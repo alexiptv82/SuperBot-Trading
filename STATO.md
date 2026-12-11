@@ -1,3 +1,8 @@
+## 11/12/2026 17:44 Europe/Rome — Primo lotto concluso senza rimozioni
+- Voce: [diario/2026-12-11_1744_checkpoint-esito-primo-lotto.md](diario/2026-12-11_1744_checkpoint-esito-primo-lotto.md).
+- Rapporto delle 16:52 CET: zero rimozioni, zero byte recuperati, continuità SuperBot verificata nel rapporto.
+- Criteri del lotto rivisti e verificati su fixture. Procedura aggiornata ancora da eseguire.
+
 ## 11/12/2026 16:45 Europe/Rome — Lotto condizionato e priorità Infinity Fusion PAPER
 - Voce: [diario/2026-12-11_1645_checkpoint-lotto-condizionato-priorita-paper.md](diario/2026-12-11_1645_checkpoint-lotto-condizionato-priorita-paper.md).
 - Lotto 13 container, 12 immagini e 5 build autorizzato con condizioni. Zero rimozioni e rapporto mirato ancora atteso.
