@@ -1,3 +1,8 @@
+## 12/12/2026 09:43 Europe/Rome — Correzione Sonnet 5, H3 sintetico e GO secondo panel
+- Voce: [diario/2026-12-12_0943_checkpoint-sonnet5-h3-go-secondo-panel.md](diario/2026-12-12_0943_checkpoint-sonnet5-h3-go-secondo-panel.md).
+- Candidato `9931da4` verificato sul ramo dedicato. Installazione inattiva e secondo panel autorizzati, ricevute ancora da acquisire.
+- H3 PASS nel replay sintetico. Entrambi gli archivi conservati dopo 40 differenze e avvio PAPER ancora in NO-GO.
+
 ## 12/12/2026 08:51 Europe/Rome — Esito Council e manutenzione SuperBot
 - Voce: [diario/2026-12-12_0851_checkpoint-esito-council-e-manutenzione.md](diario/2026-12-12_0851_checkpoint-esito-council-e-manutenzione.md).
 - `8ba3ece` installato inattivo. Prima qualifica reale `council_invalid`, costo 0,004339 USD e nessun nuovo tentativo.
