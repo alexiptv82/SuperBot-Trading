@@ -1,3 +1,8 @@
+## 12/12/2026 08:51 Europe/Rome — Esito Council e manutenzione SuperBot
+- Voce: [diario/2026-12-12_0851_checkpoint-esito-council-e-manutenzione.md](diario/2026-12-12_0851_checkpoint-esito-council-e-manutenzione.md).
+- `8ba3ece` installato inattivo. Prima qualifica reale `council_invalid`, costo 0,004339 USD e nessun nuovo tentativo.
+- Manutenzione documentata, 1,58 GiB recuperati e 6,49 GiB liberi. H3 in esercizio e avvio PAPER ancora aperti.
+
 ## 12/12/2026 07:44 Europe/Rome — Budget Council pronto in laboratorio e misure H3
 - Voce: [diario/2026-12-12_0744_checkpoint-budget-council-e-campionamento-h3.md](diario/2026-12-12_0744_checkpoint-budget-council-e-campionamento-h3.md).
 - Candidato `8ba3ece` verificato sul ramo monouso. Installazione e panel reale senza ricevuta nelle fonti esaminate.
