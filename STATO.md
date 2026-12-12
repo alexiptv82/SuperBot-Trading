@@ -1,3 +1,8 @@
+## 12/12/2026 11:50 Europe/Rome — Bitget Compliance e opzione di migrazione VPS
+- Voce: [diario/2026-12-12_1150_checkpoint-escalation-bitget-e-opzione-vps.md](diario/2026-12-12_1150_checkpoint-escalation-bitget-e-opzione-vps.md).
+- Escalation Bitget riferita. Idoneità Futures via API e diritti feed ancora aperti.
+- Trasferimento del periodo residuo riferito da OVHcloud. Acquisto e migrazione senza GO, PAPER fermo.
+
 ## 12/12/2026 10:51 Europe/Rome — Council unanime, NO-GO Bitget e UI pronta
 - Voce: [diario/2026-12-12_1051_checkpoint-council-unanime-feed-no-go-ui.md](diario/2026-12-12_1051_checkpoint-council-unanime-feed-no-go-ui.md).
 - `9931da4` installato inattivo. Secondo panel reale unanime, costo 0,003496 USD.
