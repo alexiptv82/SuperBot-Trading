@@ -1,3 +1,7 @@
+## 12/12/2026 20:52 Europe/Rome — Controllo disponibilità VPS a Varsavia
+- Voce: [diario/2026-12-12_2052_checkpoint-verifica-disponibilita-polonia.md](diario/2026-12-12_2052_checkpoint-verifica-disponibilita-polonia.md).
+- Controllo disponibilità attivo. Nessuna disponibilità positiva confermata. Risposta OVHcloud attesa dal proprietario per il 14 dicembre, senza data confermata dal fornitore.
+
 ## 12/12/2026 19:47 Europe/Rome — Disponibilità VPS in Polonia e prove RC84
 - Voce: [diario/2026-12-12_1947_checkpoint-polonia-non-disponibile-e-riscontro-rc84.md](diario/2026-12-12_1947_checkpoint-polonia-non-disponibile-e-riscontro-rc84.md).
 - Polonia indisponibile nel configuratore secondo il proprietario. Da chiarire con OVH disponibilità, trasferimento del residuo e condizioni di rimborso.
