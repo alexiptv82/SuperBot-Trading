@@ -1,3 +1,8 @@
+## 12/12/2026 07:44 Europe/Rome — Budget Council pronto in laboratorio e misure H3
+- Voce: [diario/2026-12-12_0744_checkpoint-budget-council-e-campionamento-h3.md](diario/2026-12-12_0744_checkpoint-budget-council-e-campionamento-h3.md).
+- Candidato `8ba3ece` verificato sul ramo monouso. Installazione e panel reale senza ricevuta nelle fonti esaminate.
+- Backup X2 e legacy riusciti, riserve rispettate. H3 complessivo aperto e PAPER in NO-GO.
+
 ## 11/12/2026 22:44 Europe/Rome — Configurazione Council riportata e qualifica ancora aperta
 - Voce: [diario/2026-12-11_2244_checkpoint-configurazione-council-e-feed.md](diario/2026-12-11_2244_checkpoint-configurazione-council-e-feed.md).
 - Tre credenziali Council configurate secondo IF-00. Verifica locale, zero chiamate ai provider e trader fermo.
