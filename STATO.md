@@ -1,3 +1,8 @@
+## 12/12/2026 10:51 Europe/Rome — Council unanime, NO-GO Bitget e UI pronta
+- Voce: [diario/2026-12-12_1051_checkpoint-council-unanime-feed-no-go-ui.md](diario/2026-12-12_1051_checkpoint-council-unanime-feed-no-go-ui.md).
+- `9931da4` installato inattivo. Secondo panel reale unanime, costo 0,003496 USD.
+- Feed Bitget in NO-GO. Rilascio UI autorizzato e ancora in attesa del riscontro. PAPER fermo.
+
 ## 12/12/2026 09:43 Europe/Rome — Correzione Sonnet 5, H3 sintetico e GO secondo panel
 - Voce: [diario/2026-12-12_0943_checkpoint-sonnet5-h3-go-secondo-panel.md](diario/2026-12-12_0943_checkpoint-sonnet5-h3-go-secondo-panel.md).
 - Candidato `9931da4` verificato sul ramo dedicato. Installazione inattiva e secondo panel autorizzati, ricevute ancora da acquisire.
