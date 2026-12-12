@@ -1,3 +1,8 @@
+## 12/12/2026 19:47 Europe/Rome — Disponibilità VPS in Polonia e prove RC84
+- Voce: [diario/2026-12-12_1947_checkpoint-polonia-non-disponibile-e-riscontro-rc84.md](diario/2026-12-12_1947_checkpoint-polonia-non-disponibile-e-riscontro-rc84.md).
+- Polonia indisponibile nel configuratore secondo il proprietario. Da chiarire con OVH disponibilità, trasferimento del residuo e condizioni di rimborso.
+- Mandato preparatorio con intervento utente minimo. Migrazione e PAPER operativo in NO-GO. RC84 resta in bozza con prove offline storiche documentate.
+
 ## 12/12/2026 13:46 Europe/Rome — Riscontro tecnico Bitget e opzione Polonia
 - Voce: [diario/2026-12-12_1346_checkpoint-bitget-verifica-tecnica-e-opzione-polonia.md](diario/2026-12-12_1346_checkpoint-bitget-verifica-tecnica-e-opzione-polonia.md).
 - Bitget riferisce fattibilità tecnica per Futures USDT-M via API. Condizioni contrattuali e diritti feed ancora aperti.
