@@ -1,3 +1,7 @@
+## 13/12/2026 06:47 Europe/Rome — Disponibilità VPS-1 Linux segnalata a Varsavia
+- Voce: [diario/2026-12-13_0647_checkpoint-disponibilita-varsavia-segnalata.md](diario/2026-12-13_0647_checkpoint-disponibilita-varsavia-segnalata.md).
+- Il monitor indipendente indica disponibilità alle 06:34 CET. Verifica nel configuratore ufficiale e condizioni OVHcloud ancora aperte. Acquisto, migrazione e avvio PAPER richiedono un via libera distinto.
+
 ## 12/12/2026 20:52 Europe/Rome — Controllo disponibilità VPS a Varsavia
 - Voce: [diario/2026-12-12_2052_checkpoint-verifica-disponibilita-polonia.md](diario/2026-12-12_2052_checkpoint-verifica-disponibilita-polonia.md).
 - Controllo disponibilità attivo. Nessuna disponibilità positiva confermata. Risposta OVHcloud attesa dal proprietario per il 14 dicembre, senza data confermata dal fornitore.
