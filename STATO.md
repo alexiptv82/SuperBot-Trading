@@ -1,3 +1,7 @@
+## 13/12/2026 12:51 Europe/Rome — VPS-1 Linux a Varsavia segnalata esaurita
+- Voce: [diario/2026-12-13_1251_checkpoint-varsavia-stock-esaurito.md](diario/2026-12-13_1251_checkpoint-varsavia-stock-esaurito.md).
+- Il monitor indipendente indicava l’offerta esaurita alle 12:34 CET. Stock ufficiale e condizioni OVHcloud da confermare.
+
 ## 13/12/2026 06:47 Europe/Rome — Disponibilità VPS-1 Linux segnalata a Varsavia
 - Voce: [diario/2026-12-13_0647_checkpoint-disponibilita-varsavia-segnalata.md](diario/2026-12-13_0647_checkpoint-disponibilita-varsavia-segnalata.md).
 - Il monitor indipendente indica disponibilità alle 06:34 CET. Verifica nel configuratore ufficiale e condizioni OVHcloud ancora aperte. Acquisto, migrazione e avvio PAPER richiedono un via libera distinto.
