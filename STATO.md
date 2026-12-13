@@ -1,3 +1,7 @@
+## 13/12/2026 15:47 Europe/Rome — Ricevuta storica di stop Evolution X2 R4
+- Voce: [diario/2026-12-13_1547_checkpoint-ricevuta-stop-x2-r4.md](diario/2026-12-13_1547_checkpoint-ricevuta-stop-x2-r4.md).
+- Recuperata evidenza documentale dello stop del 10 dicembre. Equity virtuale 4.905,18 USDT, 0 posizioni aperte, 5 chiuse e 3,373225 USD di spesa AI storica. R4 resta in NO-GO.
+
 ## 13/12/2026 12:51 Europe/Rome — VPS-1 Linux a Varsavia segnalata esaurita
 - Voce: [diario/2026-12-13_1251_checkpoint-varsavia-stock-esaurito.md](diario/2026-12-13_1251_checkpoint-varsavia-stock-esaurito.md).
 - Il monitor indipendente indicava l’offerta esaurita alle 12:34 CET. Stock ufficiale e condizioni OVHcloud da confermare.
