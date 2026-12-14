@@ -1,3 +1,7 @@
+## 14/12/2026 15:49 Europe/Rome — Studio HS001 e piano di recupero per SuperBot
+- Voce: [diario/2026-12-14_1549_checkpoint-hs001-piano-recupero.md](diario/2026-12-14_1549_checkpoint-hs001-piano-recupero.md).
+- Lo studio separato documenta inventario, copie cifrate e ripristino isolato da eseguire. Hardware, dismissione e sede operativa continuano a richiedere decisione.
+
 ## 14/12/2026 14:44 Europe/Rome — Ipotesi di server domestico e decisione sulla VPS
 - Voce: [diario/2026-12-14_1444_checkpoint-ipotesi-home-server.md](diario/2026-12-14_1444_checkpoint-ipotesi-home-server.md).
 - L’utente valuta un mini PC per SuperBot e chiede se la migrazione in Polonia serva ancora. Dismissione, acquisto e migrazione restano senza via libera. Verifiche di recupero e riscontro OVHcloud ancora aperti.
