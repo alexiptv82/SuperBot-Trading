@@ -1,3 +1,7 @@
+## 14/12/2026 11:44 Europe/Rome — Mandato Autonomous Brain e chiusura manuale
+- Voce: [diario/2026-12-14_1144_checkpoint-mandato-autonomous-brain.md](diario/2026-12-14_1144_checkpoint-mandato-autonomous-brain.md).
+- Mandato IF-AB #23 pubblicato. Owner Override e sviluppo LAB offline autorizzato nel repo Fusion con budget API zero. AB-01 è il primo incarico. Sessione attiva, implementazione e test restano da documentare.
+
 ## 14/12/2026 10:46 Europe/Rome — App autonoma PAPER e audit degli strumenti di charting
 - Voce: [diario/2026-12-14_1046_checkpoint-autonomia-paper-e-audit-charting.md](diario/2026-12-14_1046_checkpoint-autonomia-paper-e-audit-charting.md).
 - Obiettivo di prodotto con tre AI, avvio con un pulsante e capitale da calibrare nei test. DM Charts, Vela by LuxAlgo e OpenMarket ammessi alla sola verifica documentale.
