@@ -1,3 +1,7 @@
+## 14/12/2026 13:52 Europe/Rome — Contatto con il supporto OVHcloud per la Polonia
+- Voce: [diario/2026-12-14_1352_checkpoint-contatto-supporto-ovh.md](diario/2026-12-14_1352_checkpoint-contatto-supporto-ovh.md).
+- L’utente riferisce una chat con il supporto e chiede una soluzione per la sola Polonia o le condizioni di rimborso. Bozza preparata. Invio ed esito ufficiale da confermare.
+
 ## 14/12/2026 11:44 Europe/Rome — Mandato Autonomous Brain e chiusura manuale
 - Voce: [diario/2026-12-14_1144_checkpoint-mandato-autonomous-brain.md](diario/2026-12-14_1144_checkpoint-mandato-autonomous-brain.md).
 - Mandato IF-AB #23 pubblicato. Owner Override e sviluppo LAB offline autorizzato nel repo Fusion con budget API zero. AB-01 è il primo incarico. Sessione attiva, implementazione e test restano da documentare.
