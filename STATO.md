@@ -1,3 +1,7 @@
+## 14/12/2026 14:44 Europe/Rome — Ipotesi di server domestico e decisione sulla VPS
+- Voce: [diario/2026-12-14_1444_checkpoint-ipotesi-home-server.md](diario/2026-12-14_1444_checkpoint-ipotesi-home-server.md).
+- L’utente valuta un mini PC per SuperBot e chiede se la migrazione in Polonia serva ancora. Dismissione, acquisto e migrazione restano senza via libera. Verifiche di recupero e riscontro OVHcloud ancora aperti.
+
 ## 14/12/2026 13:52 Europe/Rome — Contatto con il supporto OVHcloud per la Polonia
 - Voce: [diario/2026-12-14_1352_checkpoint-contatto-supporto-ovh.md](diario/2026-12-14_1352_checkpoint-contatto-supporto-ovh.md).
 - L’utente riferisce una chat con il supporto e chiede una soluzione per la sola Polonia o le condizioni di rimborso. Bozza preparata. Invio ed esito ufficiale da confermare.
