@@ -1,3 +1,7 @@
+## 14/12/2026 17:49 Europe/Rome — Revisione AB-05 preparata e verifica documentale DM Charts
+- Voce: [diario/2026-12-14_1749_checkpoint-revisione-ab05-e-dmcharts.md](diario/2026-12-14_1749_checkpoint-revisione-ab05-e-dmcharts.md).
+- Mandato per revisione indipendente su SHA fisso. MCP ufficiale documentato per indicatori. Revisione, diritti sui dati e via libera operativi ancora aperti.
+
 ## 14/12/2026 16:50 Europe/Rome — Autonomous Brain AB-01–AB-05 consegnato in LAB
 - Voce: [diario/2026-12-14_1650_checkpoint-autonomous-brain-ab05-lab.md](diario/2026-12-14_1650_checkpoint-autonomous-brain-ab05-lab.md).
 - Ramo e dossier verificati. 1.174 test software riportati, 420 esecuzioni sintetiche, nessuna promozione. Revisione indipendente e via libera operativi ancora aperti.
