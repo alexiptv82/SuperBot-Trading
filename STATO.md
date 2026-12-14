@@ -1,3 +1,7 @@
+## 14/12/2026 22:50 Europe/Rome — AB-05: candidato consolidato e proposta GO LAB offline
+- Voce: [diario/2026-12-14_2250_checkpoint-ab05-candidato-lab-consolidato.md](diario/2026-12-14_2250_checkpoint-ab05-candidato-lab-consolidato.md).
+- Test 1.196/1.196 sul codice consolidato. Sicurezza specialistica e via libera operativi ancora aperti.
+
 ## 14/12/2026 21:52 Europe/Rome — AB-05: revisione Claude sul ramo LAB
 - Voce: [diario/2026-12-14_2152_checkpoint-ab05-revisione-fix-claude.md](diario/2026-12-14_2152_checkpoint-ab05-revisione-fix-claude.md).
 - Due commit oltre il rapporto Codex. Controlli aggiunti e DM Charts `mock_only`. Esiti di suite sul nuovo SHA e qualifica ancora aperti.
