@@ -1,3 +1,7 @@
+## 14/12/2026 20:51 Europe/Rome — AB-05: collaudo funzionale Codex superato in LAB
+- Voce: [diario/2026-12-14_2051_checkpoint-ab05-collaudo-funzionale-codex.md](diario/2026-12-14_2051_checkpoint-ab05-collaudo-funzionale-codex.md).
+- Test 1.179/1.179 dopo cinque correzioni, AB-04 riprodotto 420/420. Revisione del delta, sicurezza e qualifica operativa aperte.
+
 ## 14/12/2026 19:49 Europe/Rome — AB-05: rapporto di revisione indipendente indisponibile
 - Voce: [diario/2026-12-14_1949_checkpoint-ab05-rapporto-revisione-in-attesa.md](diario/2026-12-14_1949_checkpoint-ab05-rapporto-revisione-in-attesa.md).
 - Avviso di sicurezza visibile nella sessione della revisione. Esito, evidenze indipendenti e via libera ancora da acquisire.
