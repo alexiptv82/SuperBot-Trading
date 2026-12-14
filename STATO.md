@@ -1,3 +1,7 @@
+## 14/12/2026 19:49 Europe/Rome — AB-05: rapporto di revisione indipendente indisponibile
+- Voce: [diario/2026-12-14_1949_checkpoint-ab05-rapporto-revisione-in-attesa.md](diario/2026-12-14_1949_checkpoint-ab05-rapporto-revisione-in-attesa.md).
+- Avviso di sicurezza visibile nella sessione della revisione. Esito, evidenze indipendenti e via libera ancora da acquisire.
+
 ## 14/12/2026 18:52 Europe/Rome — Ripresa Falco, Toro e Brain: snapshot e staging RC84
 - Voce: [diario/2026-12-14_1852_checkpoint-ripresa-snapshot-paper-rc84.md](diario/2026-12-14_1852_checkpoint-ripresa-snapshot-paper-rc84.md).
 - Recuperate le ricevute storiche dello snapshot locale e della sorgente preparata. Copia off-host e prova di restore restano aperte.
