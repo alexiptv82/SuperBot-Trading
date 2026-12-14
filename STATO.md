@@ -1,3 +1,7 @@
+## 14/12/2026 16:50 Europe/Rome — Autonomous Brain AB-01–AB-05 consegnato in LAB
+- Voce: [diario/2026-12-14_1650_checkpoint-autonomous-brain-ab05-lab.md](diario/2026-12-14_1650_checkpoint-autonomous-brain-ab05-lab.md).
+- Ramo e dossier verificati. 1.174 test software riportati, 420 esecuzioni sintetiche, nessuna promozione. Revisione indipendente e via libera operativi ancora aperti.
+
 ## 14/12/2026 15:49 Europe/Rome — Studio HS001 e piano di recupero per SuperBot
 - Voce: [diario/2026-12-14_1549_checkpoint-hs001-piano-recupero.md](diario/2026-12-14_1549_checkpoint-hs001-piano-recupero.md).
 - Lo studio separato documenta inventario, copie cifrate e ripristino isolato da eseguire. Hardware, dismissione e sede operativa continuano a richiedere decisione.
