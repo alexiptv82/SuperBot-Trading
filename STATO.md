@@ -1,3 +1,7 @@
+## 14/12/2026 21:52 Europe/Rome — AB-05: revisione Claude sul ramo LAB
+- Voce: [diario/2026-12-14_2152_checkpoint-ab05-revisione-fix-claude.md](diario/2026-12-14_2152_checkpoint-ab05-revisione-fix-claude.md).
+- Due commit oltre il rapporto Codex. Controlli aggiunti e DM Charts `mock_only`. Esiti di suite sul nuovo SHA e qualifica ancora aperti.
+
 ## 14/12/2026 20:51 Europe/Rome — AB-05: collaudo funzionale Codex superato in LAB
 - Voce: [diario/2026-12-14_2051_checkpoint-ab05-collaudo-funzionale-codex.md](diario/2026-12-14_2051_checkpoint-ab05-collaudo-funzionale-codex.md).
 - Test 1.179/1.179 dopo cinque correzioni, AB-04 riprodotto 420/420. Revisione del delta, sicurezza e qualifica operativa aperte.
