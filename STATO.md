@@ -1,3 +1,7 @@
+## 14/12/2026 18:52 Europe/Rome — Ripresa Falco, Toro e Brain: snapshot e staging RC84
+- Voce: [diario/2026-12-14_1852_checkpoint-ripresa-snapshot-paper-rc84.md](diario/2026-12-14_1852_checkpoint-ripresa-snapshot-paper-rc84.md).
+- Recuperate le ricevute storiche dello snapshot locale e della sorgente preparata. Copia off-host e prova di restore restano aperte.
+
 ## 14/12/2026 17:49 Europe/Rome — Revisione AB-05 preparata e verifica documentale DM Charts
 - Voce: [diario/2026-12-14_1749_checkpoint-revisione-ab05-e-dmcharts.md](diario/2026-12-14_1749_checkpoint-revisione-ab05-e-dmcharts.md).
 - Mandato per revisione indipendente su SHA fisso. MCP ufficiale documentato per indicatori. Revisione, diritti sui dati e via libera operativi ancora aperti.
