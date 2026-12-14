@@ -1,3 +1,7 @@
+## 14/12/2026 10:46 Europe/Rome — App autonoma PAPER e audit degli strumenti di charting
+- Voce: [diario/2026-12-14_1046_checkpoint-autonomia-paper-e-audit-charting.md](diario/2026-12-14_1046_checkpoint-autonomia-paper-e-audit-charting.md).
+- Obiettivo di prodotto con tre AI, avvio con un pulsante e capitale da calibrare nei test. DM Charts, Vela by LuxAlgo e OpenMarket ammessi alla sola verifica documentale.
+
 ## 14/12/2026 06:44 Europe/Rome — VPS-1 Linux a Varsavia di nuovo segnalata esaurita
 - Voce: [diario/2026-12-14_0644_checkpoint-varsavia-nuovamente-esaurita.md](diario/2026-12-14_0644_checkpoint-varsavia-nuovamente-esaurita.md).
 - Il monitor indipendente riporta esaurito alle 06:34 e alle 06:43 CET. OVH Watch Italia concorda al riscontro. Stock ufficiale e condizioni OVHcloud da confermare.
