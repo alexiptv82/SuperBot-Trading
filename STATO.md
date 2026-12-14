@@ -1,3 +1,7 @@
+## 14/12/2026 06:44 Europe/Rome — VPS-1 Linux a Varsavia di nuovo segnalata esaurita
+- Voce: [diario/2026-12-14_0644_checkpoint-varsavia-nuovamente-esaurita.md](diario/2026-12-14_0644_checkpoint-varsavia-nuovamente-esaurita.md).
+- Il monitor indipendente riporta esaurito alle 06:34 e alle 06:43 CET. OVH Watch Italia concorda al riscontro. Stock ufficiale e condizioni OVHcloud da confermare.
+
 ## 14/12/2026 03:48 Europe/Rome — Nuova segnalazione per VPS-1 Linux a Varsavia
 - Voce: [diario/2026-12-14_0348_checkpoint-varsavia-nuova-segnalazione.md](diario/2026-12-14_0348_checkpoint-varsavia-nuova-segnalazione.md).
 - Disponibilità segnalata alle 03:34 e alle 03:46 CET da un monitor indipendente, con riscontro nella vista Italia di OVH Watch. Conferma OVHcloud, condizioni e autorizzazione esecutiva restano aperte.
