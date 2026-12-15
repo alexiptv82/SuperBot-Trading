@@ -1,3 +1,7 @@
+## 15/12/2026 09:49 Europe/Rome — AB-06: preparazione tecnica LAB per il server domestico
+- Voce: [diario/2026-12-15_0949_checkpoint-ab06-preparazione-lab.md](diario/2026-12-15_0949_checkpoint-ab06-preparazione-lab.md).
+- Test 1.210/1.210 offline. Sede da confermare. Installazione, feed reali e PAPER operativo in attesa dei rispettivi via libera.
+
 ## 14/12/2026 22:50 Europe/Rome — AB-05: candidato consolidato e proposta GO LAB offline
 - Voce: [diario/2026-12-14_2250_checkpoint-ab05-candidato-lab-consolidato.md](diario/2026-12-14_2250_checkpoint-ab05-candidato-lab-consolidato.md).
 - Test 1.196/1.196 sul codice consolidato. Sicurezza specialistica e via libera operativi ancora aperti.
