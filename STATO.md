@@ -1,3 +1,7 @@
+## 15/12/2026 14:51 Europe/Rome — AB-06: correzioni dopo la revisione funzionale
+- Voce: [diario/2026-12-15_1451_checkpoint-ab06-revisione-funzionale.md](diario/2026-12-15_1451_checkpoint-ab06-revisione-funzionale.md).
+- Commit LAB `c109637` verificato. Esiti di suite e prova sintetica da acquisire. Via libera operativi ancora chiusi.
+
 ## 15/12/2026 13:47 Europe/Rome — AB-06: componenti di fase 1 pubblicati in LAB
 - Voce: [diario/2026-12-15_1347_checkpoint-ab06-fase-1-lab.md](diario/2026-12-15_1347_checkpoint-ab06-fase-1-lab.md).
 - Commit `c5779cb` verificato. Prove predisposte con esiti da acquisire. Via libera operativi ancora chiusi.
