@@ -1,3 +1,7 @@
+## 15/12/2026 13:47 Europe/Rome — AB-06: componenti di fase 1 pubblicati in LAB
+- Voce: [diario/2026-12-15_1347_checkpoint-ab06-fase-1-lab.md](diario/2026-12-15_1347_checkpoint-ab06-fase-1-lab.md).
+- Commit `c5779cb` verificato. Prove predisposte con esiti da acquisire. Via libera operativi ancora chiusi.
+
 ## 15/12/2026 12:51 Europe/Rome — Server domestico: perimetro della ricerca hardware
 - Voce: [diario/2026-12-15_1251_checkpoint-ricerca-server-domestico.md](diario/2026-12-15_1251_checkpoint-ricerca-server-domestico.md).
 - Ricerca separata su due fasce, comprese le occasioni ricondizionate. Scelta della sede e via libera operativi ancora aperti.
