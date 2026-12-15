@@ -1,3 +1,7 @@
+## 15/12/2026 12:51 Europe/Rome — Server domestico: perimetro della ricerca hardware
+- Voce: [diario/2026-12-15_1251_checkpoint-ricerca-server-domestico.md](diario/2026-12-15_1251_checkpoint-ricerca-server-domestico.md).
+- Ricerca separata su due fasce, comprese le occasioni ricondizionate. Scelta della sede e via libera operativi ancora aperti.
+
 ## 15/12/2026 09:49 Europe/Rome — AB-06: preparazione tecnica LAB per il server domestico
 - Voce: [diario/2026-12-15_0949_checkpoint-ab06-preparazione-lab.md](diario/2026-12-15_0949_checkpoint-ab06-preparazione-lab.md).
 - Test 1.210/1.210 offline. Sede da confermare. Installazione, feed reali e PAPER operativo in attesa dei rispettivi via libera.
