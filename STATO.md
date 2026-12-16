@@ -1,3 +1,7 @@
+## 16/12/2026 17:45 Europe/Rome — Revisione mirata di AB-06
+- Voce: [diario/2026-12-16_1745_checkpoint-ab06-revisione-mirata.md](diario/2026-12-16_1745_checkpoint-ab06-revisione-mirata.md).
+- GO tecnico LAB per il candidato AB-06. Decisione M-4 e avvio di D10, D6a e M0 ancora in attesa. Aggiornata l’ipotesi server domestico.
+
 ## 16/12/2026 11:47 Europe/Rome — AB-06 candidato corretto in LAB
 - Voce: [diario/2026-12-16_1147_checkpoint-ab06-candidato-corretto.md](diario/2026-12-16_1147_checkpoint-ab06-candidato-corretto.md).
 - Test su `91babc4` documentati. Revisione mirata e decisione su M-4 ancora aperte.
