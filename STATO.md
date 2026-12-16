@@ -1,3 +1,7 @@
+## 16/12/2026 07:42 Europe/Rome — Revisione indipendente della PR #22 Infinity Fusion
+- Voce: [diario/2026-12-16_0742_checkpoint-revisione-pr22-infinity-fusion.md](diario/2026-12-16_0742_checkpoint-revisione-pr22-infinity-fusion.md).
+- L1/L2 confermati su `ea7b7b7`. Riscontri offline su `9931da4`. Collaudo AB-06 sullo SHA corrente e via libera operativo da acquisire.
+
 ## 15/12/2026 14:51 Europe/Rome — AB-06: correzioni dopo la revisione funzionale
 - Voce: [diario/2026-12-15_1451_checkpoint-ab06-revisione-funzionale.md](diario/2026-12-15_1451_checkpoint-ab06-revisione-funzionale.md).
 - Commit LAB `c109637` verificato. Esiti di suite e prova sintetica da acquisire. Via libera operativi ancora chiusi.
