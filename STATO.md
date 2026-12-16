@@ -1,3 +1,7 @@
+## 16/12/2026 21:49 Europe/Rome — M-4, collaudo LAB e roadmap
+- Voce: [diario/2026-12-16_2149_checkpoint-m4-collaudo-roadmap.md](diario/2026-12-16_2149_checkpoint-m4-collaudo-roadmap.md).
+- Rapporto LAB M-4 pubblicato con esiti per SHA, mandato indipendente pronto e roadmap Multi-Agent documentata. Congelamento in attesa.
+
 ## 16/12/2026 20:43 Europe/Rome — M-4, prove LAB aggiornate
 - Voce: [diario/2026-12-16_2043_checkpoint-m4-prove-lab.md](diario/2026-12-16_2043_checkpoint-m4-prove-lab.md).
 - Aggiornati prove sullo specchio, replay e manifest del candidato M-4. Rapporto sullo SHA corrente, riesame e decisione sulla baseline da acquisire.
