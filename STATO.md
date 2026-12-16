@@ -1,3 +1,7 @@
+## 16/12/2026 10:44 Europe/Rome — Revisione indipendente AB-06 e piano M0
+- Voce: [diario/2026-12-16_1044_checkpoint-ab06-revisione-e-piano-m0.md](diario/2026-12-16_1044_checkpoint-ab06-revisione-e-piano-m0.md).
+- NO-GO temporaneo per la fase 2 di AB-06. JIFU escluso, M0 attende esito positivo della revisione.
+
 ## 16/12/2026 09:42 Europe/Rome — Studio Fusion Multi-Scanner Intelligence
 - Voce: [diario/2026-12-16_0942_checkpoint-studio-multi-scanner.md](diario/2026-12-16_0942_checkpoint-studio-multi-scanner.md).
 - Dossier su `fa83b46` e 11 test di integrità. M0–M5 proposti per il LAB dopo la revisione AB-06.
