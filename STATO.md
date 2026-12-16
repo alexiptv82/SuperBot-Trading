@@ -1,3 +1,7 @@
+## 16/12/2026 09:42 Europe/Rome — Studio Fusion Multi-Scanner Intelligence
+- Voce: [diario/2026-12-16_0942_checkpoint-studio-multi-scanner.md](diario/2026-12-16_0942_checkpoint-studio-multi-scanner.md).
+- Dossier su `fa83b46` e 11 test di integrità. M0–M5 proposti per il LAB dopo la revisione AB-06.
+
 ## 16/12/2026 08:42 Europe/Rome — AB-06 fase 1 collaudata in LAB
 - Voce: [diario/2026-12-16_0842_checkpoint-ab06-fase1-collaudata.md](diario/2026-12-16_0842_checkpoint-ab06-fase1-collaudata.md).
 - Test su `3238c45`: 1.262 superati e prova sintetica 24 ore 10/10. Revisione indipendente e via libera operativi da acquisire.
