@@ -1,3 +1,7 @@
+## 16/12/2026 18:49 Europe/Rome — Council sostituibile e server domestico
+- Voce: [diario/2026-12-16_1849_checkpoint-council-sostituibile-server-domestico.md](diario/2026-12-16_1849_checkpoint-council-sostituibile-server-domestico.md).
+- Requisito di sostituzione rapida delle tre AI, preferenza per costi bassi e scelta della macchina domestica ancora aperta.
+
 ## 16/12/2026 17:45 Europe/Rome — Revisione mirata di AB-06
 - Voce: [diario/2026-12-16_1745_checkpoint-ab06-revisione-mirata.md](diario/2026-12-16_1745_checkpoint-ab06-revisione-mirata.md).
 - GO tecnico LAB per il candidato AB-06. Decisione M-4 e avvio di D10, D6a e M0 ancora in attesa. Aggiornata l’ipotesi server domestico.
