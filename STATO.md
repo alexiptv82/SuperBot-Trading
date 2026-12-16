@@ -1,3 +1,7 @@
+## 16/12/2026 22:46 Europe/Rome — M-4, revisione indipendente
+- Voce: [diario/2026-12-16_2246_checkpoint-m4-revisione-indipendente.md](diario/2026-12-16_2246_checkpoint-m4-revisione-indipendente.md).
+- Raccomandato il congelamento LAB della candidata M-4. Rilievo medio M-A1 da chiudere prima dell’installazione, decisione del proprietario in attesa.
+
 ## 16/12/2026 21:49 Europe/Rome — M-4, collaudo LAB e roadmap
 - Voce: [diario/2026-12-16_2149_checkpoint-m4-collaudo-roadmap.md](diario/2026-12-16_2149_checkpoint-m4-collaudo-roadmap.md).
 - Rapporto LAB M-4 pubblicato con esiti per SHA, mandato indipendente pronto e roadmap Multi-Agent documentata. Congelamento in attesa.
