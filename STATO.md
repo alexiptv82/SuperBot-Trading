@@ -1,3 +1,7 @@
+## 16/12/2026 19:49 Europe/Rome — Candidato M-4 pubblicato in LAB
+- Voce: [diario/2026-12-16_1949_checkpoint-candidato-m4.md](diario/2026-12-16_1949_checkpoint-candidato-m4.md).
+- Specchio del registro implementato nel candidato LAB. Esiti sul nuovo SHA, riesame indipendente e decisione sulla baseline da acquisire.
+
 ## 16/12/2026 18:49 Europe/Rome — Council sostituibile e server domestico
 - Voce: [diario/2026-12-16_1849_checkpoint-council-sostituibile-server-domestico.md](diario/2026-12-16_1849_checkpoint-council-sostituibile-server-domestico.md).
 - Requisito di sostituzione rapida delle tre AI, preferenza per costi bassi e scelta della macchina domestica ancora aperta.
