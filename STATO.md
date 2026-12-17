@@ -1,3 +1,7 @@
+## 17/12/2026 22:52 Europe/Rome — Ricontrollo finale archivio D10
+- Voce: [diario/2026-12-17_2252_checkpoint-d10-ricontrollo-archivio.md](diario/2026-12-17_2252_checkpoint-d10-ricontrollo-archivio.md).
+- GO LAB e GO tecnico condizionato per il server domestico. Condizioni e prove documentate. Passaggi operativi in attesa.
+
 ## 17/12/2026 21:49 Europe/Rome — Riesame indipendente FMSI M0-bis
 - Voce: [diario/2026-12-17_2149_checkpoint-riesame-fmsi-m0bis.md](diario/2026-12-17_2149_checkpoint-riesame-fmsi-m0bis.md).
 - Rapporto valido con riserve. Rettificato E3 sugli ingressi multipli. M4 lato qualità resta la prima priorità proposta.
