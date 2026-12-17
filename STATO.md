@@ -1,3 +1,7 @@
+## 17/12/2026 18:52 Europe/Rome — Risultati FMSI M0-bis e correzioni archivio D10
+- Voce: [diario/2026-12-17_1852_checkpoint-fmsi-m0bis-archivio-d10.md](diario/2026-12-17_1852_checkpoint-fmsi-m0bis-archivio-d10.md).
+- M0-bis documenta 1.480 replay sintetici. Revisione e correzioni dell’archivio D10 registrate. Passaggi operativi in attesa.
+
 ## 17/12/2026 17:50 Europe/Rome — Prestazioni H1 in LAB
 - Voce: [diario/2026-12-17_1750_checkpoint-h1-prestazioni-lab.md](diario/2026-12-17_1750_checkpoint-h1-prestazioni-lab.md).
 - Rapporto IF-00: misure H1 sintetiche e controlli di qualifica. Prestazioni sul server effettivo da verificare.
