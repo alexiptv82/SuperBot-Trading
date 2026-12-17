@@ -1,3 +1,7 @@
+## 17/12/2026 10:53 Europe/Rome — Verifiche mirate H24 e D10
+- Voce: [diario/2026-12-17_1053_checkpoint-h24-d10-verifiche-mirate.md](diario/2026-12-17_1053_checkpoint-h24-d10-verifiche-mirate.md).
+- H24: GO tecnico al congelamento LAB, decisione del proprietario in attesa. D10: altre correzioni pubblicate, riesame sul nuovo commit in attesa.
+
 ## 17/12/2026 09:44 Europe/Rome — Revisioni LAB e risultati FMSI M0
 - Voce: [diario/2026-12-17_0944_checkpoint-h24-d6a-m0.md](diario/2026-12-17_0944_checkpoint-h24-d6a-m0.md).
 - Revisioni D6a e H24 documentate. Risultati descrittivi M0 pubblicati. Congelamento H24 e passaggi operativi in attesa.
