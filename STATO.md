@@ -1,3 +1,7 @@
+## 17/12/2026 16:47 Europe/Rome — H24 congelata per il LAB e revisione FMSI M0
+- Voce: [diario/2026-12-17_1647_checkpoint-h24-congelata-fmsi-riesame.md](diario/2026-12-17_1647_checkpoint-h24-congelata-fmsi-riesame.md).
+- Mandato H24 e congelamento LAB documentati. Archiviazione D10 integrata in LAB. M0 valido con riserve, M0-bis avviato secondo IF-00.
+
 ## 17/12/2026 15:48 Europe/Rome — Limiti del collaudo integrato e di FMSI
 - Voce: [diario/2026-12-17_1548_checkpoint-limiti-collaudo-fmsi.md](diario/2026-12-17_1548_checkpoint-limiti-collaudo-fmsi.md).
 - Documentati contesto della misura firmata, copertura R1D e aggregazione FMSI. Congelamento H24 in attesa di decisione.
