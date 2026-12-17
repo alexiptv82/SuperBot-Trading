@@ -1,3 +1,7 @@
+## 17/12/2026 21:49 Europe/Rome — Riesame indipendente FMSI M0-bis
+- Voce: [diario/2026-12-17_2149_checkpoint-riesame-fmsi-m0bis.md](diario/2026-12-17_2149_checkpoint-riesame-fmsi-m0bis.md).
+- Rapporto valido con riserve. Rettificato E3 sugli ingressi multipli. M4 lato qualità resta la prima priorità proposta.
+
 ## 17/12/2026 18:52 Europe/Rome — Risultati FMSI M0-bis e correzioni archivio D10
 - Voce: [diario/2026-12-17_1852_checkpoint-fmsi-m0bis-archivio-d10.md](diario/2026-12-17_1852_checkpoint-fmsi-m0bis-archivio-d10.md).
 - M0-bis documenta 1.480 replay sintetici. Revisione e correzioni dell’archivio D10 registrate. Passaggi operativi in attesa.
