@@ -1,3 +1,7 @@
+## 17/12/2026 15:48 Europe/Rome — Limiti del collaudo integrato e di FMSI
+- Voce: [diario/2026-12-17_1548_checkpoint-limiti-collaudo-fmsi.md](diario/2026-12-17_1548_checkpoint-limiti-collaudo-fmsi.md).
+- Documentati contesto della misura firmata, copertura R1D e aggregazione FMSI. Congelamento H24 in attesa di decisione.
+
 ## 17/12/2026 14:42 Europe/Rome — Collaudo del candidato integrato in LAB
 - Voce: [diario/2026-12-17_1442_checkpoint-collaudo-integrato-lab.md](diario/2026-12-17_1442_checkpoint-collaudo-integrato-lab.md).
 - Rapporto IF-00: 1.505 test e collaudi sintetici da 24 ore superati. Congelamento H24 e decisioni operative in attesa.
