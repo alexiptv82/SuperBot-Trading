@@ -1,3 +1,7 @@
+## 17/12/2026 17:50 Europe/Rome — Prestazioni H1 in LAB
+- Voce: [diario/2026-12-17_1750_checkpoint-h1-prestazioni-lab.md](diario/2026-12-17_1750_checkpoint-h1-prestazioni-lab.md).
+- Rapporto IF-00: misure H1 sintetiche e controlli di qualifica. Prestazioni sul server effettivo da verificare.
+
 ## 17/12/2026 16:47 Europe/Rome — H24 congelata per il LAB e revisione FMSI M0
 - Voce: [diario/2026-12-17_1647_checkpoint-h24-congelata-fmsi-riesame.md](diario/2026-12-17_1647_checkpoint-h24-congelata-fmsi-riesame.md).
 - Mandato H24 e congelamento LAB documentati. Archiviazione D10 integrata in LAB. M0 valido con riserve, M0-bis avviato secondo IF-00.
