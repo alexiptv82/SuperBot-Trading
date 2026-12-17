@@ -1,3 +1,7 @@
+## 17/12/2026 23:44 Europe/Rome — Roadmap Multi-Agent e candidata D6b/Council
+- Voce: [diario/2026-12-17_2344_checkpoint-roadmap-multi-agent.md](diario/2026-12-17_2344_checkpoint-roadmap-multi-agent.md).
+- Documentati stato LAB di D6b/Council, misura MA-2 e proposta MA-3. Promozione nel runtime in attesa.
+
 ## 17/12/2026 22:52 Europe/Rome — Ricontrollo finale archivio D10
 - Voce: [diario/2026-12-17_2252_checkpoint-d10-ricontrollo-archivio.md](diario/2026-12-17_2252_checkpoint-d10-ricontrollo-archivio.md).
 - GO LAB e GO tecnico condizionato per il server domestico. Condizioni e prove documentate. Passaggi operativi in attesa.
