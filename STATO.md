@@ -1,3 +1,7 @@
+## 18/12/2026 00:50 Europe/Rome — Pannello Council integrato in LAB
+- Voce: [diario/2026-12-18_0050_checkpoint-pannello-council-lab.md](diario/2026-12-18_0050_checkpoint-pannello-council-lab.md).
+- Verificati commit e manifest della candidata. Ricontrollo D6b e qualifica operativa in attesa.
+
 ## 17/12/2026 23:44 Europe/Rome — Roadmap Multi-Agent e candidata D6b/Council
 - Voce: [diario/2026-12-17_2344_checkpoint-roadmap-multi-agent.md](diario/2026-12-17_2344_checkpoint-roadmap-multi-agent.md).
 - Documentati stato LAB di D6b/Council, misura MA-2 e proposta MA-3. Promozione nel runtime in attesa.
