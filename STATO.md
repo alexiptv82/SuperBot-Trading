@@ -1,3 +1,7 @@
+## 17/12/2026 07:51 Europe/Rome — D6a implementato in LAB
+- Voce: [diario/2026-12-17_0751_checkpoint-d6a-lab.md](diario/2026-12-17_0751_checkpoint-d6a-lab.md).
+- Disponibile la chiusura manuale firmata nel pilota LAB. Revisioni D10 e D6a, decisioni su H-8, limiti e D6b ancora aperte.
+
 ## 17/12/2026 06:53 Europe/Rome — M-4 congelata in LAB, D10 da revisionare
 - Voce: [diario/2026-12-17_0653_checkpoint-m4-congelata-d10-lab.md](diario/2026-12-17_0653_checkpoint-m4-congelata-d10-lab.md).
 - Verifica mirata GO, baseline M-4 congelata per il LAB e D10 con replay 18/18 dell’autore. Revisione indipendente D10 pendente.
