@@ -1,3 +1,7 @@
+## 17/12/2026 11:52 Europe/Rome — Correzioni D6a e riesame D10
+- Voce: [diario/2026-12-17_1152_checkpoint-d6a-correzioni-d10-riesame.md](diario/2026-12-17_1152_checkpoint-d6a-correzioni-d10-riesame.md).
+- D6a: correzioni e prove LAB pubblicate, riesame indipendente in attesa. D10: pubblicato il rapporto del riesame con GO condizionato sullo SHA precedente.
+
 ## 17/12/2026 10:53 Europe/Rome — Verifiche mirate H24 e D10
 - Voce: [diario/2026-12-17_1053_checkpoint-h24-d10-verifiche-mirate.md](diario/2026-12-17_1053_checkpoint-h24-d10-verifiche-mirate.md).
 - H24: GO tecnico al congelamento LAB, decisione del proprietario in attesa. D10: altre correzioni pubblicate, riesame sul nuovo commit in attesa.
