@@ -1,3 +1,7 @@
+## 17/12/2026 13:48 Europe/Rome — D10, GO LAB anche con lo specchio
+- Voce: [diario/2026-12-17_1348_checkpoint-d10-go-specchio-lab.md](diario/2026-12-17_1348_checkpoint-d10-go-specchio-lab.md).
+- D10: chiusi R1–R3, S1, O1 e T1 nei riesami LAB. Nuova regressione sulla testa verificata. Passaggi operativi in attesa.
+
 ## 17/12/2026 12:49 Europe/Rome — Riesami D6a e D10 in LAB
 - Voce: [diario/2026-12-17_1249_checkpoint-riesami-d6a-d10-lab.md](diario/2026-12-17_1249_checkpoint-riesami-d6a-d10-lab.md).
 - D6a ha GO LAB. D10 ha GO LAB con il registro e GO condizionato con lo specchio. Riesame delle ulteriori correzioni in attesa.
