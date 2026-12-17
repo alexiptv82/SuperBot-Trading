@@ -1,3 +1,7 @@
+## 17/12/2026 09:44 Europe/Rome — Revisioni LAB e risultati FMSI M0
+- Voce: [diario/2026-12-17_0944_checkpoint-h24-d6a-m0.md](diario/2026-12-17_0944_checkpoint-h24-d6a-m0.md).
+- Revisioni D6a e H24 documentate. Risultati descrittivi M0 pubblicati. Congelamento H24 e passaggi operativi in attesa.
+
 ## 17/12/2026 08:44 Europe/Rome — D10, correzioni e Council LAB
 - Voce: [diario/2026-12-17_0844_checkpoint-d10-council-lab.md](diario/2026-12-17_0844_checkpoint-d10-council-lab.md).
 - D10: revisione con GO condizionato e correzioni pubblicate. Council: prototipo LAB con prove documentate. Integrazione operativa da decidere.
