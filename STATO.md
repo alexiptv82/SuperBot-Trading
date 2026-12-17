@@ -1,3 +1,7 @@
+## 17/12/2026 14:42 Europe/Rome — Collaudo del candidato integrato in LAB
+- Voce: [diario/2026-12-17_1442_checkpoint-collaudo-integrato-lab.md](diario/2026-12-17_1442_checkpoint-collaudo-integrato-lab.md).
+- Rapporto IF-00: 1.505 test e collaudi sintetici da 24 ore superati. Congelamento H24 e decisioni operative in attesa.
+
 ## 17/12/2026 13:48 Europe/Rome — D10, GO LAB anche con lo specchio
 - Voce: [diario/2026-12-17_1348_checkpoint-d10-go-specchio-lab.md](diario/2026-12-17_1348_checkpoint-d10-go-specchio-lab.md).
 - D10: chiusi R1–R3, S1, O1 e T1 nei riesami LAB. Nuova regressione sulla testa verificata. Passaggi operativi in attesa.
