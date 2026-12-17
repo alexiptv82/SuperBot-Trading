@@ -1,3 +1,7 @@
+## 17/12/2026 06:53 Europe/Rome — M-4 congelata in LAB, D10 da revisionare
+- Voce: [diario/2026-12-17_0653_checkpoint-m4-congelata-d10-lab.md](diario/2026-12-17_0653_checkpoint-m4-congelata-d10-lab.md).
+- Verifica mirata GO, baseline M-4 congelata per il LAB e D10 con replay 18/18 dell’autore. Revisione indipendente D10 pendente.
+
 ## 16/12/2026 22:46 Europe/Rome — M-4, revisione indipendente
 - Voce: [diario/2026-12-16_2246_checkpoint-m4-revisione-indipendente.md](diario/2026-12-16_2246_checkpoint-m4-revisione-indipendente.md).
 - Raccomandato il congelamento LAB della candidata M-4. Rilievo medio M-A1 da chiudere prima dell’installazione, decisione del proprietario in attesa.
