@@ -1,3 +1,7 @@
+## 17/12/2026 08:44 Europe/Rome — D10, correzioni e Council LAB
+- Voce: [diario/2026-12-17_0844_checkpoint-d10-council-lab.md](diario/2026-12-17_0844_checkpoint-d10-council-lab.md).
+- D10: revisione con GO condizionato e correzioni pubblicate. Council: prototipo LAB con prove documentate. Integrazione operativa da decidere.
+
 ## 17/12/2026 07:51 Europe/Rome — D6a implementato in LAB
 - Voce: [diario/2026-12-17_0751_checkpoint-d6a-lab.md](diario/2026-12-17_0751_checkpoint-d6a-lab.md).
 - Disponibile la chiusura manuale firmata nel pilota LAB. Revisioni D10 e D6a, decisioni su H-8, limiti e D6b ancora aperte.
