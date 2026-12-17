@@ -1,3 +1,7 @@
+## 17/12/2026 12:49 Europe/Rome — Riesami D6a e D10 in LAB
+- Voce: [diario/2026-12-17_1249_checkpoint-riesami-d6a-d10-lab.md](diario/2026-12-17_1249_checkpoint-riesami-d6a-d10-lab.md).
+- D6a ha GO LAB. D10 ha GO LAB con il registro e GO condizionato con lo specchio. Riesame delle ulteriori correzioni in attesa.
+
 ## 17/12/2026 11:52 Europe/Rome — Correzioni D6a e riesame D10
 - Voce: [diario/2026-12-17_1152_checkpoint-d6a-correzioni-d10-riesame.md](diario/2026-12-17_1152_checkpoint-d6a-correzioni-d10-riesame.md).
 - D6a: correzioni e prove LAB pubblicate, riesame indipendente in attesa. D10: pubblicato il rapporto del riesame con GO condizionato sullo SHA precedente.
