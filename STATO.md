@@ -1,3 +1,7 @@
+## 18/12/2026 05:46 Europe/Rome — Candidato unico H24 e revisione finale
+- Voce: [diario/2026-12-18_0546_checkpoint-candidato-unico-h24.md](diario/2026-12-18_0546_checkpoint-candidato-unico-h24.md).
+- Suite LAB 1.709 superati. Pacchetto pronto per revisione finale. Congelamento e PAPER operativo ancora in attesa.
+
 ## 18/12/2026 03:46 Europe/Rome — D6b e Council integrati in LAB
 - Voce: [diario/2026-12-18_0346_checkpoint-d6b-council-lab.md](diario/2026-12-18_0346_checkpoint-d6b-council-lab.md).
 - Candidata aggiornata e ancora da congelare. Suite integrale 1.698/1.699, rilievi N-1–N-4 e decisione D-6 aperti.
