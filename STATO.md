@@ -1,3 +1,7 @@
+## 18/12/2026 22:44 Europe/Rome — Studio del server domestico H24
+- Voce: [diario/2026-12-18_2244_checkpoint-studio-server-h24.md](diario/2026-12-18_2244_checkpoint-studio-server-h24.md).
+- Requisito di conservare Windows e preparare il collaudo Linux H24. Architettura e qualifica ancora da confermare.
+
 ## 18/12/2026 16:48 Europe/Rome — Decisioni di ripresa
 - Voce: [diario/2026-12-18_1648_checkpoint-decisioni-ripresa.md](diario/2026-12-18_1648_checkpoint-decisioni-ripresa.md).
 - Confermata la revisione con Codex entro un carico contenuto. Verifica crediti API separata e testo per l’iter di rimborso VPS richiesto.
