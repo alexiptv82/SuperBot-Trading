@@ -1,3 +1,7 @@
+## 18/12/2026 14:43 Europe/Rome — Riesame indipendente H24
+- Voce: [diario/2026-12-18_1443_checkpoint-riesame-h24.md](diario/2026-12-18_1443_checkpoint-riesame-h24.md).
+- NO-GO al congelamento LAB e alla qualifica domestica con questa candidata. Registrati rilievi e prove per SHA.
+
 ## 18/12/2026 13:44 Europe/Rome — Passaggio di consegne per la revisione LAB
 - Voce: [diario/2026-12-18_1344_checkpoint-consegne-revisione-lab.md](diario/2026-12-18_1344_checkpoint-consegne-revisione-lab.md).
 - L’utente indica Codex per la prosecuzione a carico contenuto. Revisione finale e congelamento H24 restano aperti.
