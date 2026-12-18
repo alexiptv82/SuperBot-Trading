@@ -1,3 +1,7 @@
+## 18/12/2026 16:48 Europe/Rome — Decisioni di ripresa
+- Voce: [diario/2026-12-18_1648_checkpoint-decisioni-ripresa.md](diario/2026-12-18_1648_checkpoint-decisioni-ripresa.md).
+- Confermata la revisione con Codex entro un carico contenuto. Verifica crediti API separata e testo per l’iter di rimborso VPS richiesto.
+
 ## 18/12/2026 14:43 Europe/Rome — Riesame indipendente H24
 - Voce: [diario/2026-12-18_1443_checkpoint-riesame-h24.md](diario/2026-12-18_1443_checkpoint-riesame-h24.md).
 - NO-GO al congelamento LAB e alla qualifica domestica con questa candidata. Registrati rilievi e prove per SHA.
