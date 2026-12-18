@@ -1,3 +1,7 @@
+## 18/12/2026 03:46 Europe/Rome — D6b e Council integrati in LAB
+- Voce: [diario/2026-12-18_0346_checkpoint-d6b-council-lab.md](diario/2026-12-18_0346_checkpoint-d6b-council-lab.md).
+- Candidata aggiornata e ancora da congelare. Suite integrale 1.698/1.699, rilievi N-1–N-4 e decisione D-6 aperti.
+
 ## 18/12/2026 00:50 Europe/Rome — Pannello Council integrato in LAB
 - Voce: [diario/2026-12-18_0050_checkpoint-pannello-council-lab.md](diario/2026-12-18_0050_checkpoint-pannello-council-lab.md).
 - Verificati commit e manifest della candidata. Ricontrollo D6b e qualifica operativa in attesa.
