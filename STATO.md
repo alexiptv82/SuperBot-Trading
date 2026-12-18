@@ -1,3 +1,7 @@
+## 18/12/2026 13:44 Europe/Rome — Passaggio di consegne per la revisione LAB
+- Voce: [diario/2026-12-18_1344_checkpoint-consegne-revisione-lab.md](diario/2026-12-18_1344_checkpoint-consegne-revisione-lab.md).
+- L’utente indica Codex per la prosecuzione a carico contenuto. Revisione finale e congelamento H24 restano aperti.
+
 ## 18/12/2026 05:46 Europe/Rome — Candidato unico H24 e revisione finale
 - Voce: [diario/2026-12-18_0546_checkpoint-candidato-unico-h24.md](diario/2026-12-18_0546_checkpoint-candidato-unico-h24.md).
 - Suite LAB 1.709 superati. Pacchetto pronto per revisione finale. Congelamento e PAPER operativo ancora in attesa.
