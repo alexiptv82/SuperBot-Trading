@@ -1,3 +1,7 @@
+## 19/12/2026 14:47 Europe/Rome — Ripristino locale dei database
+- Voce: [diario/2026-12-19_1447_checkpoint-ripristino-locale.md](diario/2026-12-19_1447_checkpoint-ripristino-locale.md).
+- Ripristino locale di 42 database riuscito secondo il resoconto. Copertura del backup operativo complessivo da attestare.
+
 ## 19/12/2026 11:52 Europe/Rome — Recupero dei database
 - Voce: [diario/2026-12-19_1152_checkpoint-recupero-database.md](diario/2026-12-19_1152_checkpoint-recupero-database.md).
 - Il resoconto indica 42 database SQLite recuperati. Completamento dell’archivio e ripristino operativo da attestare.
