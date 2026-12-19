@@ -1,3 +1,7 @@
+## 19/12/2026 11:52 Europe/Rome — Recupero dei database
+- Voce: [diario/2026-12-19_1152_checkpoint-recupero-database.md](diario/2026-12-19_1152_checkpoint-recupero-database.md).
+- Il resoconto indica 42 database SQLite recuperati. Completamento dell’archivio e ripristino operativo da attestare.
+
 ## 19/12/2026 10:50 Europe/Rome — Backup di emergenza parziale
 - Voce: [diario/2026-12-19_1050_checkpoint-backup-emergenza.md](diario/2026-12-19_1050_checkpoint-backup-emergenza.md).
 - Tre repository Git recuperabili secondo il collaudo riportato. Dati operativi VPS ancora da acquisire e verificare.
