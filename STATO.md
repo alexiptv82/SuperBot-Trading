@@ -1,3 +1,7 @@
+## 19/12/2026 10:50 Europe/Rome — Backup di emergenza parziale
+- Voce: [diario/2026-12-19_1050_checkpoint-backup-emergenza.md](diario/2026-12-19_1050_checkpoint-backup-emergenza.md).
+- Tre repository Git recuperabili secondo il collaudo riportato. Dati operativi VPS ancora da acquisire e verificare.
+
 ## 18/12/2026 22:44 Europe/Rome — Studio del server domestico H24
 - Voce: [diario/2026-12-18_2244_checkpoint-studio-server-h24.md](diario/2026-12-18_2244_checkpoint-studio-server-h24.md).
 - Requisito di conservare Windows e preparare il collaudo Linux H24. Architettura e qualifica ancora da confermare.
