@@ -1,3 +1,7 @@
+## 20/12/2026 18:45 Europe/Rome — Ricontrollo indipendente H24
+- Voce: [diario/2026-12-20_1845_checkpoint-ricontrollo-h24-no-go.md](diario/2026-12-20_1845_checkpoint-ricontrollo-h24-no-go.md).
+- NO-GO al congelamento LAB e alla qualifica domestica con la candidata. Prove e condizioni di ripresa documentate.
+
 ## 20/12/2026 17:50 Europe/Rome — Candidata H24 dopo le correzioni D6b
 - Voce: [diario/2026-12-20_1750_checkpoint-candidata-h24-d6b.md](diario/2026-12-20_1750_checkpoint-candidata-h24-d6b.md).
 - Correzioni e prove LAB documentate. In attesa del ricontrollo indipendente e delle decisioni H24.
