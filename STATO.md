@@ -1,3 +1,7 @@
+## 20/12/2026 17:50 Europe/Rome — Candidata H24 dopo le correzioni D6b
+- Voce: [diario/2026-12-20_1750_checkpoint-candidata-h24-d6b.md](diario/2026-12-20_1750_checkpoint-candidata-h24-d6b.md).
+- Correzioni e prove LAB documentate. In attesa del ricontrollo indipendente e delle decisioni H24.
+
 ## 19/12/2026 14:47 Europe/Rome — Ripristino locale dei database
 - Voce: [diario/2026-12-19_1447_checkpoint-ripristino-locale.md](diario/2026-12-19_1447_checkpoint-ripristino-locale.md).
 - Ripristino locale di 42 database riuscito secondo il resoconto. Copertura del backup operativo complessivo da attestare.
