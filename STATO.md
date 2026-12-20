@@ -1,3 +1,7 @@
+## 20/12/2026 20:47 Europe/Rome — Candidata h24-council e D6b-R
+- Voce: [diario/2026-12-20_2047_checkpoint-h24-council-d6b-r.md](diario/2026-12-20_2047_checkpoint-h24-council-d6b-r.md).
+- Candidata intermedia con chiusura manuale disabilitata. Prove LAB documentate e nuovo ricontrollo indipendente in attesa.
+
 ## 20/12/2026 18:45 Europe/Rome — Ricontrollo indipendente H24
 - Voce: [diario/2026-12-20_1845_checkpoint-ricontrollo-h24-no-go.md](diario/2026-12-20_1845_checkpoint-ricontrollo-h24-no-go.md).
 - NO-GO al congelamento LAB e alla qualifica domestica con la candidata. Prove e condizioni di ripresa documentate.
