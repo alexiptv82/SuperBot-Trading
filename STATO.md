@@ -1,3 +1,7 @@
+## 21/12/2026 19:52 Europe/Rome — Esiti delle tre prove PL-04
+- Voce: [diario/2026-12-21_1952_checkpoint-esiti-pl04.md](diario/2026-12-21_1952_checkpoint-esiti-pl04.md).
+- Tre prove offline completate secondo il rapporto. PL-03B sospeso e PL-05 proposto.
+
 ## 21/12/2026 17:52 Europe/Rome — Diagnosi economica PL-04
 - Voce: [diario/2026-12-21_1752_checkpoint-diagnosi-pl04.md](diario/2026-12-21_1752_checkpoint-diagnosi-pl04.md).
 - Diagnosi sugli artefatti esistenti. Tre prove mirate da attestare, PL-03B sospeso e nessun nuovo replay riportato.
