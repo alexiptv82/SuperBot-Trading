@@ -1,3 +1,7 @@
+## 21/12/2026 11:44 Europe/Rome — GO utente per Profitability Lab PL-01C
+- Voce: [diario/2026-12-21_1144_checkpoint-profitability-lab-pl01c.md](diario/2026-12-21_1144_checkpoint-profitability-lab-pl01c.md).
+- Acquisizione limitata Binance Vision autorizzata per uso offline. Dati e replay da attestare.
+
 ## 21/12/2026 10:49 Europe/Rome — Preflight Profitability Lab PL-01B
 - Voce: [diario/2026-12-21_1049_checkpoint-preflight-profitability-lab.md](diario/2026-12-21_1049_checkpoint-preflight-profitability-lab.md).
 - Zero replay. Compatibilità del timeframe e permesso di riuso del dataset da risolvere.
