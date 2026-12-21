@@ -1,3 +1,7 @@
+## 21/12/2026 17:52 Europe/Rome — Diagnosi economica PL-04
+- Voce: [diario/2026-12-21_1752_checkpoint-diagnosi-pl04.md](diario/2026-12-21_1752_checkpoint-diagnosi-pl04.md).
+- Diagnosi sugli artefatti esistenti. Tre prove mirate da attestare, PL-03B sospeso e nessun nuovo replay riportato.
+
 ## 21/12/2026 16:49 Europe/Rome — Verifica documentale PL-03B e percorso di prova
 - Voce: [diario/2026-12-21_1649_checkpoint-verifica-pl03b-e-prossime-prove.md](diario/2026-12-21_1649_checkpoint-verifica-pl03b-e-prossime-prove.md).
 - Calendario ricevuto secondo il revisore. Indipendenza da attestare, PL-03B sospeso e diagnosi rapida proposta.
