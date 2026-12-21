@@ -1,3 +1,7 @@
+## 21/12/2026 06:51 Europe/Rome — Esito della revisione funzionale H24
+- Voce: [diario/2026-12-21_0651_checkpoint-esito-funzionale-h24.md](diario/2026-12-21_0651_checkpoint-esito-funzionale-h24.md).
+- GO tecnico LAB per h24-council con chiusura manuale disabilitata. NO-GO su D6b-R.
+
 ## 21/12/2026 05:47 Europe/Rome — Revisore per il ricontrollo H24
 - Voce: [diario/2026-12-21_0547_checkpoint-revisore-h24.md](diario/2026-12-21_0547_checkpoint-revisore-h24.md).
 - Utente disponibile a un incarico unico con Claude Code. Avvio ed esito da attestare.
