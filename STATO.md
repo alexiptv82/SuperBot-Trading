@@ -1,3 +1,7 @@
+## 21/12/2026 10:49 Europe/Rome — Preflight Profitability Lab PL-01B
+- Voce: [diario/2026-12-21_1049_checkpoint-preflight-profitability-lab.md](diario/2026-12-21_1049_checkpoint-preflight-profitability-lab.md).
+- Zero replay. Compatibilità del timeframe e permesso di riuso del dataset da risolvere.
+
 ## 21/12/2026 09:51 Europe/Rome — Mandato Profitability Lab
 - Voce: [diario/2026-12-21_0951_checkpoint-profitability-lab.md](diario/2026-12-21_0951_checkpoint-profitability-lab.md).
 - Priorità al replay storico con capitale virtuale. Nessun nuovo risultato di redditività attestato.
