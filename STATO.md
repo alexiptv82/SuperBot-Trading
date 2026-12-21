@@ -1,3 +1,7 @@
+## 21/12/2026 22:44 Europe/Rome — Esiti dei replay esplorativi PL-05
+- Voce: [diario/2026-12-21_2244_checkpoint-esiti-pl05.md](diario/2026-12-21_2244_checkpoint-esiti-pl05.md).
+- B senza Toro2 candidata per il confronto prospettico. PL-03B sospeso e PL-06A da attestare.
+
 ## 21/12/2026 19:52 Europe/Rome — Esiti delle tre prove PL-04
 - Voce: [diario/2026-12-21_1952_checkpoint-esiti-pl04.md](diario/2026-12-21_1952_checkpoint-esiti-pl04.md).
 - Tre prove offline completate secondo il rapporto. PL-03B sospeso e PL-05 proposto.
