@@ -1,3 +1,7 @@
+## 21/12/2026 05:47 Europe/Rome — Revisore per il ricontrollo H24
+- Voce: [diario/2026-12-21_0547_checkpoint-revisore-h24.md](diario/2026-12-21_0547_checkpoint-revisore-h24.md).
+- Utente disponibile a un incarico unico con Claude Code. Avvio ed esito da attestare.
+
 ## 20/12/2026 20:47 Europe/Rome — Candidata h24-council e D6b-R
 - Voce: [diario/2026-12-20_2047_checkpoint-h24-council-d6b-r.md](diario/2026-12-20_2047_checkpoint-h24-council-d6b-r.md).
 - Candidata intermedia con chiusura manuale disabilitata. Prove LAB documentate e nuovo ricontrollo indipendente in attesa.
