@@ -1,3 +1,7 @@
+## 21/12/2026 13:48 Europe/Rome — Diagnosi economica PL-02
+- Voce: [diario/2026-12-21_1348_checkpoint-diagnosi-pl02.md](diario/2026-12-21_1348_checkpoint-diagnosi-pl02.md).
+- Costi riconciliati sul campione PL-01C. Esito PL-03A in attesa.
+
 ## 21/12/2026 12:50 Europe/Rome — Primo replay storico PL-01C
 - Voce: [diario/2026-12-21_1250_checkpoint-primo-replay-pl01c.md](diario/2026-12-21_1250_checkpoint-primo-replay-pl01c.md).
 - Replay riportato su BTCUSDT ed ETHUSDT. P&L netto negativo per tutti i profili nel campione.
