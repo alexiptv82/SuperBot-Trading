@@ -1,3 +1,7 @@
+## 21/12/2026 08:45 Europe/Rome — Congelamento LAB di h24-council
+- Voce: [diario/2026-12-21_0845_checkpoint-h24-council-congelata-lab.md](diario/2026-12-21_0845_checkpoint-h24-council-congelata-lab.md).
+- Baseline LAB congelata con chiusura manuale disabilitata. Qualifica del server e ricontrollo D6b-R in attesa.
+
 ## 21/12/2026 06:51 Europe/Rome — Esito della revisione funzionale H24
 - Voce: [diario/2026-12-21_0651_checkpoint-esito-funzionale-h24.md](diario/2026-12-21_0651_checkpoint-esito-funzionale-h24.md).
 - GO tecnico LAB per h24-council con chiusura manuale disabilitata. NO-GO su D6b-R.
