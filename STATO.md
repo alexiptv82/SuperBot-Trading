@@ -1,3 +1,7 @@
+## 21/12/2026 15:51 Europe/Rome — Verbale indipendente e dossier PL-03B
+- Voce: [diario/2026-12-21_1551_checkpoint-verbale-pl03b.md](diario/2026-12-21_1551_checkpoint-verbale-pl03b.md).
+- I 24 esiti documentali restano da verificare. Dossier preparato e non disponibile al revisore all’ultimo riscontro.
+
 ## 21/12/2026 14:47 Europe/Rome — Protocollo PL-03A e sospensione PL-03B
 - Voce: [diario/2026-12-21_1447_checkpoint-profitability-lab-pl03.md](diario/2026-12-21_1447_checkpoint-profitability-lab-pl03.md).
 - Protocollo congelato. Acquisizione sospesa in attesa di attestare l’indipendenza delle 12 finestre.
