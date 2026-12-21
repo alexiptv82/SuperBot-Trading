@@ -1,3 +1,7 @@
+## 21/12/2026 09:51 Europe/Rome — Mandato Profitability Lab
+- Voce: [diario/2026-12-21_0951_checkpoint-profitability-lab.md](diario/2026-12-21_0951_checkpoint-profitability-lab.md).
+- Priorità al replay storico con capitale virtuale. Nessun nuovo risultato di redditività attestato.
+
 ## 21/12/2026 08:45 Europe/Rome — Congelamento LAB di h24-council
 - Voce: [diario/2026-12-21_0845_checkpoint-h24-council-congelata-lab.md](diario/2026-12-21_0845_checkpoint-h24-council-congelata-lab.md).
 - Baseline LAB congelata con chiusura manuale disabilitata. Qualifica del server e ricontrollo D6b-R in attesa.
