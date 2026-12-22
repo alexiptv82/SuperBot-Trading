@@ -1,3 +1,7 @@
+## 22/12/2026 22:46 Europe/Rome — PL-16B autorizzato, T01 preparato
+- Voce: [diario/2026-12-22_2246_checkpoint-pl16b-t01.md](diario/2026-12-22_2246_checkpoint-pl16b-t01.md).
+- Protocollo sintetico e prima scelta ChatGPT verificati. Risposte esterne e replay economico da attestare.
+
 ## 22/12/2026 21:52 Europe/Rome — Esiti LAB PL-15 e PL-16A
 - Voce: [diario/2026-12-22_2152_checkpoint-lab-pl15-pl16a.md](diario/2026-12-22_2152_checkpoint-lab-pl15-pl16a.md).
 - PL-15 mantiene F con risultato concentrato. PL-16A prova decisioni progressive e chiude in perdita sui quattro conti attivi.
