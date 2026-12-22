@@ -1,3 +1,7 @@
+## 22/12/2026 10:44 Europe/Rome — Pacchetto LAB verificato in Libreria
+- Voce: [diario/2026-12-22_1044_checkpoint-pacchetto-lab-verificato.md](diario/2026-12-22_1044_checkpoint-pacchetto-lab-verificato.md).
+- 240 impronte verificate. Ripristino LAB riportato e avvisi Telegram ancora da riscontrare.
+
 ## 22/12/2026 09:43 Europe/Rome — Inventario degli artefatti LAB
 - Voce: [diario/2026-12-22_0943_checkpoint-inventario-artefatti-lab.md](diario/2026-12-22_0943_checkpoint-inventario-artefatti-lab.md).
 - 41 file da preservare. Prova del flusso riportata e copia offsite da attestare.
