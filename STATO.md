@@ -1,3 +1,7 @@
+## 22/12/2026 12:46 Europe/Rome — Assegnazione PL-06A e controllo prima dell’acquisizione
+- Voce: [diario/2026-12-22_1246_checkpoint-assegnazione-pl06a.md](diario/2026-12-22_1246_checkpoint-assegnazione-pl06a.md).
+- Registro e calendario PL-06A verificati. Letture il 31/12 e il 07/01. Perimetro degli archivi da verificare prima di acquisire i dati.
+
 ## 22/12/2026 11:47 Europe/Rome — Stato legacy PAPER e avvisi Telegram
 - Voce: [diario/2026-12-22_1147_checkpoint-stato-legacy-paper.md](diario/2026-12-22_1147_checkpoint-stato-legacy-paper.md).
 - Diagnosi delle 10:49 CET riportata. Trading reale mai attivato secondo l’utente. Filtro Telegram sospeso.
