@@ -1,3 +1,7 @@
+## 22/12/2026 16:52 Europe/Rome — Esiti LAB PL-08B e PL-09B
+- Voce: [diario/2026-12-22_1652_checkpoint-lab-pl09b.md](diario/2026-12-22_1652_checkpoint-lab-pl09b.md).
+- PL-09B autorizzato e documentato. Politica adattiva peggiore della fissa nel confronto principale. PL-06A resta separato.
+
 ## 22/12/2026 15:52 Europe/Rome — PL-07C completato sul campione osservato
 - Voce: [diario/2026-12-22_1552_checkpoint-diagnosi-pl07c.md](diario/2026-12-22_1552_checkpoint-diagnosi-pl07c.md).
 - Un replay diagnostico Conservative, 562 candidati e 297 etichette deduplicate su 300 richieste. PL-07D resta proposto.
