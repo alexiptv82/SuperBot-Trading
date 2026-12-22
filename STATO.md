@@ -1,3 +1,7 @@
+## 22/12/2026 11:47 Europe/Rome — Stato legacy PAPER e avvisi Telegram
+- Voce: [diario/2026-12-22_1147_checkpoint-stato-legacy-paper.md](diario/2026-12-22_1147_checkpoint-stato-legacy-paper.md).
+- Diagnosi delle 10:49 CET riportata. Trading reale mai attivato secondo l’utente. Filtro Telegram sospeso.
+
 ## 22/12/2026 10:44 Europe/Rome — Pacchetto LAB verificato in Libreria
 - Voce: [diario/2026-12-22_1044_checkpoint-pacchetto-lab-verificato.md](diario/2026-12-22_1044_checkpoint-pacchetto-lab-verificato.md).
 - 240 impronte verificate. Ripristino LAB riportato e avvisi Telegram ancora da riscontrare.
