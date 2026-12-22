@@ -1,3 +1,7 @@
+## 22/12/2026 05:45 Europe/Rome — Preregistrazione PL-06A
+- Voce: [diario/2026-12-22_0545_checkpoint-preregistrazione-pl06a.md](diario/2026-12-22_0545_checkpoint-preregistrazione-pl06a.md).
+- Preregistrazione A/B riportata. Slot candidato trascorso e avvio da attestare.
+
 ## 21/12/2026 22:44 Europe/Rome — Esiti dei replay esplorativi PL-05
 - Voce: [diario/2026-12-21_2244_checkpoint-esiti-pl05.md](diario/2026-12-21_2244_checkpoint-esiti-pl05.md).
 - B senza Toro2 candidata per il confronto prospettico. PL-03B sospeso e PL-06A da attestare.
