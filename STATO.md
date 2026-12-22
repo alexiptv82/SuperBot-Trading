@@ -1,3 +1,7 @@
+## 22/12/2026 15:52 Europe/Rome — PL-07C completato sul campione osservato
+- Voce: [diario/2026-12-22_1552_checkpoint-diagnosi-pl07c.md](diario/2026-12-22_1552_checkpoint-diagnosi-pl07c.md).
+- Un replay diagnostico Conservative, 562 candidati e 297 etichette deduplicate su 300 richieste. PL-07D resta proposto.
+
 ## 22/12/2026 14:48 Europe/Rome — Confronto consultivo tra modelli AI
 - Voce: [diario/2026-12-22_1448_checkpoint-confronto-consultivo-ai.md](diario/2026-12-22_1448_checkpoint-confronto-consultivo-ai.md).
 - Richiesta di confronto a budget simulato. PL-07A è una proposta consultiva senza esiti verificati.
