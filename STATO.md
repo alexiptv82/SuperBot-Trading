@@ -1,3 +1,7 @@
+## 22/12/2026 19:46 Europe/Rome — Specifica LAB PL-13 disponibile
+- Voce: [diario/2026-12-22_1946_checkpoint-mandato-lab-pl13.md](diario/2026-12-22_1946_checkpoint-mandato-lab-pl13.md).
+- Recuperata la specifica per un’ipotesi diversa dai breakout. Risultati e replay da attestare.
+
 ## 22/12/2026 18:53 Europe/Rome — Esiti LAB PL-12B
 - Voce: [diario/2026-12-22_1853_checkpoint-lab-pl12b.md](diario/2026-12-22_1853_checkpoint-lab-pl12b.md).
 - F supera i criteri sul secondo trimestre. Il vantaggio relativo dipende da pochi trade e richiede altra verifica.
