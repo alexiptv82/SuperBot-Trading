@@ -1,3 +1,7 @@
+## 22/12/2026 17:48 Europe/Rome — Esiti LAB PL-10G e PL-11
+- Voce: [diario/2026-12-22_1748_checkpoint-lab-pl11.md](diario/2026-12-22_1748_checkpoint-lab-pl11.md).
+- La maggioranza 4/7 non supera il riferimento. La combinazione F resta un’ipotesi da verificare su dati separati.
+
 ## 22/12/2026 16:52 Europe/Rome — Esiti LAB PL-08B e PL-09B
 - Voce: [diario/2026-12-22_1652_checkpoint-lab-pl09b.md](diario/2026-12-22_1652_checkpoint-lab-pl09b.md).
 - PL-09B autorizzato e documentato. Politica adattiva peggiore della fissa nel confronto principale. PL-06A resta separato.
