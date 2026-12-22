@@ -1,3 +1,7 @@
+## 22/12/2026 08:51 Europe/Rome — Stato della VPS e continuità del LAB
+- Voce: [diario/2026-12-22_0851_checkpoint-continuita-vps-lab.md](diario/2026-12-22_0851_checkpoint-continuita-vps-lab.md).
+- Disco pieno e errore EVX Deadman riportati. Dismissione segnalata e copie da verificare.
+
 ## 22/12/2026 05:45 Europe/Rome — Preregistrazione PL-06A
 - Voce: [diario/2026-12-22_0545_checkpoint-preregistrazione-pl06a.md](diario/2026-12-22_0545_checkpoint-preregistrazione-pl06a.md).
 - Preregistrazione A/B riportata. Slot candidato trascorso e avvio da attestare.
