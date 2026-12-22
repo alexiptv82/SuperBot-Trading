@@ -1,3 +1,7 @@
+## 22/12/2026 21:52 Europe/Rome — Esiti LAB PL-15 e PL-16A
+- Voce: [diario/2026-12-22_2152_checkpoint-lab-pl15-pl16a.md](diario/2026-12-22_2152_checkpoint-lab-pl15-pl16a.md).
+- PL-15 mantiene F con risultato concentrato. PL-16A prova decisioni progressive e chiude in perdita sui quattro conti attivi.
+
 ## 22/12/2026 20:44 Europe/Rome — Esiti LAB PL-13A e PL-14A
 - Voce: [diario/2026-12-22_2044_checkpoint-lab-pl14a.md](diario/2026-12-22_2044_checkpoint-lab-pl14a.md).
 - La memoria riduce le perdite della combinazione sul campione di sviluppo. F da sola conserva il netto migliore.
