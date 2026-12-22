@@ -1,3 +1,7 @@
+## 22/12/2026 20:44 Europe/Rome — Esiti LAB PL-13A e PL-14A
+- Voce: [diario/2026-12-22_2044_checkpoint-lab-pl14a.md](diario/2026-12-22_2044_checkpoint-lab-pl14a.md).
+- La memoria riduce le perdite della combinazione sul campione di sviluppo. F da sola conserva il netto migliore.
+
 ## 22/12/2026 19:46 Europe/Rome — Specifica LAB PL-13 disponibile
 - Voce: [diario/2026-12-22_1946_checkpoint-mandato-lab-pl13.md](diario/2026-12-22_1946_checkpoint-mandato-lab-pl13.md).
 - Recuperata la specifica per un’ipotesi diversa dai breakout. Risultati e replay da attestare.
