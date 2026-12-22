@@ -1,3 +1,7 @@
+## 22/12/2026 14:48 Europe/Rome — Confronto consultivo tra modelli AI
+- Voce: [diario/2026-12-22_1448_checkpoint-confronto-consultivo-ai.md](diario/2026-12-22_1448_checkpoint-confronto-consultivo-ai.md).
+- Richiesta di confronto a budget simulato. PL-07A è una proposta consultiva senza esiti verificati.
+
 ## 22/12/2026 12:46 Europe/Rome — Assegnazione PL-06A e controllo prima dell’acquisizione
 - Voce: [diario/2026-12-22_1246_checkpoint-assegnazione-pl06a.md](diario/2026-12-22_1246_checkpoint-assegnazione-pl06a.md).
 - Registro e calendario PL-06A verificati. Letture il 31/12 e il 07/01. Perimetro degli archivi da verificare prima di acquisire i dati.
