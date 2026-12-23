@@ -1,3 +1,7 @@
+## 23/12/2026 07:49 Europe/Rome — PL-16B, esiti T04 e raccolta T05
+- Voce: [diario/2026-12-23_0749_checkpoint-pl16b-t04-t05.md](diario/2026-12-23_0749_checkpoint-pl16b-t04-t05.md).
+- Attestati gli artefatti di T04, le sette schede T05 e sei risposte archiviate. Replay T05 e classifica finale da attestare.
+
 ## 23/12/2026 06:52 Europe/Rome — PL-16B, esiti T03 e schede T04
 - Voce: [diario/2026-12-23_0652_checkpoint-pl16b-t03-t04.md](diario/2026-12-23_0652_checkpoint-pl16b-t03-t04.md).
 - Attestati gli artefatti del terzo intervallo simulato e le sette schede T04. Replay T04 e classifica finale da attestare.
