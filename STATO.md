@@ -1,3 +1,7 @@
+## 23/12/2026 15:45 Europe/Rome — PL-21A, replay MAREA e DeepSeek
+- Voce: [diario/2026-12-23_1545_checkpoint-pl21a-marea-deepseek.md](diario/2026-12-23_1545_checkpoint-pl21a-marea-deepseek.md).
+- Verificati pacchetto sorgente MAREA e artefatti dei due replay storici in perdita.
+
 ## 23/12/2026 14:52 Europe/Rome — PL-21A, proposta MAREA
 - Voce: [diario/2026-12-23_1452_checkpoint-pl21a-marea.md](diario/2026-12-23_1452_checkpoint-pl21a-marea.md).
 - Registrata la prima proposta riferita per PL-21A. Sorgenti, collaudo e replay economico da verificare.
