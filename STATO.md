@@ -1,3 +1,7 @@
+## 23/12/2026 11:48 Europe/Rome — Più opportunità nei test PAPER
+- Voce: [diario/2026-12-23_1148_checkpoint-mandato-test-paper.md](diario/2026-12-23_1148_checkpoint-mandato-test-paper.md).
+- Registrata la richiesta di indagare la bassa frequenza degli ingressi nel LAB. Protocollo e risultati della variante da attestare.
+
 ## 23/12/2026 10:43 Europe/Rome — PL-17 concluso e proposta PL-18
 - Voce: [diario/2026-12-23_1043_checkpoint-pl17-finale-pl18.md](diario/2026-12-23_1043_checkpoint-pl17-finale-pl18.md).
 - Attestati gli artefatti delle sette politiche e la classifica esplorativa di agosto. Verifica multi-mese PL-18 da attestare.
