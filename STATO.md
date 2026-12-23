@@ -1,3 +1,7 @@
+## 23/12/2026 05:49 Europe/Rome — PL-16B, esiti T01–T02 e schede T03
+- Voce: [diario/2026-12-23_0549_checkpoint-pl16b-t02-t03.md](diario/2026-12-23_0549_checkpoint-pl16b-t02-t03.md).
+- Attestati gli artefatti dei primi due intervalli simulati e le sette schede T03. Risposte T03 e classifica finale da attestare.
+
 ## 23/12/2026 04:44 Europe/Rome — PL-16B, seconda risposta T01
 - Voce: [diario/2026-12-23_0444_checkpoint-pl16b-seconda-risposta.md](diario/2026-12-23_0444_checkpoint-pl16b-seconda-risposta.md).
 - Verificata la seconda risposta nel registro privato del turno. Controllo F, replay e classifica da attestare.
