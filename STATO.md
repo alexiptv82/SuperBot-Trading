@@ -1,3 +1,7 @@
+## 23/12/2026 09:47 Europe/Rome — PL-16B concluso e banco PL-17A
+- Voce: [diario/2026-12-23_0947_checkpoint-pl16b-finale-pl17a.md](diario/2026-12-23_0947_checkpoint-pl16b-finale-pl17a.md).
+- Attestati gli artefatti dei sei turni del pilota e il banco mensile con il replay del piano precedente. Nuovo piano da acquisire e verificare.
+
 ## 23/12/2026 08:46 Europe/Rome — PL-16B, esiti T05 e raccolta T06
 - Voce: [diario/2026-12-23_0846_checkpoint-pl16b-t05-t06.md](diario/2026-12-23_0846_checkpoint-pl16b-t05-t06.md).
 - Attestati gli artefatti di T05, sette schede T06 e quattro risposte archiviate. Replay conclusivo e classifica finale da attestare.
