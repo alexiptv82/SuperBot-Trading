@@ -1,3 +1,7 @@
+## 23/12/2026 14:52 Europe/Rome — PL-21A, proposta MAREA
+- Voce: [diario/2026-12-23_1452_checkpoint-pl21a-marea.md](diario/2026-12-23_1452_checkpoint-pl21a-marea.md).
+- Registrata la prima proposta riferita per PL-21A. Sorgenti, collaudo e replay economico da verificare.
+
 ## 23/12/2026 13:49 Europe/Rome — Risultati PL-20B/C e proposta PL-21A
 - Voce: [diario/2026-12-23_1349_checkpoint-pl20bc-pl21a.md](diario/2026-12-23_1349_checkpoint-pl20bc-pl21a.md).
 - Attestati gli artefatti dei replay PL-20B/C. Registrata la nuova richiesta di libertà strategica nel LAB.
