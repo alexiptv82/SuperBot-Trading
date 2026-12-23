@@ -1,3 +1,7 @@
+## 23/12/2026 10:43 Europe/Rome — PL-17 concluso e proposta PL-18
+- Voce: [diario/2026-12-23_1043_checkpoint-pl17-finale-pl18.md](diario/2026-12-23_1043_checkpoint-pl17-finale-pl18.md).
+- Attestati gli artefatti delle sette politiche e la classifica esplorativa di agosto. Verifica multi-mese PL-18 da attestare.
+
 ## 23/12/2026 09:47 Europe/Rome — PL-16B concluso e banco PL-17A
 - Voce: [diario/2026-12-23_0947_checkpoint-pl16b-finale-pl17a.md](diario/2026-12-23_0947_checkpoint-pl16b-finale-pl17a.md).
 - Attestati gli artefatti dei sei turni del pilota e il banco mensile con il replay del piano precedente. Nuovo piano da acquisire e verificare.
