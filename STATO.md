@@ -1,3 +1,7 @@
+## 23/12/2026 12:47 Europe/Rome — Risultati PL-18–20A e mandato PL-20B/C
+- Voce: [diario/2026-12-23_1247_checkpoint-pl18-pl20a.md](diario/2026-12-23_1247_checkpoint-pl18-pl20a.md).
+- Verificati sei dossier LAB. Claude Extra è il riferimento delle prossime due prove offline autorizzate.
+
 ## 23/12/2026 11:48 Europe/Rome — Più opportunità nei test PAPER
 - Voce: [diario/2026-12-23_1148_checkpoint-mandato-test-paper.md](diario/2026-12-23_1148_checkpoint-mandato-test-paper.md).
 - Registrata la richiesta di indagare la bassa frequenza degli ingressi nel LAB. Protocollo e risultati della variante da attestare.
