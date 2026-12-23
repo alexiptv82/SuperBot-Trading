@@ -1,3 +1,7 @@
+## 23/12/2026 13:49 Europe/Rome — Risultati PL-20B/C e proposta PL-21A
+- Voce: [diario/2026-12-23_1349_checkpoint-pl20bc-pl21a.md](diario/2026-12-23_1349_checkpoint-pl20bc-pl21a.md).
+- Attestati gli artefatti dei replay PL-20B/C. Registrata la nuova richiesta di libertà strategica nel LAB.
+
 ## 23/12/2026 12:47 Europe/Rome — Risultati PL-18–20A e mandato PL-20B/C
 - Voce: [diario/2026-12-23_1247_checkpoint-pl18-pl20a.md](diario/2026-12-23_1247_checkpoint-pl18-pl20a.md).
 - Verificati sei dossier LAB. Claude Extra è il riferimento delle prossime due prove offline autorizzate.
