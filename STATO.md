@@ -1,3 +1,7 @@
+## 23/12/2026 17:46 Europe/Rome — Esiti PL-21A-R e PL-22A, stato PL-23
+- Voce: [diario/2026-12-23_1746_checkpoint-pl22a-pl23.md](diario/2026-12-23_1746_checkpoint-pl22a-pl23.md).
+- Attestati i dossier del recupero DeepSeek e della diagnosi lorda. PL-23 preparato. Stato VPS da verificare.
+
 ## 23/12/2026 15:45 Europe/Rome — PL-21A, replay MAREA e DeepSeek
 - Voce: [diario/2026-12-23_1545_checkpoint-pl21a-marea-deepseek.md](diario/2026-12-23_1545_checkpoint-pl21a-marea-deepseek.md).
 - Verificati pacchetto sorgente MAREA e artefatti dei due replay storici in perdita.
