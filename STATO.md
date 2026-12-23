@@ -1,4 +1,5 @@
 ## 23/12/2026 17:46 Europe/Rome — Esiti PL-21A-R e PL-22A, stato PL-23
+- [23/12/2026 18:51 Europe/Rome · Prossimo test LAB con Grok](diario/2026-12-23_1851_checkpoint-prossimo-test-grok.md)
 - [23/12/2026 18:48 Europe/Rome · PL-21A ChatGPT Canale 40 e ripresa del LAB](diario/2026-12-23_1848_checkpoint-pl21a-canale40.md)
 - Voce: [diario/2026-12-23_1746_checkpoint-pl22a-pl23.md](diario/2026-12-23_1746_checkpoint-pl22a-pl23.md).
 - Attestati i dossier del recupero DeepSeek e della diagnosi lorda. PL-23 preparato. Stato VPS da verificare.
