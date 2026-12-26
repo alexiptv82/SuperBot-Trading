@@ -1,3 +1,4 @@
+- [27/12/2026 00:49 Europe/Rome · Backup fisici, migrazione funzionale e fase 4 LAB](diario/2026-12-27_0049_checkpoint-backup-migrazione-lab.md)
 - [26/12/2026 23:44 Europe/Rome · Fase 3 completata, pilota LAB supervisionato](diario/2026-12-26_2344_checkpoint-fase-3-completata.md)
 - [26/12/2026 22:49 Europe/Rome · Fase 3: ripresa della VM Linux](diario/2026-12-26_2249_checkpoint-ripresa-vm-linux.md)
 - [26/12/2026 21:44 Europe/Rome · Fase 3 parziale del server domestico](diario/2026-12-26_2144_checkpoint-fase-3-server.md)
