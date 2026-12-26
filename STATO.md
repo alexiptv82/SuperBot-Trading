@@ -1,3 +1,4 @@
+- [26/12/2026 21:44 Europe/Rome · Fase 3 parziale del server domestico](diario/2026-12-26_2144_checkpoint-fase-3-server.md)
 - [26/12/2026 20:49 Europe/Rome · Collaudo del server domestico e mandato pilota](diario/2026-12-26_2049_checkpoint-collaudo-server-pilota.md)
 - [26/12/2026 18:43 Europe/Rome · Collaudo accesso remoto del server domestico](diario/2026-12-26_1843_checkpoint-collaudo-accesso-remoto.md)
 - [26/12/2026 02:48 Europe/Rome · Inventario e collaudo del server domestico](diario/2026-12-26_0248_checkpoint-diagnosi-server-domestico.md)
