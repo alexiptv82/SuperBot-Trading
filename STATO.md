@@ -1,3 +1,4 @@
+- [26/12/2026 01:53 Europe/Rome · Arrivo del server domestico e avvio configurazione](diario/2026-12-26_0153_checkpoint-arrivo-server-domestico.md)
 ## 23/12/2026 17:46 Europe/Rome — Esiti PL-21A-R e PL-22A, stato PL-23
 - [24/12/2026 12:46 Europe/Rome · Ripresa sul server domestico HP](diario/2026-12-24_1246_checkpoint-ripresa-server-domestico.md)
 - [23/12/2026 20:46 Europe/Rome · Gemini EVX-Aether e collaudo PL-24A](diario/2026-12-23_2046_checkpoint-gemini-aether-pl24a.md)
