@@ -1,3 +1,4 @@
+- [26/12/2026 02:48 Europe/Rome · Inventario e collaudo del server domestico](diario/2026-12-26_0248_checkpoint-diagnosi-server-domestico.md)
 - [26/12/2026 01:53 Europe/Rome · Arrivo del server domestico e avvio configurazione](diario/2026-12-26_0153_checkpoint-arrivo-server-domestico.md)
 ## 23/12/2026 17:46 Europe/Rome — Esiti PL-21A-R e PL-22A, stato PL-23
 - [24/12/2026 12:46 Europe/Rome · Ripresa sul server domestico HP](diario/2026-12-24_1246_checkpoint-ripresa-server-domestico.md)
