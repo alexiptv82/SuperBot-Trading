@@ -1,3 +1,4 @@
+- [26/12/2026 18:43 Europe/Rome · Collaudo accesso remoto del server domestico](diario/2026-12-26_1843_checkpoint-collaudo-accesso-remoto.md)
 - [26/12/2026 02:48 Europe/Rome · Inventario e collaudo del server domestico](diario/2026-12-26_0248_checkpoint-diagnosi-server-domestico.md)
 - [26/12/2026 01:53 Europe/Rome · Arrivo del server domestico e avvio configurazione](diario/2026-12-26_0153_checkpoint-arrivo-server-domestico.md)
 ## 23/12/2026 17:46 Europe/Rome — Esiti PL-21A-R e PL-22A, stato PL-23
