@@ -1,3 +1,4 @@
+- [27/12/2026 21:48 Europe/Rome · SuperBot Clean, collaudo sintetico 6B e blocchi del pilota](diario/2026-12-27_2148_checkpoint-superbot-clean-fase-6b.md)
 - [27/12/2026 20:42 Europe/Rome · PL-01B, copia dei tre sorgenti verificata sul server domestico](diario/2026-12-27_2042_checkpoint-pl01b-copia-domestica.md)
 - [27/12/2026 19:52 Europe/Rome · PL-01B, tre sorgenti recuperati e verificati](diario/2026-12-27_1952_checkpoint-pl01b-sorgenti-verificati.md)
 - [27/12/2026 15:48 Europe/Rome · PL-01B, destinatario di recupero e copia cifrata su telefono](diario/2026-12-27_1548_checkpoint-pl01b-copia-mobile.md)
