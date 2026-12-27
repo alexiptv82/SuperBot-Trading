@@ -1,3 +1,4 @@
+- [27/12/2026 19:52 Europe/Rome · PL-01B, tre sorgenti recuperati e verificati](diario/2026-12-27_1952_checkpoint-pl01b-sorgenti-verificati.md)
 - [27/12/2026 15:48 Europe/Rome · PL-01B, destinatario di recupero e copia cifrata su telefono](diario/2026-12-27_1548_checkpoint-pl01b-copia-mobile.md)
 - [27/12/2026 14:51 Europe/Rome · PL-01B, riscontro sul destinatario e sul ripristino](diario/2026-12-27_1451_checkpoint-pl01b-riscontro-destinatario.md)
 - [27/12/2026 02:47 Europe/Rome · SuperBot Clean e recupero PL-01B](diario/2026-12-27_0247_checkpoint-clean-pl01b.md)
