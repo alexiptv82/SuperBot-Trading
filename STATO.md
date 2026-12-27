@@ -1,3 +1,4 @@
+- [27/12/2026 14:51 Europe/Rome · PL-01B, riscontro sul destinatario e sul ripristino](diario/2026-12-27_1451_checkpoint-pl01b-riscontro-destinatario.md)
 - [27/12/2026 02:47 Europe/Rome · SuperBot Clean e recupero PL-01B](diario/2026-12-27_0247_checkpoint-clean-pl01b.md)
 - [27/12/2026 01:52 Europe/Rome · Diagnosi VPS, fase 5 LAB e migrazione parziale](diario/2026-12-27_0152_checkpoint-diagnosi-vps-fase-6a.md)
 - [27/12/2026 00:49 Europe/Rome · Backup fisici, migrazione funzionale e fase 4 LAB](diario/2026-12-27_0049_checkpoint-backup-migrazione-lab.md)
