@@ -1,3 +1,4 @@
+- [27/12/2026 20:42 Europe/Rome · PL-01B, copia dei tre sorgenti verificata sul server domestico](diario/2026-12-27_2042_checkpoint-pl01b-copia-domestica.md)
 - [27/12/2026 19:52 Europe/Rome · PL-01B, tre sorgenti recuperati e verificati](diario/2026-12-27_1952_checkpoint-pl01b-sorgenti-verificati.md)
 - [27/12/2026 15:48 Europe/Rome · PL-01B, destinatario di recupero e copia cifrata su telefono](diario/2026-12-27_1548_checkpoint-pl01b-copia-mobile.md)
 - [27/12/2026 14:51 Europe/Rome · PL-01B, riscontro sul destinatario e sul ripristino](diario/2026-12-27_1451_checkpoint-pl01b-riscontro-destinatario.md)
