@@ -1,3 +1,4 @@
+- [27/12/2026 23:52 Europe/Rome · SuperBot Clean, fasi 6D e 6E e consegna audit](diario/2026-12-27_2352_checkpoint-superbot-clean-fasi-6d-6e.md)
 - [27/12/2026 22:45 Europe/Rome · SuperBot Clean, feed offline 6C qualificato e blocchi del pilota](diario/2026-12-27_2245_checkpoint-superbot-clean-fase-6c.md)
 - [27/12/2026 21:48 Europe/Rome · SuperBot Clean, collaudo sintetico 6B e blocchi del pilota](diario/2026-12-27_2148_checkpoint-superbot-clean-fase-6b.md)
 - [27/12/2026 20:42 Europe/Rome · PL-01B, copia dei tre sorgenti verificata sul server domestico](diario/2026-12-27_2042_checkpoint-pl01b-copia-domestica.md)
