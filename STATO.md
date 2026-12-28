@@ -1,3 +1,4 @@
+- [28/12/2026 16:46 Europe/Rome · GO tecnico 7D, consenso in attesa e accesso Fold7 parziale](diario/2026-12-28_1646_checkpoint-superbot-go-tecnico-7d-app-evx.md)
 - [28/12/2026 15:48 Europe/Rome · VM Linux PASS 70 minuti, rinnovo Windows Time e accesso Fold7 da verificare](diario/2026-12-28_1548_checkpoint-superbot-clock-fold7.md)
 - [28/12/2026 14:50 Europe/Rome · Avvisi integrati in LAB, accesso Fold7 bloccato e verbale orario atteso](diario/2026-12-28_1450_checkpoint-superbot-fold7-avvisi.md)
 - [28/12/2026 13:51 Europe/Rome · Disattivazione VPS riferita, riscontro Telegram e centro notifiche simulato](diario/2026-12-28_1351_checkpoint-superbot-vps-telegram.md)
