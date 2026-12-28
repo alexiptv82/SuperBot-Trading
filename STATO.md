@@ -1,3 +1,4 @@
+- [28/12/2026 12:44 Europe/Rome · Server domestico presente nella rete privata, prova Fold7 ancora aperta](diario/2026-12-28_1244_checkpoint-superbot-riscontro-rete-privata.md)
 - [28/12/2026 11:47 Europe/Rome · SuperBot Clean, NO-GO 7D e collaudo PWA isolato](diario/2026-12-28_1147_checkpoint-superbot-clean-no-go-7d.md)
 - [28/12/2026 10:52 Europe/Rome · SuperBot Clean, candidata LAB 7C e prerequisiti della 7D](diario/2026-12-28_1052_checkpoint-superbot-clean-esito-7c.md)
 - [28/12/2026 09:42 Europe/Rome · SuperBot Clean, candidata LAB 7A e blocco del feed nativo](diario/2026-12-28_0942_checkpoint-superbot-clean-esito-7a.md)
