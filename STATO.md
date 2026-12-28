@@ -1,3 +1,4 @@
+- [28/12/2026 09:42 Europe/Rome · SuperBot Clean, candidata LAB 7A e blocco del feed nativo](diario/2026-12-28_0942_checkpoint-superbot-clean-esito-7a.md)
 - [28/12/2026 00:42 Europe/Rome · SuperBot Clean, mandato 7A e acquisizione LAB in attesa](diario/2026-12-28_0042_checkpoint-superbot-clean-mandato-7a.md)
 - [27/12/2026 23:52 Europe/Rome · SuperBot Clean, fasi 6D e 6E e consegna audit](diario/2026-12-27_2352_checkpoint-superbot-clean-fasi-6d-6e.md)
 - [27/12/2026 22:45 Europe/Rome · SuperBot Clean, feed offline 6C qualificato e blocchi del pilota](diario/2026-12-27_2245_checkpoint-superbot-clean-fase-6c.md)
