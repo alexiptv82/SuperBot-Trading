@@ -1,3 +1,4 @@
+- [28/12/2026 14:50 Europe/Rome · Avvisi integrati in LAB, accesso Fold7 bloccato e verbale orario atteso](diario/2026-12-28_1450_checkpoint-superbot-fold7-avvisi.md)
 - [28/12/2026 13:51 Europe/Rome · Disattivazione VPS riferita, riscontro Telegram e centro notifiche simulato](diario/2026-12-28_1351_checkpoint-superbot-vps-telegram.md)
 - [28/12/2026 12:44 Europe/Rome · Server domestico presente nella rete privata, prova Fold7 ancora aperta](diario/2026-12-28_1244_checkpoint-superbot-riscontro-rete-privata.md)
 - [28/12/2026 11:47 Europe/Rome · SuperBot Clean, NO-GO 7D e collaudo PWA isolato](diario/2026-12-28_1147_checkpoint-superbot-clean-no-go-7d.md)
