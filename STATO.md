@@ -1,3 +1,4 @@
+- [28/12/2026 23:46 Europe/Rome · TIME V3 NO-GO e cambio provider sospeso](diario/2026-12-28_2346_checkpoint-superbot-time-v3-provider.md)
 - [28/12/2026 22:51 Europe/Rome · 7D-R3 mark BTCUSDT verificato, calibrazione NO-GO e app al login](diario/2026-12-28_2251_checkpoint-superbot-7d-r3-dashboard.md)
 - [28/12/2026 21:48 Europe/Rome · 7D-R GO LAB offline, mark originale indeterminato e secondo blocco temporale](diario/2026-12-28_2148_checkpoint-superbot-7d-r-offline.md)
 - [28/12/2026 18:42 Europe/Rome · 7D interrotta al controllo mark BTCUSDT e accesso Fold7 in 5G](diario/2026-12-28_1842_checkpoint-superbot-esito-7d-fold7.md)
