@@ -1,3 +1,4 @@
+- [28/12/2026 21:48 Europe/Rome · 7D-R GO LAB offline, mark originale indeterminato e secondo blocco temporale](diario/2026-12-28_2148_checkpoint-superbot-7d-r-offline.md)
 - [28/12/2026 18:42 Europe/Rome · 7D interrotta al controllo mark BTCUSDT e accesso Fold7 in 5G](diario/2026-12-28_1842_checkpoint-superbot-esito-7d-fold7.md)
 - [28/12/2026 16:46 Europe/Rome · GO tecnico 7D, consenso in attesa e accesso Fold7 parziale](diario/2026-12-28_1646_checkpoint-superbot-go-tecnico-7d-app-evx.md)
 - [28/12/2026 15:48 Europe/Rome · VM Linux PASS 70 minuti, rinnovo Windows Time e accesso Fold7 da verificare](diario/2026-12-28_1548_checkpoint-superbot-clock-fold7.md)
