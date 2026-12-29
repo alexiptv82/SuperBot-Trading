@@ -1,3 +1,4 @@
+- [29/12/2026 14:50 Europe/Rome · Dashboard 20261229-2 in VM, rollback PASS e verifica Fold7 da chiudere](diario/2026-12-29_1450_checkpoint-superbot-dashboard-rollback.md)
 - [29/12/2026 13:44 Europe/Rome · Dashboard 20261229-2, GO inoltrato e rollback da verificare](diario/2026-12-29_1344_checkpoint-superbot-dashboard-go.md)
 - [29/12/2026 12:47 Europe/Rome · Fase 8C GO LAB, dashboard installata e feed Bitget ancora NO-GO](diario/2026-12-29_1247_checkpoint-superbot-risultati-8c.md)
 - [29/12/2026 10:50 Europe/Rome · Fase 8B GO LAB offline, NTP fuori soglia e PAPER di mercato NO-GO](diario/2026-12-29_1050_checkpoint-superbot-risultati-8b.md)
