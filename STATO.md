@@ -1,3 +1,4 @@
+- [29/12/2026 16:47 Europe/Rome · Fase 8D GO LAB offline, feed/PAPER NO-GO e risposta Bitget da riusare](diario/2026-12-29_1647_checkpoint-superbot-risultati-8d.md)
 - [29/12/2026 15:51 Europe/Rome · Dashboard Fold7 GO, traccia chiusa e fase 8D predisposta](diario/2026-12-29_1551_checkpoint-superbot-fold7-8d.md)
 - [29/12/2026 14:50 Europe/Rome · Dashboard 20261229-2 in VM, rollback PASS e verifica Fold7 da chiudere](diario/2026-12-29_1450_checkpoint-superbot-dashboard-rollback.md)
 - [29/12/2026 13:44 Europe/Rome · Dashboard 20261229-2, GO inoltrato e rollback da verificare](diario/2026-12-29_1344_checkpoint-superbot-dashboard-go.md)
