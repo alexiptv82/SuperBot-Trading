@@ -1,3 +1,4 @@
+- [29/12/2026 02:44 Europe/Rome · App Linux installata e verificata sul Fold7, fase 8A GO LAB](diario/2026-12-29_0244_checkpoint-superbot-app-linux-fase-8a.md)
 - [29/12/2026 01:43 Europe/Rome · Pacchetto app Linux collaudato in LAB e migrazione proposta](diario/2026-12-29_0143_checkpoint-superbot-pacchetto-linux.md)
 - [29/12/2026 00:43 Europe/Rome · Chiarimento individuale Bitget Global, server domestico prioritario e NO-GO tecnico](diario/2026-12-29_0043_checkpoint-superbot-chiarimento-bitget.md)
 - [28/12/2026 23:46 Europe/Rome · TIME V3 NO-GO e cambio provider sospeso](diario/2026-12-28_2346_checkpoint-superbot-time-v3-provider.md)
