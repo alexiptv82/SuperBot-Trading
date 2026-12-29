@@ -1,3 +1,4 @@
+- [29/12/2026 01:43 Europe/Rome · Pacchetto app Linux collaudato in LAB e migrazione proposta](diario/2026-12-29_0143_checkpoint-superbot-pacchetto-linux.md)
 - [29/12/2026 00:43 Europe/Rome · Chiarimento individuale Bitget Global, server domestico prioritario e NO-GO tecnico](diario/2026-12-29_0043_checkpoint-superbot-chiarimento-bitget.md)
 - [28/12/2026 23:46 Europe/Rome · TIME V3 NO-GO e cambio provider sospeso](diario/2026-12-28_2346_checkpoint-superbot-time-v3-provider.md)
 - [28/12/2026 22:51 Europe/Rome · 7D-R3 mark BTCUSDT verificato, calibrazione NO-GO e app al login](diario/2026-12-28_2251_checkpoint-superbot-7d-r3-dashboard.md)
