@@ -1,3 +1,4 @@
+- [29/12/2026 20:48 Europe/Rome · Decoder 8E GO LAB, audit 8F aperto e feed/PAPER di mercato NO-GO](diario/2026-12-29_2048_checkpoint-superbot-8e-8f.md)
 - [29/12/2026 17:43 Europe/Rome · Fase 8D HP, nuova candidata LAB e feed/PAPER di mercato NO-GO](diario/2026-12-29_1743_checkpoint-superbot-8d-hp.md)
 - [29/12/2026 16:47 Europe/Rome · Fase 8D GO LAB offline, feed/PAPER NO-GO e risposta Bitget da riusare](diario/2026-12-29_1647_checkpoint-superbot-risultati-8d.md)
 - [29/12/2026 15:51 Europe/Rome · Dashboard Fold7 GO, traccia chiusa e fase 8D predisposta](diario/2026-12-29_1551_checkpoint-superbot-fold7-8d.md)
