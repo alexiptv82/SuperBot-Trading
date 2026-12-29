@@ -1,3 +1,4 @@
+- [29/12/2026 22:51 Europe/Rome · Profitability Arena GO LAB, osservazione pubblica da autorizzare](diario/2026-12-29_2251_checkpoint-superbot-arena.md)
 - [29/12/2026 21:46 Europe/Rome · Revisione 8F, calibrazione WS condizionata e priorità ai test virtuali](diario/2026-12-29_2146_checkpoint-superbot-revisione-8f.md)
 - [29/12/2026 20:48 Europe/Rome · Decoder 8E GO LAB, audit 8F aperto e feed/PAPER di mercato NO-GO](diario/2026-12-29_2048_checkpoint-superbot-8e-8f.md)
 - [29/12/2026 17:43 Europe/Rome · Fase 8D HP, nuova candidata LAB e feed/PAPER di mercato NO-GO](diario/2026-12-29_1743_checkpoint-superbot-8d-hp.md)
