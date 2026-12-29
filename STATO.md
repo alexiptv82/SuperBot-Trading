@@ -1,3 +1,4 @@
+- [29/12/2026 03:46 Europe/Rome · Fase 8B e app: consegne predisposte, esecuzione da attestare](diario/2026-12-29_0346_checkpoint-superbot-piano-8b.md)
 - [29/12/2026 02:44 Europe/Rome · App Linux installata e verificata sul Fold7, fase 8A GO LAB](diario/2026-12-29_0244_checkpoint-superbot-app-linux-fase-8a.md)
 - [29/12/2026 01:43 Europe/Rome · Pacchetto app Linux collaudato in LAB e migrazione proposta](diario/2026-12-29_0143_checkpoint-superbot-pacchetto-linux.md)
 - [29/12/2026 00:43 Europe/Rome · Chiarimento individuale Bitget Global, server domestico prioritario e NO-GO tecnico](diario/2026-12-29_0043_checkpoint-superbot-chiarimento-bitget.md)
