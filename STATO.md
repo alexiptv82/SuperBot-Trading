@@ -1,3 +1,4 @@
+- [30/12/2026 18:48 Europe/Rome · Alimentazione di riserva del server domestico in valutazione](diario/2026-12-30_1848_checkpoint-superbot-alimentazione-riserva.md)
 - [30/12/2026 17:48 Europe/Rome · Chrony osservativo in LAB, sostituzione operativa in NO-GO](diario/2026-12-30_1748_checkpoint-superbot-chrony-lab.md)
 - [30/12/2026 15:46 Europe/Rome · Esito 9A, consuntivo Arena interrotta e NO-GO H24](diario/2026-12-30_1546_checkpoint-superbot-esito-9a-consuntivo-arena.md)
 - [30/12/2026 14:45 Europe/Rome · Arena interrotta al controllo NTP, singolo riepilogo Telegram consegnato](diario/2026-12-30_1445_checkpoint-superbot-arena-stop-ntp.md)
