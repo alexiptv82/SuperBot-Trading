@@ -1,3 +1,4 @@
+- [30/12/2026 01:51 Europe/Rome · Arena Bitget, primo tentativo arrestato e storico H4 completato](diario/2026-12-30_0151_checkpoint-superbot-arena-bitget-h4.md)
 - [30/12/2026 00:47 Europe/Rome · Dashboard Arena -3 in servizio, riscontri Fold7 e OKX 13/13](diario/2026-12-30_0047_checkpoint-superbot-arena-fold7-okx.md)
 - [29/12/2026 23:42 Europe/Rome · Arena 24H autorizzata, raccolta sospesa e dashboard -3 in LAB](diario/2026-12-29_2342_checkpoint-superbot-arena-preflight.md)
 - [29/12/2026 22:51 Europe/Rome · Profitability Arena GO LAB, osservazione pubblica da autorizzare](diario/2026-12-29_2251_checkpoint-superbot-arena.md)
