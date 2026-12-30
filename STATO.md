@@ -1,3 +1,4 @@
+- [30/12/2026 14:45 Europe/Rome · Arena interrotta al controllo NTP, singolo riepilogo Telegram consegnato](diario/2026-12-30_1445_checkpoint-superbot-arena-stop-ntp.md)
 - [30/12/2026 13:50 Europe/Rome · Telegram, consegna del cifrato attestata dal mittente](diario/2026-12-30_1350_checkpoint-superbot-telegram-consegna.md)
 - [30/12/2026 12:46 Europe/Rome · Telegram, trasferimento cifrato predisposto](diario/2026-12-30_1246_checkpoint-superbot-telegram-trasferimento.md)
 - [30/12/2026 11:48 Europe/Rome · Arena al 38,2% e ripristino Telegram sospeso](diario/2026-12-30_1148_checkpoint-superbot-arena-parziale-telegram.md)
