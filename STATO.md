@@ -1,3 +1,4 @@
+- [30/12/2026 10:48 Europe/Rome · Richiesta di ripristino notifiche Telegram per Arena](diario/2026-12-30_1048_checkpoint-superbot-richiesta-telegram.md)
 - [30/12/2026 09:44 Europe/Rome · Arena Bitget 24H, avvio e primo ciclo documentati](diario/2026-12-30_0944_checkpoint-superbot-arena-bitget-avvio.md)
 - [30/12/2026 01:51 Europe/Rome · Arena Bitget, primo tentativo arrestato e storico H4 completato](diario/2026-12-30_0151_checkpoint-superbot-arena-bitget-h4.md)
 - [30/12/2026 00:47 Europe/Rome · Dashboard Arena -3 in servizio, riscontri Fold7 e OKX 13/13](diario/2026-12-30_0047_checkpoint-superbot-arena-fold7-okx.md)
