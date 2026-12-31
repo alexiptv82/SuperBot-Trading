@@ -1,3 +1,4 @@
+- [31/12/2026 21:42 Europe/Rome · T1 conclusa con esito C, NO-GO H24](diario/2026-12-31_2142_checkpoint-superbot-esito-t1.md)
 - [31/12/2026 18:46 Europe/Rome · Fase 9A.3, avvio T1 e correzione LAB consegnata](diario/2026-12-31_1846_checkpoint-superbot-avvio-t1.md)
 - [31/12/2026 16:50 Europe/Rome · Revisione indipendente 9A.2 e NO-GO operativo](diario/2026-12-31_1650_checkpoint-superbot-revisione-9a2.md)
 - [31/12/2026 15:43 Europe/Rome · Mandati 9A.2 preparati e preflight PL-06A giorno 7](diario/2026-12-31_1543_checkpoint-superbot-piano-9a2-pl06a.md)
