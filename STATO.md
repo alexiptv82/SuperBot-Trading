@@ -1,3 +1,4 @@
+- [31/12/2026 15:43 Europe/Rome · Mandati 9A.2 preparati e preflight PL-06A giorno 7](diario/2026-12-31_1543_checkpoint-superbot-piano-9a2-pl06a.md)
 - [31/12/2026 14:45 Europe/Rome · Fase 9A.1 conclusa, GO diagnostica LAB e NO-GO operativo](diario/2026-12-31_1445_checkpoint-superbot-consuntivo-9a1.md)
 - [30/12/2026 18:48 Europe/Rome · Alimentazione di riserva del server domestico in valutazione](diario/2026-12-30_1848_checkpoint-superbot-alimentazione-riserva.md)
 - [30/12/2026 17:48 Europe/Rome · Chrony osservativo in LAB, sostituzione operativa in NO-GO](diario/2026-12-30_1748_checkpoint-superbot-chrony-lab.md)
