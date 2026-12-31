@@ -1,3 +1,4 @@
+- [31/12/2026 22:48 Europe/Rome · Valutazione VPS italiana e OKX dopo T1](diario/2026-12-31_2248_checkpoint-superbot-opzioni-vps-okx.md)
 - [31/12/2026 21:42 Europe/Rome · T1 conclusa con esito C, NO-GO H24](diario/2026-12-31_2142_checkpoint-superbot-esito-t1.md)
 - [31/12/2026 18:46 Europe/Rome · Fase 9A.3, avvio T1 e correzione LAB consegnata](diario/2026-12-31_1846_checkpoint-superbot-avvio-t1.md)
 - [31/12/2026 16:50 Europe/Rome · Revisione indipendente 9A.2 e NO-GO operativo](diario/2026-12-31_1650_checkpoint-superbot-revisione-9a2.md)
