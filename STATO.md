@@ -1,3 +1,4 @@
+- [31/12/2026 14:45 Europe/Rome · Fase 9A.1 conclusa, GO diagnostica LAB e NO-GO operativo](diario/2026-12-31_1445_checkpoint-superbot-consuntivo-9a1.md)
 - [30/12/2026 18:48 Europe/Rome · Alimentazione di riserva del server domestico in valutazione](diario/2026-12-30_1848_checkpoint-superbot-alimentazione-riserva.md)
 - [30/12/2026 17:48 Europe/Rome · Chrony osservativo in LAB, sostituzione operativa in NO-GO](diario/2026-12-30_1748_checkpoint-superbot-chrony-lab.md)
 - [30/12/2026 15:46 Europe/Rome · Esito 9A, consuntivo Arena interrotta e NO-GO H24](diario/2026-12-30_1546_checkpoint-superbot-esito-9a-consuntivo-arena.md)
