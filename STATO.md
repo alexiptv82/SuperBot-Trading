@@ -1,3 +1,4 @@
+- [01/01/2027 03:43 Europe/Rome · Priorità PAPER sul server domestico e confronto Falco/Toro](diario/2027-01-01_0343_checkpoint-superbot-paper-hp.md)
 - [01/01/2027 00:45 Europe/Rome · Consegna delle sessioni SuperBot all’Archivio Master](diario/2027-01-01_0045_checkpoint-superbot-consegna-archivio.md)
 - [31/12/2026 22:48 Europe/Rome · Valutazione VPS italiana e OKX dopo T1](diario/2026-12-31_2248_checkpoint-superbot-opzioni-vps-okx.md)
 - [31/12/2026 21:42 Europe/Rome · T1 conclusa con esito C, NO-GO H24](diario/2026-12-31_2142_checkpoint-superbot-esito-t1.md)
