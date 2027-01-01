@@ -1,3 +1,4 @@
+- [01/01/2027 15:49 Europe/Rome · Avvio PAPER HP, monitoraggio Fold7 e prova di ripresa](diario/2027-01-01_1549_checkpoint-superbot-avvio-paper-ripresa.md)
 - [01/01/2027 11:44 Europe/Rome · Riscontro scritto Bitget, pilota PAPER in attesa di GO](diario/2027-01-01_1144_checkpoint-superbot-riscontro-bitget.md)
 - [01/01/2027 10:43 Europe/Rome · Archivio Master trasferito, verifica sul server in attesa](diario/2027-01-01_1043_checkpoint-superbot-archivio-trasferito.md)
 - [01/01/2027 05:49 Europe/Rome · Candidata PAPER HP finalizzata e subentro ChatGPT](diario/2027-01-01_0549_checkpoint-superbot-candidata-paper-subentro.md)
