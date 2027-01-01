@@ -1,3 +1,4 @@
+- [01/01/2027 05:49 Europe/Rome · Candidata PAPER HP finalizzata e subentro ChatGPT](diario/2027-01-01_0549_checkpoint-superbot-candidata-paper-subentro.md)
 - [01/01/2027 04:45 Europe/Rome · Replay PAPER HP, riesame indipendente e backup di continuità](diario/2027-01-01_0445_checkpoint-superbot-replay-riesame-hp.md)
 - [01/01/2027 03:43 Europe/Rome · Priorità PAPER sul server domestico e confronto Falco/Toro](diario/2027-01-01_0343_checkpoint-superbot-paper-hp.md)
 - [01/01/2027 00:45 Europe/Rome · Consegna delle sessioni SuperBot all’Archivio Master](diario/2027-01-01_0045_checkpoint-superbot-consegna-archivio.md)
