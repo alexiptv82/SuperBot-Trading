@@ -1,3 +1,4 @@
+- [02/01/2027 08:49 Europe/Rome · PAPER HP: snapshot intermedio, costi e proposte LAB](diario/2027-01-02_0849_checkpoint-superbot-paper-intermedio-costi.md)
 - [01/01/2027 20:44 Europe/Rome · Mandato dashboard Fold7 consegnato](diario/2027-01-01_2044_checkpoint-superbot-mandato-fold7.md)
 - [01/01/2027 15:49 Europe/Rome · Avvio PAPER HP, monitoraggio Fold7 e prova di ripresa](diario/2027-01-01_1549_checkpoint-superbot-avvio-paper-ripresa.md)
 - [01/01/2027 11:44 Europe/Rome · Riscontro scritto Bitget, pilota PAPER in attesa di GO](diario/2027-01-01_1144_checkpoint-superbot-riscontro-bitget.md)
